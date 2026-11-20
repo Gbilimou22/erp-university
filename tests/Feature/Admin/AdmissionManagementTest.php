@@ -4,13 +4,14 @@ namespace Tests\Feature\Admin;
 
 use App\Models\AcademicYear;
 use App\Models\Admission;
+use App\Models\AdmissionDocument;
 use App\Models\Campus;
+use App\Models\Department;
 use App\Models\DepartmentFeeSchedule;
 use App\Models\Enrollment;
-use App\Models\Student;
-use App\Models\Department;
 use App\Models\Faculty;
 use App\Models\Program;
+use App\Models\Student;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -165,6 +166,42 @@ class AdmissionManagementTest extends TestCase
         ])->assertSessionHasErrors(['admission_id']);
 
         $this->assertSame(1, Enrollment::where('admission_id', $admission->id)->count());
+    }
+
+    public function test_acceptance_requires_all_required_documents_to_be_verified(): void
+    {
+        $admin = $this->admin();
+        $program = $this->program();
+
+        $admission = Admission::create([
+            'candidate_first_name' => 'Fatou',
+            'candidate_last_name' => 'Camara',
+            'email' => 'fatou@example.test',
+            'desired_program_id' => $program->id,
+            'desired_level' => 'L1',
+            'status' => 'pending',
+        ]);
+        AdmissionDocument::create([
+            'admission_id' => $admission->id,
+            'document_type' => 'Diplôme',
+            'storage_path' => 'private/admissions/diploma.pdf',
+            'original_name' => 'diploma.pdf',
+            'is_required' => true,
+            'verification_status' => 'pending',
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.admissions.decide', $admission), [
+                'decision' => 'accepted',
+                'decision_reason' => 'Acceptation demandée.',
+            ])
+            ->assertSessionHasErrors(['decision']);
+
+        $this->assertDatabaseHas('admissions', [
+            'id' => $admission->id,
+            'status' => 'pending',
+            'decision' => null,
+        ]);
     }
 
     public function test_non_admin_cannot_access_admissions(): void

@@ -10,6 +10,8 @@ use App\Models\Program;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -56,47 +58,56 @@ class AdmissionController extends Controller
             'documents.*.is_required' => ['nullable', 'boolean'],
         ]);
 
-        DB::transaction(function () use ($request, $validated): void {
-            $admission = Admission::create([
-                'candidate_first_name' => $validated['candidate_first_name'],
-                'candidate_last_name' => $validated['candidate_last_name'],
-                'email' => $validated['email'],
-                'phone' => $validated['phone'] ?? null,
-                'birth_date' => $validated['birth_date'] ?? null,
-                'birth_place' => $validated['birth_place'] ?? null,
-                'desired_program_id' => $validated['desired_program_id'] ?? null,
-                'desired_level' => $validated['desired_level'] ?? null,
-                'status' => 'pending',
-            ]);
+        $storedPaths = [];
+        try {
+            DB::transaction(function () use ($request, $validated, &$storedPaths): void {
+                $admission = Admission::create([
+                    'candidate_first_name' => $validated['candidate_first_name'],
+                    'candidate_last_name' => $validated['candidate_last_name'],
+                    'email' => $validated['email'],
+                    'phone' => $validated['phone'] ?? null,
+                    'birth_date' => $validated['birth_date'] ?? null,
+                    'birth_place' => $validated['birth_place'] ?? null,
+                    'desired_program_id' => $validated['desired_program_id'] ?? null,
+                    'desired_level' => $validated['desired_level'] ?? null,
+                    'status' => 'pending',
+                ]);
 
-            foreach ($request->input('documents', []) as $index => $document) {
-                $file = $request->file("documents.{$index}.file");
-                if (!$file) {
-                    continue;
+                foreach ($request->input('documents', []) as $index => $document) {
+                    $file = $request->file("documents.{$index}.file");
+                    if (! $file) {
+                        continue;
+                    }
+
+                    $path = $file->store('private/admissions', 'local');
+                    $storedPaths[] = $path;
+                    AdmissionDocument::create([
+                        'admission_id' => $admission->id,
+                        'document_type' => $document['document_type'],
+                        'storage_path' => $path,
+                        'original_name' => $file->getClientOriginalName(),
+                        'checksum' => hash_file('sha256', $file->getRealPath()) ?: null,
+                        'is_required' => (bool) ($document['is_required'] ?? true),
+                        'verification_status' => 'pending',
+                    ]);
                 }
 
-                $path = $file->store('private/admissions', 'local');
-                AdmissionDocument::create([
-                    'admission_id' => $admission->id,
-                    'document_type' => $document['document_type'],
-                    'storage_path' => $path,
-                    'original_name' => $file->getClientOriginalName(),
-                    'checksum' => hash_file('sha256', $file->getRealPath()) ?: null,
-                    'is_required' => (bool) ($document['is_required'] ?? true),
-                    'verification_status' => 'pending',
+                AuditEvent::create([
+                    'actor_id' => $request->user()?->id,
+                    'action' => 'admission.created',
+                    'auditable_type' => Admission::class,
+                    'auditable_id' => $admission->id,
+                    'after' => $admission->only(['candidate_first_name', 'candidate_last_name', 'email', 'desired_program_id', 'desired_level', 'status']),
+                    'ip_address' => $request->ip(),
+                    'user_agent' => $request->userAgent(),
                 ]);
+            });
+        } catch (\Throwable $exception) {
+            foreach ($storedPaths as $path) {
+                Storage::disk('local')->delete($path);
             }
-
-            AuditEvent::create([
-                'actor_id' => $request->user()?->id,
-                'action' => 'admission.created',
-                'auditable_type' => Admission::class,
-                'auditable_id' => $admission->id,
-                'after' => $admission->only(['candidate_first_name', 'candidate_last_name', 'email', 'desired_program_id', 'desired_level', 'status']),
-                'ip_address' => $request->ip(),
-                'user_agent' => $request->userAgent(),
-            ]);
-        });
+            throw $exception;
+        }
 
         return back()->with('success', 'Candidature enregistrée.');
     }
@@ -108,23 +119,35 @@ class AdmissionController extends Controller
             'decision_reason' => ['nullable', 'string', 'max:2000'],
         ]);
 
-        $admission->update([
-            'decision' => $validated['decision'],
-            'decision_reason' => $validated['decision_reason'] ?? null,
-            'decided_by' => $request->user()?->id,
-            'decided_at' => now(),
-            'status' => $validated['decision'] === 'accepted' ? 'admitted' : ($validated['decision'] === 'rejected' ? 'rejected' : 'processing'),
-        ]);
+        DB::transaction(function () use ($request, $admission, $validated): void {
+            $locked = Admission::query()->lockForUpdate()->findOrFail($admission->id);
+            if ($locked->student_id) {
+                throw ValidationException::withMessages(['decision' => 'Une admission déjà convertie ne peut pas être modifiée.']);
+            }
+            if ($validated['decision'] === 'accepted') {
+                $missingRequired = $locked->documents()->where('is_required', true)->where('verification_status', '!=', 'verified')->exists();
+                if ($missingRequired) {
+                    throw ValidationException::withMessages(['decision' => 'Toutes les pièces obligatoires doivent être vérifiées avant acceptation.']);
+                }
+            }
+            $locked->update([
+                'decision' => $validated['decision'],
+                'decision_reason' => $validated['decision_reason'] ?? null,
+                'decided_by' => $request->user()?->id,
+                'decided_at' => now(),
+                'status' => $validated['decision'] === 'accepted' ? 'admitted' : ($validated['decision'] === 'rejected' ? 'rejected' : 'processing'),
+            ]);
 
-        AuditEvent::create([
-            'actor_id' => $request->user()?->id,
-            'action' => 'admission.decided',
-            'auditable_type' => Admission::class,
-            'auditable_id' => $admission->id,
-            'after' => $admission->only(['decision', 'decision_reason', 'status', 'decided_by', 'decided_at']),
-            'ip_address' => $request->ip(),
-            'user_agent' => $request->userAgent(),
-        ]);
+            AuditEvent::create([
+                'actor_id' => $request->user()?->id,
+                'action' => 'admission.decided',
+                'auditable_type' => Admission::class,
+                'auditable_id' => $locked->id,
+                'after' => $locked->only(['decision', 'decision_reason', 'status', 'decided_by', 'decided_at']),
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+            ]);
+        });
 
         return back()->with('success', 'Décision enregistrée.');
     }
@@ -135,11 +158,25 @@ class AdmissionController extends Controller
             'verification_status' => ['required', 'in:pending,verified,rejected'],
         ]);
 
-        $document->update([
-            'verification_status' => $validated['verification_status'],
-            'verified_by' => $request->user()?->id,
-            'verified_at' => now(),
-        ]);
+        DB::transaction(function () use ($request, $document, $validated): void {
+            $locked = AdmissionDocument::query()->lockForUpdate()->findOrFail($document->id);
+            $before = $locked->only(['verification_status', 'verified_by', 'verified_at']);
+            $locked->update([
+                'verification_status' => $validated['verification_status'],
+                'verified_by' => $request->user()?->id,
+                'verified_at' => now(),
+            ]);
+            AuditEvent::create([
+                'actor_id' => $request->user()?->id,
+                'action' => 'admission.document_verified',
+                'auditable_type' => AdmissionDocument::class,
+                'auditable_id' => $locked->id,
+                'before' => $before,
+                'after' => $locked->only(['verification_status', 'verified_by', 'verified_at']),
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+            ]);
+        });
 
         return back()->with('success', 'Statut de la pièce mis à jour.');
     }

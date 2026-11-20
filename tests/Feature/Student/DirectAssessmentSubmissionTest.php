@@ -5,8 +5,8 @@ namespace Tests\Feature\Student;
 use App\Models\AcademicYear;
 use App\Models\Assessment;
 use App\Models\AssessmentAttempt;
-use App\Models\AssessmentQuestion;
 use App\Models\AssessmentOption;
+use App\Models\AssessmentQuestion;
 use App\Models\Campus;
 use App\Models\CourseUnit;
 use App\Models\Department;
@@ -73,6 +73,23 @@ class DirectAssessmentSubmissionTest extends TestCase
             'type' => 'cc',
             'entered_by' => $teacher->id,
         ]);
+
+        $assessment->update(['anti_cheat_enabled' => true]);
+        $attempt->forceFill([
+            'status' => 'in_progress',
+            'submitted_at' => null,
+            'score' => null,
+        ])->save();
+
+        $this->actingAs($studentUser)->post(route('student.assessments.submit', $assessment), [
+            'reason' => 'focus_lost',
+            'answers' => [['question_id' => $question->id, 'option_id' => $correct->id]],
+        ])->assertSessionHasNoErrors();
+
+        $attempt->refresh();
+        $this->assertSame('corrected', $attempt->status);
+        $this->assertSame('10.00', (string) $attempt->score);
+        $this->assertSame(1, (int) $attempt->focus_violations);
     }
 
     public function test_student_can_submit_written_answer_to_direct_question(): void

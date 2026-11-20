@@ -16,6 +16,7 @@ class Grade extends Model
         'score',
         'type',
         'assessment_label',
+        'assessment_id',
         'entered_by',
         'status',
         'published_by',
@@ -35,6 +36,11 @@ class Grade extends Model
     public function subject(): BelongsTo
     {
         return $this->belongsTo(Subject::class);
+    }
+
+    public function assessment(): BelongsTo
+    {
+        return $this->belongsTo(Assessment::class);
     }
 
     public function enteredBy(): BelongsTo

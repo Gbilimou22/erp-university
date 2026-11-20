@@ -4,24 +4,24 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AcademicYear;
-use App\Models\ClassGroup;
+use App\Models\Admission;
 use App\Models\AuditEvent;
+use App\Models\ClassGroup;
 use App\Models\Department;
 use App\Models\DepartmentFeeSchedule;
 use App\Models\Enrollment;
 use App\Models\Faculty;
-use App\Models\Admission;
+use App\Models\Program;
 use App\Models\Student;
 use App\Models\StudentFee;
-use App\Models\Program;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -32,6 +32,23 @@ class StudentController extends Controller
         $this->authorize('viewAny', Student::class);
 
         $query = Student::query()->with(['user', 'department.faculty', 'enrollments.academicYear', 'enrollments.program']);
+        $user = $request->user();
+
+        if (! $user->isAdmin()) {
+            $departmentIds = $user->scopeAssignments()->where('scope_type', 'department')->pluck('scope_id');
+            $facultyIds = $user->scopeAssignments()->where('scope_type', 'faculty')->pluck('scope_id');
+            $campusIds = $user->scopeAssignments()->where('scope_type', 'campus')->pluck('scope_id');
+
+            $query->where(function ($students) use ($departmentIds, $facultyIds, $campusIds) {
+                $students->whereIn('department_id', $departmentIds);
+                if ($facultyIds->isNotEmpty()) {
+                    $students->orWhereHas('department.faculty', fn ($faculty) => $faculty->whereIn('id', $facultyIds));
+                }
+                if ($campusIds->isNotEmpty()) {
+                    $students->orWhereHas('department.faculty', fn ($faculty) => $faculty->whereIn('campus_id', $campusIds));
+                }
+            });
+        }
 
         if ($request->filled('search')) {
             $search = $request->string('search')->toString();
@@ -105,7 +122,7 @@ class StudentController extends Controller
         $this->authorize('create', Student::class);
 
         $currentYearId = AcademicYear::where('is_current', true)->value('id');
-        if (!$request->filled('academic_year_id') && $currentYearId) {
+        if (! $request->filled('academic_year_id') && $currentYearId) {
             $request->merge(['academic_year_id' => $currentYearId]);
         }
 
@@ -127,18 +144,6 @@ class StudentController extends Controller
             'admission_id' => ['nullable', 'integer', 'exists:admissions,id'],
         ]);
 
-        if (!empty($validated['admission_id'])) {
-            $sourceAdmission = Admission::query()
-                ->whereKey($validated['admission_id'])
-                ->where('status', 'admitted')
-                ->where('decision', 'accepted')
-                ->firstOrFail();
-
-            if ($sourceAdmission->student_id || Enrollment::where('admission_id', $sourceAdmission->id)->exists()) {
-                throw ValidationException::withMessages(['admission_id' => 'Cette admission a déjà été convertie en inscription.']);
-            }
-        }
-
         $department = Department::with('faculty')->findOrFail($validated['department_id']);
         Program::whereKey($validated['program_id'])
             ->where('department_id', $department->id)
@@ -149,7 +154,7 @@ class StudentController extends Controller
             ->where('academic_year_id', $validated['academic_year_id'])
             ->first();
 
-        if (!$feeSchedule) {
+        if (! $feeSchedule) {
             throw ValidationException::withMessages([
                 'department_id' => 'Aucun barème de scolarité n’est configuré pour ce département et cette année universitaire. Configurez-le dans les paramètres avant de poursuivre.',
             ]);
@@ -158,18 +163,31 @@ class StudentController extends Controller
         $temporaryPassword = Str::password(16, true, true, false);
 
         $student = DB::transaction(function () use ($validated, $department, $feeSchedule, $temporaryPassword) {
+            if (! empty($validated['admission_id'])) {
+                $sourceAdmission = Admission::query()
+                    ->whereKey($validated['admission_id'])
+                    ->where('status', 'admitted')
+                    ->where('decision', 'accepted')
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                if ($sourceAdmission->student_id || Enrollment::where('admission_id', $sourceAdmission->id)->exists()) {
+                    throw ValidationException::withMessages(['admission_id' => 'Cette admission a déjà été convertie en inscription.']);
+                }
+            }
+
             $classGroup = null;
-            if (!empty($validated['class_id'])) {
+            if (! empty($validated['class_id'])) {
                 $classGroup = ClassGroup::query()->lockForUpdate()->findOrFail($validated['class_id']);
-                    if (!(
+                if (! (
                     (string) $classGroup->program_id === (string) $validated['program_id']
                     && (int) $classGroup->academic_year_id === (int) $validated['academic_year_id']
                         && $classGroup->level_code === strtoupper($validated['level'])
-                    )) {
-                        throw ValidationException::withMessages(['class_id' => 'Le groupe ne correspond pas à la filière, l’année et au niveau sélectionnés.']);
-                    }
+                )) {
+                    throw ValidationException::withMessages(['class_id' => 'Le groupe ne correspond pas à la filière, l’année et au niveau sélectionnés.']);
+                }
                 if ($classGroup->enrollments()->count() >= $classGroup->capacity) {
-                        throw ValidationException::withMessages(['class_id' => 'Ce groupe a atteint sa capacité maximale.']);
+                    throw ValidationException::withMessages(['class_id' => 'Ce groupe a atteint sa capacité maximale.']);
                 }
             }
             $user = User::create([
@@ -224,7 +242,7 @@ class StudentController extends Controller
                 'amount' => $feeSchedule->registration_amount,
                 'due_date' => $feeSchedule->registration_due_date,
             ]);
-            if (!empty($validated['admission_id'])) {
+            if (! empty($validated['admission_id'])) {
                 Admission::whereKey($validated['admission_id'])->update(['student_id' => $student->id]);
             }
 
@@ -280,6 +298,7 @@ class StudentController extends Controller
             'certificates.issuer',
             'admissions.program',
         ]);
+
         return Inertia::render('Admin/Students/Show', ['student' => $student]);
     }
 
@@ -324,7 +343,7 @@ class StudentController extends Controller
 
         DB::transaction(function () use ($validated, $student, $enrollment, $department, $program): void {
             $classGroup = null;
-            if (!empty($validated['class_id'])) {
+            if (! empty($validated['class_id'])) {
                 $classGroup = ClassGroup::query()->lockForUpdate()->findOrFail($validated['class_id']);
                 if ((string) $classGroup->program_id !== (string) $program->id
                     || (int) $classGroup->academic_year_id !== (int) $validated['academic_year_id']
@@ -357,8 +376,6 @@ class StudentController extends Controller
                 'academic_year_id' => $validated['academic_year_id'],
                 'level' => strtoupper($validated['level']),
                 'class_id' => $classGroup?->id,
-                'administrative_status' => 'active',
-                'pedagogical_status' => 'active',
             ]);
 
             AuditEvent::create([

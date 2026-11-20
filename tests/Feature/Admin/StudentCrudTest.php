@@ -59,6 +59,10 @@ class StudentCrudTest extends TestCase
     {
         $this->actingAs($this->administrator());
         [$student, $enrollment] = $this->enrolledStudent();
+        $enrollment->update([
+            'administrative_status' => 'suspended',
+            'pedagogical_status' => 'pending',
+        ]);
 
         $this->get(route('admin.students.edit', $student))->assertOk();
         $this->put(route('admin.students.update', $student), [
@@ -78,6 +82,11 @@ class StudentCrudTest extends TestCase
         $this->assertDatabaseHas('students', ['id' => $student->id, 'first_name' => 'Aminata Mariama', 'email' => 'aminata.mariama@example.test']);
         $this->assertDatabaseHas('users', ['id' => $student->user_id, 'name' => 'Aminata Mariama Diallo', 'email' => 'aminata.mariama@example.test']);
         $this->assertDatabaseHas('enrollments', ['id' => $enrollment->id, 'level' => 'L2']);
+        $this->assertDatabaseHas('enrollments', [
+            'id' => $enrollment->id,
+            'administrative_status' => 'suspended',
+            'pedagogical_status' => 'pending',
+        ]);
         $this->assertDatabaseHas('audit_events', ['action' => 'student.updated', 'auditable_id' => $student->id]);
     }
 

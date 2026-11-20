@@ -5,14 +5,14 @@ namespace App\Http\Controllers\Teacher;
 use App\Http\Controllers\Controller;
 use App\Models\AcademicYear;
 use App\Models\Assessment;
+use App\Models\AssessmentAttempt;
 use App\Models\AssessmentOption;
 use App\Models\AssessmentQuestion;
-use App\Models\AssessmentAttempt;
 use App\Models\AuditEvent;
-use App\Models\Subject;
+use App\Models\Department;
 use App\Models\Grade;
 use App\Models\Program;
-use App\Models\Department;
+use App\Models\Subject;
 use App\Services\SubjectEligibility;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -131,7 +131,9 @@ class AssessmentController extends Controller
             $previousScore = null;
             foreach ($sorted as $index => $attempt) {
                 $score = (float) $attempt->score;
-                if ($previousScore === null || $score < $previousScore) $rank = $index + 1;
+                if ($previousScore === null || $score < $previousScore) {
+                    $rank = $index + 1;
+                }
                 $rankByAttempt[$attempt->id] = $rank;
                 $previousScore = $score;
             }
@@ -337,7 +339,9 @@ class AssessmentController extends Controller
         $previousScore = null;
         foreach ($rankedAttempts as $index => $rankedAttempt) {
             $score = (float) $rankedAttempt->score;
-            if ($previousScore === null || $score < $previousScore) $rank = $index + 1;
+            if ($previousScore === null || $score < $previousScore) {
+                $rank = $index + 1;
+            }
             $previousScore = $score;
             $ranking[] = [
                 'rank' => $rank,
@@ -391,10 +395,11 @@ class AssessmentController extends Controller
             Grade::updateOrCreate([
                 'enrollment_id' => $lockedAttempt->enrollment_id,
                 'subject_id' => $assessment->subject_id,
+                'assessment_id' => $assessment->id,
                 'type' => 'cc',
-                'assessment_label' => $assessment->title,
             ], [
                 'score' => $data['score'],
+                'assessment_label' => $assessment->title,
                 'entered_by' => $request->user()->id,
                 'status' => 'draft',
                 'published_by' => null,
