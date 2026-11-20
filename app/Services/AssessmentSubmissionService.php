@@ -28,7 +28,7 @@ class AssessmentSubmissionService
 
             $deadline = $this->deadlineFor($lockedAttempt, $assessment);
             $isAntiCheatViolation = in_array($reason, ['focus_lost', 'tab_hidden', 'navigation'], true);
-            $submissionReason = $isAntiCheatViolation ? $reason : (now()->gt($deadline) ? 'timeout' : $reason);
+            $submissionReason = now()->gt($deadline) ? 'timeout' : $reason;
             $answersToPersist = now()->gt($deadline->copy()->addSeconds(15))
                 ? $this->savedAnswers($lockedAttempt)
                 : $answers;
@@ -42,6 +42,7 @@ class AssessmentSubmissionService
             foreach ($questions as $question) {
                 if ($question->type === 'direct') {
                     $hasWrittenQuestions = true;
+
                     continue;
                 }
 
@@ -54,12 +55,10 @@ class AssessmentSubmissionService
 
             // En cas d'expiration, les questions écrites non corrigées comptent provisoirement pour zéro.
             // L'enseignant conserve ensuite la main pour attribuer la note finale d'une copie écrite ou mixte.
-            $score = $isAntiCheatViolation
-                ? 0.0
-                : (($submissionReason === 'timeout' || ! $hasWrittenQuestions) && $maximum > 0
-                    ? round(($earned / $maximum) * 10, 2)
-                    : null);
-            $status = $isAntiCheatViolation || ! $hasWrittenQuestions ? 'corrected' : 'submitted';
+            $score = (($submissionReason === 'timeout' || ! $hasWrittenQuestions) && $maximum > 0)
+                ? round(($earned / $maximum) * 10, 2)
+                : null;
+            $status = ! $hasWrittenQuestions ? 'corrected' : 'submitted';
 
             $lockedAttempt->forceFill([
                 'submitted_at' => now(),
@@ -73,10 +72,11 @@ class AssessmentSubmissionService
                 Grade::updateOrCreate([
                     'enrollment_id' => $lockedAttempt->enrollment_id,
                     'subject_id' => $assessment->subject_id,
+                    'assessment_id' => $assessment->id,
                     'type' => 'cc',
-                    'assessment_label' => $assessment->title,
                 ], [
                     'score' => $score,
+                    'assessment_label' => $assessment->title,
                     'entered_by' => $assessment->teacher_id,
                     'status' => 'draft',
                     'published_by' => null,

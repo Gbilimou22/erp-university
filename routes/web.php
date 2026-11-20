@@ -1,34 +1,38 @@
 <?php
 
-use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\PortalController;
-use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\Admin\AcademicStructureController;
-use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Admin\AcademicYearController;
-use App\Http\Controllers\Admin\TeachingController;
-use App\Http\Controllers\Admin\TeacherController;
-use App\Http\Controllers\Admin\TimetableController;
-use App\Http\Controllers\Admin\CurriculumController;
-use App\Http\Controllers\Admin\ClassGroupController;
 use App\Http\Controllers\Admin\AccountRecoveryController;
-use App\Http\Controllers\Admin\GradePublicationController;
-use App\Http\Controllers\Admin\FinanceController as AdminFinanceController;
-use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\AdmissionController;
+use App\Http\Controllers\Admin\ClassGroupController;
+use App\Http\Controllers\Admin\CurriculumController;
+use App\Http\Controllers\Admin\FinanceController as AdminFinanceController;
+use App\Http\Controllers\Admin\GradePublicationController;
+use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\StudentController;
+use App\Http\Controllers\Admin\TeacherController;
+use App\Http\Controllers\Admin\TeachingController;
+use App\Http\Controllers\Admin\TimetableController;
+use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\Auth\FirstLoginPasswordController;
+use App\Http\Controllers\GradeController;
+use App\Http\Controllers\PortalController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Student\AssessmentController as StudentAssessmentController;
+use App\Http\Controllers\Student\FinanceController as StudentFinanceController;
+use App\Http\Controllers\Student\GradeController as StudentGradeController;
+use App\Http\Controllers\Student\GroupController as StudentGroupController;
+use App\Http\Controllers\Student\TimetableController as StudentTimetableController;
 use App\Http\Controllers\Teacher\AssessmentController as TeacherAssessmentController;
 use App\Http\Controllers\Teacher\NotificationController as TeacherNotificationController;
 use App\Http\Controllers\Teacher\TeachingProgressController;
-use App\Http\Controllers\Teacher\WorkspaceController as TeacherWorkspaceController;
-use App\Http\Controllers\Student\AssessmentController as StudentAssessmentController;
-use App\Http\Controllers\Auth\FirstLoginPasswordController;
-use App\Http\Controllers\Student\TimetableController as StudentTimetableController;
-use App\Http\Controllers\Student\GroupController as StudentGroupController;
-use App\Http\Controllers\Student\GradeController as StudentGradeController;
-use App\Http\Controllers\Student\FinanceController as StudentFinanceController;
-use App\Http\Controllers\GradeController;
 use App\Http\Controllers\Teacher\TimetableController as TeacherTimetableController;
+use App\Http\Controllers\Teacher\WorkspaceController as TeacherWorkspaceController;
 use App\Http\Middleware\RequirePasswordChange;
+use App\Models\AcademicYear;
+use App\Models\Assessment;
+use App\Models\Grade;
+use App\Models\SubjectTeacherAssignment;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -52,8 +56,8 @@ Route::middleware(['auth', 'active', 'verified', RequirePasswordChange::class])-
         return match ($role) {
             'STUDENT' => redirect()->route('student.dashboard'),
             'TEACHER' => redirect()->route('teacher.dashboard'),
-            'PARENT'  => redirect()->route('parent.dashboard'),
-            default   => redirect()->route('admin.dashboard'),
+            'PARENT' => redirect()->route('parent.dashboard'),
+            default => redirect()->route('admin.dashboard'),
         };
     })->name('dashboard');
 
@@ -64,7 +68,7 @@ Route::middleware(['auth', 'active', 'verified', RequirePasswordChange::class])-
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
         Route::get('/account-recovery', [AccountRecoveryController::class, 'index'])->name('account-recovery.index')->middleware('permission:settings.manage');
-        Route::post('/account-recovery/{user}/reset', [AccountRecoveryController::class, 'reset'])->name('account-recovery.reset');
+        Route::post('/account-recovery/{user}/reset', [AccountRecoveryController::class, 'reset'])->name('account-recovery.reset')->middleware('permission:settings.manage');
         Route::get('/grades/publication', [GradePublicationController::class, 'index'])->name('grades.index')->middleware('permission:grades.view');
         Route::post('/grades/publication', [GradePublicationController::class, 'publish'])->name('grades.publish')->middleware('permission:grades.publish');
         Route::get('/finance', [AdminFinanceController::class, 'index'])->name('finance.index')->middleware('permission:finance.view');
@@ -72,11 +76,11 @@ Route::middleware(['auth', 'active', 'verified', RequirePasswordChange::class])-
         Route::get('/admissions', [AdmissionController::class, 'index'])->name('admissions.index')->middleware('permission:admissions.view');
         Route::post('/admissions', [AdmissionController::class, 'store'])->name('admissions.store')->middleware('permission:admissions.manage');
         Route::post('/admissions/{admission}/decide', [AdmissionController::class, 'decide'])->name('admissions.decide')->middleware('permission:admissions.manage');
-        Route::patch('/admissions/documents/{document}/verify', [AdmissionController::class, 'verifyDocument'])->name('admissions.documents.verify');
+        Route::patch('/admissions/documents/{document}/verify', [AdmissionController::class, 'verifyDocument'])->name('admissions.documents.verify')->middleware('permission:admissions.manage');
 
         Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index')->middleware('permission:settings.manage');
-        Route::post('/settings/platform', [SettingsController::class, 'updatePlatform'])->name('settings.platform.update');
-        Route::put('/settings/departments/{department}/fee-schedule', [SettingsController::class, 'saveDepartmentFeeSchedule'])->name('settings.departments.fee-schedule.update');
+        Route::post('/settings/platform', [SettingsController::class, 'updatePlatform'])->name('settings.platform.update')->middleware('permission:settings.manage');
+        Route::put('/settings/departments/{department}/fee-schedule', [SettingsController::class, 'saveDepartmentFeeSchedule'])->name('settings.departments.fee-schedule.update')->middleware('permission:settings.manage');
 
         // Enseignants
         Route::get('/teachers', [TeacherController::class, 'index'])->name('teachers.index')->middleware('permission:teachers.view');
@@ -171,7 +175,7 @@ Route::middleware(['auth', 'active', 'verified', RequirePasswordChange::class])-
     // --- ESPACE ÉTUDIANT (/student/...) ---
     Route::prefix('student')->name('student.')->middleware('role:student')->group(function () {
         Route::get('/dashboard', function () {
-            $currentYear = \App\Models\AcademicYear::query()->where('is_current', true)->first();
+            $currentYear = AcademicYear::query()->where('is_current', true)->first();
             $student = auth()->user()->student()
                 ->with([
                     'department.faculty',
@@ -186,6 +190,7 @@ Route::middleware(['auth', 'active', 'verified', RequirePasswordChange::class])-
                     $payload = $enrollment->toArray();
                     $payload['class_group'] = $enrollment->classGroup?->only(['code', 'name', 'level_code', 'capacity']);
                     unset($payload['class_group_id']);
+
                     return $payload;
                 }));
             }
@@ -197,7 +202,7 @@ Route::middleware(['auth', 'active', 'verified', RequirePasswordChange::class])-
             $enrollment ??= $enrollments?->with(['academicYear:id,name', 'program:id,name', 'classGroup:id,code,name'])->latest('id')->first();
             $pendingFinancialEnrollment = $student?->enrollments()->where('status', 'pending')->exists() ?? false;
             $publishedGradesCount = $student
-                ? \App\Models\Grade::query()->where('status', 'published')
+                ? Grade::query()->where('status', 'published')
                     ->whereHas('enrollment', fn ($query) => $query->where('student_id', $student->id))->count()
                 : 0;
 
@@ -245,9 +250,9 @@ Route::middleware(['auth', 'active', 'verified', RequirePasswordChange::class])-
 
         Route::get('/dashboard', function () {
             $user = request()->user();
-            $currentYear = \App\Models\AcademicYear::where('is_current', true)->first();
+            $currentYear = AcademicYear::where('is_current', true)->first();
             $subjects = $currentYear
-                ? \App\Models\SubjectTeacherAssignment::query()
+                ? SubjectTeacherAssignment::query()
                     ->with('subject.courseUnit:id,code,name')
                     ->withSum('teachingSessions as completed_hours', 'hours')
                     ->where('teacher_id', $user->id)
@@ -264,7 +269,7 @@ Route::middleware(['auth', 'active', 'verified', RequirePasswordChange::class])-
                     ])
                 : collect();
             $assessments = $currentYear
-                ? \App\Models\Assessment::query()->with('subject:id,code,name')->withCount('attempts')
+                ? Assessment::query()->with('subject:id,code,name')->withCount('attempts')
                     ->where('teacher_id', $user->id)->where('academic_year_id', $currentYear->id)
                     ->whereIn('status', ['draft', 'launched'])->orderBy('starts_at')->limit(5)->get()
                 : collect();
@@ -302,4 +307,4 @@ Route::middleware(['auth', 'active', 'verified', RequirePasswordChange::class])-
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-require __DIR__ . '/auth.php';
+require __DIR__.'/auth.php';
