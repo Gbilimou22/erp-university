@@ -125,51 +125,42 @@ export default function Show({ assessment, attempt, questions, savedAnswers }: {
         if (!assessment.anti_cheat_enabled || !attempt || attempt.status !== 'in_progress' || normalSubmission.current || violationSubmitted.current) return;
         violationSubmitted.current = true;
         setViolationTriggered(true);
-        const payload = new FormData();
         const csrf = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content;
-        if (csrf) payload.append('_token', csrf);
-        payload.append('reason', reason);
-        answersRef.current.forEach((answer, index) => {
-            payload.append(`answers[${index}][question_id]`, String(answer.question_id));
-            if (answer.option_id) payload.append(`answers[${index}][option_id]`, answer.option_id);
-            if (answer.answer_text) payload.append(`answers[${index}][answer_text]`, answer.answer_text);
-        });
-
         const url = route('student.assessments.submit', assessment.id);
-        const queued = navigator.sendBeacon?.(url, payload) ?? false;
-        if (!queued) {
-            void fetch(url, { method: 'POST', body: payload, credentials: 'same-origin', keepalive: true, headers: { Accept: 'application/json' } }).catch(() => undefined);
-        }
+        void fetch(url, {
+            method: 'POST',
+            credentials: 'same-origin',
+            keepalive: true,
+            headers: {
+                Accept: 'application/json',
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': csrf ?? '',
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+            body: JSON.stringify({ reason, answers: answersRef.current }),
+        }).then(response => {
+            if (!response.ok) throw new Error('La soumission n’a pas été confirmée par le serveur.');
+            router.reload({ only: ['attempt', 'questions', 'savedAnswers'] });
+        }).catch(() => {
+            violationSubmitted.current = false;
+            setSaveState('error');
+            setSaveError('La soumission n’a pas été confirmée. Veuillez rétablir la connexion puis remettre la copie.');
+        });
     };
 
     useEffect(() => {
         if (!assessment.anti_cheat_enabled || !attempt || attempt.status !== 'in_progress') return;
-        const onBlur = () => submitForViolation('focus_lost');
         const onVisibility = () => { if (document.visibilityState === 'hidden') submitForViolation('tab_hidden'); };
         const onPageHide = () => submitForViolation('navigation');
-        const onBeforeUnload = () => submitForViolation('navigation');
-        const onClick = (event: MouseEvent) => {
-            const target = event.target;
-            if (target instanceof Element && target.closest('a[href]')) submitForViolation('navigation');
-        };
-        const onPopState = () => submitForViolation('navigation');
         const onFocus = () => {
             if (violationSubmitted.current) window.setTimeout(() => router.reload({ only: ['attempt', 'questions', 'savedAnswers'] }), 700);
         };
-        window.addEventListener('blur', onBlur);
         document.addEventListener('visibilitychange', onVisibility);
         window.addEventListener('pagehide', onPageHide);
-        window.addEventListener('beforeunload', onBeforeUnload);
-        document.addEventListener('click', onClick, true);
-        window.addEventListener('popstate', onPopState);
         window.addEventListener('focus', onFocus);
         return () => {
-            window.removeEventListener('blur', onBlur);
             document.removeEventListener('visibilitychange', onVisibility);
             window.removeEventListener('pagehide', onPageHide);
-            window.removeEventListener('beforeunload', onBeforeUnload);
-            document.removeEventListener('click', onClick, true);
-            window.removeEventListener('popstate', onPopState);
             window.removeEventListener('focus', onFocus);
         };
     }, [attempt?.status, assessment.anti_cheat_enabled, assessment.id]);
@@ -182,7 +173,7 @@ export default function Show({ assessment, attempt, questions, savedAnswers }: {
             {!attempt ? <section className="rounded-xl border bg-white p-6"><p className="text-sm text-slate-700">Une seule tentative est autorisée. {assessment.duration_minutes ? `Vous aurez ${assessment.duration_minutes} minutes après le démarrage.` : ''} La copie doit être remise avant la fin de l’évaluation.</p>{assessment.anti_cheat_enabled && <p className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-900">Restez sur cette page pendant toute l’épreuve. Changer d’onglet ou de fenêtre, suivre un lien ou quitter la page soumet immédiatement votre copie.</p>}<button onClick={() => router.post(route('student.assessments.start', assessment.id))} className="mt-4 rounded-lg bg-indigo-700 px-5 py-2.5 text-sm font-semibold text-white">Démarrer l’évaluation</button></section> : attempt.status === 'in_progress' ? <>
                 <div className="sticky top-2 z-10 flex items-center justify-between rounded-xl border border-amber-200 bg-amber-50 p-4"><span className="text-sm font-medium text-amber-950">Temps restant</span><Countdown deadline={assessment.deadline} active onExpire={submitAtDeadline} /></div>
                 <form onSubmit={submit} className="space-y-4">{questions.map((q, qi) => <fieldset key={q.id} className="rounded-xl border border-slate-200 bg-white p-5"><legend className="px-2 text-sm font-semibold">Question {qi + 1} · {q.points} point(s)</legend><p className="mb-4 whitespace-pre-wrap text-sm leading-6">{q.question_text}</p>{q.type === 'qcm' ? <div className="space-y-2">{q.options.map(option => <label key={option.id} className="flex gap-3 rounded-lg border p-3 text-sm"><input type="radio" name={`question-${q.id}`} checked={String(form.data.answers[qi]?.option_id) === String(option.id)} onChange={() => updateAnswer(qi, 'option_id', String(option.id))} />{option.option_text}</label>)}</div> : <textarea rows={5} maxLength={10000} value={form.data.answers[qi]?.answer_text ?? ''} onChange={event => updateAnswer(qi, 'answer_text', event.target.value)} className="w-full rounded-lg border-slate-300 text-sm" placeholder="Votre réponse" />}</fieldset>)}<div className="flex flex-wrap items-center gap-4"><button disabled={form.processing} className="rounded-lg bg-emerald-700 px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">{form.processing ? 'Remise en cours…' : 'Remettre ma copie'}</button><p aria-live="polite" className="text-sm text-slate-600">{saveState === 'saving' ? 'Enregistrement des réponses…' : saveState === 'saved' ? 'Réponses enregistrées' : ''}</p></div>{saveState === 'error' && <p role="alert" className="text-sm text-red-700">{saveError} <button type="button" className="font-semibold underline" onClick={() => { void saveAnswersRef.current(); }}>Réessayer</button></p>}</form>
-            </> : violationTriggered && attempt.status === 'in_progress' ? <section role="alert" className="rounded-xl border border-red-200 bg-red-50 p-6"><h2 className="font-semibold text-red-900">Évaluation soumise automatiquement</h2><p className="mt-2 text-sm text-red-800">La page a perdu le focus ou a été quittée. Votre copie est en cours d’enregistrement ; elle est verrouillée.</p></section> : <section className="rounded-xl border bg-white p-6"><h2 className="font-semibold">Copie remise</h2><p className="mt-2 text-sm text-slate-600">{attempt.submission_reason === 'timeout' ? 'Le temps imparti est écoulé. Votre copie a été remise automatiquement.' : ['focus_lost', 'tab_hidden', 'navigation'].includes(attempt.submission_reason) ? 'Soumission automatique : la page d’évaluation a perdu le focus ou a été quittée.' : ''}</p>{['focus_lost', 'tab_hidden', 'navigation'].includes(attempt.submission_reason) && <p className="mt-2 rounded-lg bg-red-50 p-3 text-sm font-semibold text-red-800">La règle anti-triche a attribué automatiquement la note de 0 / 10.</p>}<p className="mt-2 text-sm text-slate-600">{attempt.status === 'corrected' ? `Note : ${attempt.score ?? '—'} / 10` : attempt.score !== null ? `Note automatique provisoire : ${attempt.score} / 10. Les réponses écrites restent à corriger par l’enseignant.` : 'Correction écrite en attente par l’enseignant.'}</p></section>}
+            </> : violationTriggered && attempt.status === 'in_progress' ? <section role="alert" className="rounded-xl border border-red-200 bg-red-50 p-6"><h2 className="font-semibold text-red-900">Évaluation soumise automatiquement</h2><p className="mt-2 text-sm text-red-800">La page a perdu le focus ou a été quittée. Votre copie est en cours d’enregistrement ; elle est verrouillée.</p></section> : <section className="rounded-xl border bg-white p-6"><h2 className="font-semibold">Copie remise</h2><p className="mt-2 text-sm text-slate-600">{attempt.submission_reason === 'timeout' ? 'Le temps imparti est écoulé. Votre copie a été remise automatiquement.' : ['focus_lost', 'tab_hidden', 'navigation'].includes(attempt.submission_reason) ? 'Soumission automatique : la page d’évaluation a perdu le focus ou a été quittée.' : ''}</p>            {['focus_lost', 'tab_hidden', 'navigation'].includes(attempt.submission_reason) && <p className="mt-2 rounded-lg bg-amber-50 p-3 text-sm font-medium text-amber-900">Violation enregistrée pour vérification. La note est calculée selon la copie remise et n’est pas automatiquement mise à zéro.</p>}<p className="mt-2 text-sm text-slate-600">{attempt.status === 'corrected' ? `Note : ${attempt.score ?? '—'} / 10` : attempt.score !== null ? `Note automatique provisoire : ${attempt.score} / 10. Les réponses écrites restent à corriger par l’enseignant.` : 'Correction écrite en attente par l’enseignant.'}</p></section>}
         </main>
     </AuthenticatedLayout>;
 }

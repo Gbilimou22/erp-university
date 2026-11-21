@@ -9,7 +9,9 @@ use App\Models\Enrollment;
 use App\Models\Grade;
 use App\Models\Subject;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class GradeController extends Controller
@@ -135,44 +137,49 @@ class GradeController extends Controller
             ->exists();
 
         if (! $enrollmentBelongsToDepartment) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
+            throw ValidationException::withMessages([
                 'enrollment_id' => 'Choisissez un étudiant inscrit dans le département sélectionné.',
             ]);
         }
 
         $assessmentLabel = trim($validated['assessment_label']);
         if ($assessmentLabel === '') {
-            throw \Illuminate\Validation\ValidationException::withMessages([
+            throw ValidationException::withMessages([
                 'assessment_label' => 'Le nom de l’évaluation est obligatoire.',
             ]);
         }
 
-        $existingGrade = Grade::query()
-            ->where('enrollment_id', $validated['enrollment_id'])
-            ->where('subject_id', $validated['subject_id'])
-            ->where('type', $validated['type'])
-            ->where('assessment_label', $assessmentLabel)
-            ->first();
+        $grade = DB::transaction(function () use ($validated, $assessmentLabel, $teacher) {
+            $existingGrade = Grade::query()
+                ->where('assessment_id', null)
+                ->where('enrollment_id', $validated['enrollment_id'])
+                ->where('subject_id', $validated['subject_id'])
+                ->where('type', $validated['type'])
+                ->where('assessment_label', $assessmentLabel)
+                ->lockForUpdate()
+                ->first();
 
-        if ($existingGrade?->status === 'published') {
-            throw \Illuminate\Validation\ValidationException::withMessages([
-                'score' => 'Cette note est publiée. Contactez l’administration pour demander une rectification.',
-            ]);
-        }
+            if ($existingGrade?->status === 'published') {
+                throw ValidationException::withMessages([
+                    'score' => 'Cette note est publiée. Contactez l’administration pour demander une rectification.',
+                ]);
+            }
 
-        $grade = Grade::updateOrCreate(
-            [
-                'enrollment_id' => $validated['enrollment_id'],
-                'subject_id' => $validated['subject_id'],
-                'type' => $validated['type'],
-                'assessment_label' => $assessmentLabel,
-            ],
-            [
-                'score' => $validated['score'],
-                'entered_by' => $teacher->id,
-                'status' => 'draft',
-            ]
-        );
+            return Grade::updateOrCreate(
+                [
+                    'assessment_id' => null,
+                    'enrollment_id' => $validated['enrollment_id'],
+                    'subject_id' => $validated['subject_id'],
+                    'type' => $validated['type'],
+                    'assessment_label' => $assessmentLabel,
+                ],
+                [
+                    'score' => $validated['score'],
+                    'entered_by' => $teacher->id,
+                    'status' => 'draft',
+                ]
+            );
+        });
 
         return back()->with('success', 'Note enregistrée.')->with('grade_id', $grade->id);
     }

@@ -75,13 +75,19 @@ class ResetAssessmentData extends Command
      */
     private function attributableGradeIds(): Collection
     {
-        return DB::table('assessment_attempts')
-            ->join('assessments', 'assessments.id', '=', 'assessment_attempts.assessment_id')
-            ->join('grades', 'grades.enrollment_id', '=', 'assessment_attempts.enrollment_id')
-            ->whereColumn('grades.subject_id', 'assessments.subject_id')
-            ->whereColumn('grades.assessment_label', 'assessments.title')
-            ->whereColumn('grades.entered_by', 'assessments.teacher_id')
-            ->where('grades.type', 'cc')
+        return DB::table('grades')
+            ->whereNotNull('assessment_id')
+            ->whereExists(function ($query) {
+                $query->selectRaw('1')
+                    ->from('assessments')
+                    ->whereColumn('assessments.id', 'grades.assessment_id');
+            })
+            ->whereExists(function ($query) {
+                $query->selectRaw('1')
+                    ->from('assessment_attempts')
+                    ->whereColumn('assessment_attempts.assessment_id', 'grades.assessment_id')
+                    ->whereColumn('assessment_attempts.enrollment_id', 'grades.enrollment_id');
+            })
             ->distinct()
             ->pluck('grades.id');
     }

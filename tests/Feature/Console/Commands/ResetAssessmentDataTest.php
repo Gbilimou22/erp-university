@@ -51,6 +51,20 @@ class ResetAssessmentDataTest extends TestCase
         $this->assertDatabaseHas('audit_events', ['id' => $data['auditEvent']->id]);
     }
 
+    public function test_reset_dry_run_preserves_assessment_data_and_grades(): void
+    {
+        $data = $this->createAssessmentData();
+
+        $this->artisan('assessments:reset', ['--dry-run' => true])
+            ->assertExitCode(0)
+            ->expectsOutputToContain('No assessment rows were deleted.');
+
+        $this->assertDatabaseCount('assessments', 2);
+        $this->assertDatabaseCount('assessment_attempts', 2);
+        $this->assertDatabaseHas('grades', ['id' => $data['attributableGrade']->id]);
+        $this->assertDatabaseHas('grades', ['id' => $data['ordinaryGrade']->id]);
+    }
+
     public function test_reset_without_force_shows_counts_and_can_be_cancelled(): void
     {
         $data = $this->createAssessmentData();
@@ -192,6 +206,7 @@ class ResetAssessmentDataTest extends TestCase
         $attributableGrade = Grade::create([
             'enrollment_id' => $enrollment->id,
             'subject_id' => $subject->id,
+            'assessment_id' => $assessments->first()->id,
             'score' => 8,
             'type' => 'cc',
             'assessment_label' => $assessmentData['title'],

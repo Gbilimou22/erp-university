@@ -5,13 +5,14 @@ namespace App\Http\Controllers\Student;
 use App\Http\Controllers\Controller;
 use App\Models\Assessment;
 use App\Models\AssessmentAttempt;
+use App\Models\Curriculum;
 use App\Models\Enrollment;
 use App\Models\Subject;
 use App\Services\AssessmentSubmissionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -27,7 +28,9 @@ class AssessmentController extends Controller
 
         foreach ($enrollments as $enrollment) {
             $facultyId = $enrollment->program?->department?->faculty_id;
-            if (! $facultyId) continue;
+            if (! $facultyId) {
+                continue;
+            }
             $subjectIds = Subject::query()
                 ->whereHas('courseUnit', fn ($query) => $query->where('faculty_id', $facultyId))
                 ->where(fn ($query) => $query->whereNull('department_id')->orWhere('department_id', $enrollment->program->department_id))
@@ -50,7 +53,13 @@ class AssessmentController extends Controller
                 }
             }))->orderBy('ends_at')->get();
 
-        $attempts = AssessmentAttempt::query()->whereIn('enrollment_id', $enrollments->pluck('id'))->whereIn('assessment_id', $assessments->pluck('id'))->get()->keyBy('assessment_id');
+        $attempts = AssessmentAttempt::query()
+            ->whereIn('enrollment_id', $enrollments->pluck('id'))
+            ->whereIn('assessment_id', $assessments->pluck('id'))
+            ->orderByDesc('id')
+            ->get()
+            ->unique(fn (AssessmentAttempt $attempt) => $attempt->assessment_id)
+            ->keyBy('assessment_id');
 
         return Inertia::render('Student/Assessments/Index', ['assessments' => $assessments->map(fn (Assessment $assessment) => [
             'id' => $assessment->id,
@@ -88,6 +97,7 @@ class AssessmentController extends Controller
         $enrollment = $this->eligibleEnrollment($request, $assessment);
         abort_unless($this->isOpen($assessment), 404);
         AssessmentAttempt::firstOrCreate(['assessment_id' => $assessment->id, 'enrollment_id' => $enrollment->id], ['started_at' => now(), 'status' => 'in_progress']);
+
         return redirect()->route('student.assessments.show', $assessment);
     }
 
@@ -101,6 +111,7 @@ class AssessmentController extends Controller
         }
         abort_if($reason !== 'student' && ! $assessment->anti_cheat_enabled, 422, 'La remise automatique anti-triche n’est pas activée pour cette évaluation.');
         $submission->submit($attempt, $assessment, $this->validatedAnswers($request, $assessment), $reason, $request->user()->id, $request->ip(), $request->userAgent());
+
         return redirect()->route('student.assessments.show', $assessment)->with('success', 'Votre évaluation a été remise.');
     }
 
@@ -111,7 +122,10 @@ class AssessmentController extends Controller
         $answers = $this->validatedAnswers($request, $assessment);
         if (now()->gt($submission->deadlineFor($attempt, $assessment))) {
             $attempt = $submission->submit($attempt, $assessment, $answers, 'timeout', $request->user()->id, $request->ip(), $request->userAgent());
-            if ($request->expectsJson()) return response()->json(['submitted' => true, 'status' => $attempt->status]);
+            if ($request->expectsJson()) {
+                return response()->json(['submitted' => true, 'status' => $attempt->status]);
+            }
+
             return redirect()->route('student.assessments.show', $assessment)->with('success', 'Le délai est écoulé : votre copie a été remise automatiquement.');
         }
         DB::transaction(function () use ($attempt, $answers) {
@@ -122,6 +136,7 @@ class AssessmentController extends Controller
                 $lockedAttempt->answers()->updateOrCreate(['question_id' => $answer['question_id']], ['option_id' => $answer['option_id'] ?? null, 'answer_text' => $answerText === '' ? null : $answerText]);
             }
         });
+
         return $request->expectsJson() ? response()->noContent() : back();
     }
 
@@ -132,14 +147,23 @@ class AssessmentController extends Controller
         $questions = $assessment->questions()->with('options')->get()->keyBy('id');
         $seenQuestionIds = [];
         foreach ($data['answers'] ?? [] as $index => $answer) {
-            if (! is_array($answer)) throw ValidationException::withMessages(["answers.{$index}" => 'La réponse envoyée est invalide.']);
+            if (! is_array($answer)) {
+                throw ValidationException::withMessages(["answers.{$index}" => 'La réponse envoyée est invalide.']);
+            }
             $validatedAnswer = validator($answer, ['question_id' => ['required', 'integer'], 'option_id' => ['nullable', 'integer'], 'answer_text' => ['nullable', 'string', 'max:10000']])->validate();
             $question = $questions->get($validatedAnswer['question_id']);
-            if (! $question || in_array((int) $question->id, $seenQuestionIds, true)) throw ValidationException::withMessages(["answers.{$index}.question_id" => 'La question est invalide ou répétée.']);
+            if (! $question || in_array((int) $question->id, $seenQuestionIds, true)) {
+                throw ValidationException::withMessages(["answers.{$index}.question_id" => 'La question est invalide ou répétée.']);
+            }
             $seenQuestionIds[] = (int) $question->id;
-            if ($question->type === 'qcm' && ! empty($validatedAnswer['option_id']) && ! $question->options->contains('id', $validatedAnswer['option_id'])) throw ValidationException::withMessages(["answers.{$index}.option_id" => 'Choisissez une réponse proposée pour ce QCM.']);
-            if ($question->type === 'direct' && ! empty($validatedAnswer['option_id'])) throw ValidationException::withMessages(["answers.{$index}.option_id" => 'Cette question attend une réponse écrite.']);
+            if ($question->type === 'qcm' && ! empty($validatedAnswer['option_id']) && ! $question->options->contains('id', $validatedAnswer['option_id'])) {
+                throw ValidationException::withMessages(["answers.{$index}.option_id" => 'Choisissez une réponse proposée pour ce QCM.']);
+            }
+            if ($question->type === 'direct' && ! empty($validatedAnswer['option_id'])) {
+                throw ValidationException::withMessages(["answers.{$index}.option_id" => 'Cette question attend une réponse écrite.']);
+            }
         }
+
         return $data['answers'] ?? [];
     }
 
@@ -154,12 +178,18 @@ class AssessmentController extends Controller
         $enrollments = $student->enrollments()->with('program.department')->where('academic_year_id', $assessment->academic_year_id)->where('status', 'active')->get();
         foreach ($enrollments as $enrollment) {
             $facultyId = $enrollment->program?->department?->faculty_id;
-            if (! $facultyId || ($assessment->department_id && (int) $assessment->department_id !== (int) $enrollment->program->department_id)) continue;
+            if (! $facultyId || ($assessment->department_id && (int) $assessment->department_id !== (int) $enrollment->program->department_id)) {
+                continue;
+            }
             $subject = Subject::query()->whereKey($assessment->subject_id)->where(fn ($query) => $query->whereNull('department_id')->orWhere('department_id', $enrollment->program->department_id))->whereHas('courseUnit', fn ($query) => $query->where('faculty_id', $facultyId))->first();
-            if (! $subject) continue;
+            if (! $subject) {
+                continue;
+            }
             $hasCurriculumLink = $subject->courseUnit->curriculumSemesters()->whereHas('curriculum', fn ($query) => $query->where('academic_year_id', $assessment->academic_year_id)->where('program_id', $enrollment->program_id))->exists();
-            $curriculumExistsForPair = \App\Models\Curriculum::query()->where('academic_year_id', $assessment->academic_year_id)->where('program_id', $enrollment->program_id)->exists();
-            if ($hasCurriculumLink || ! $curriculumExistsForPair) return $enrollment;
+            $curriculumExistsForPair = Curriculum::query()->where('academic_year_id', $assessment->academic_year_id)->where('program_id', $enrollment->program_id)->exists();
+            if ($hasCurriculumLink || ! $curriculumExistsForPair) {
+                return $enrollment;
+            }
         }
         abort(404);
     }
