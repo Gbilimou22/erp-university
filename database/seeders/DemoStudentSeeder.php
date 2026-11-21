@@ -17,10 +17,12 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use RuntimeException;
 
+// SECTION FRANCAISE : classe DemoStudentSeeder — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class DemoStudentSeeder extends Seeder
 {
     private const TARGET_STUDENTS = 120;
 
+    // SECTION FRANCAISE : methode run — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function run(): void
     {
         if (! app()->environment('local', 'testing')) {

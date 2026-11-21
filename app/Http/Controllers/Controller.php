@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
+// SECTION FRANCAISE : classe Controller — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 abstract class Controller
 {
     use AuthorizesRequests;

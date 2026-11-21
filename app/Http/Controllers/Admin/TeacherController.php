@@ -14,13 +14,16 @@ use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
+// SECTION FRANCAISE : classe TeacherController — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class TeacherController extends Controller
 {
+    // SECTION FRANCAISE : methode create — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function create(): Response
     {
         return Inertia::render('Admin/Teachers/Create');
     }
 
+    // SECTION FRANCAISE : methode show — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function show(User $teacher): Response
     {
         abort_unless($teacher->role === 'teacher', 404);
@@ -32,6 +35,7 @@ class TeacherController extends Controller
         ]);
     }
 
+    // SECTION FRANCAISE : methode index — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function index(): Response
     {
         return Inertia::render('Admin/Teachers/Index', [
@@ -40,6 +44,7 @@ class TeacherController extends Controller
         ]);
     }
 
+    // SECTION FRANCAISE : methode store — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function store(Request $request): RedirectResponse
     {
         $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);

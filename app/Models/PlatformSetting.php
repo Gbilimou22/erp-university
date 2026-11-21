@@ -7,6 +7,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+// SECTION FRANCAISE : classe PlatformSetting — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class PlatformSetting extends Model
 {
     protected $fillable = ['key', 'value'];

@@ -13,11 +13,13 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
+// SECTION FRANCAISE : classe LoginRequest — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class LoginRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
      */
+    // SECTION FRANCAISE : methode authorize — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function authorize(): bool
     {
         return true;
@@ -28,6 +30,7 @@ class LoginRequest extends FormRequest
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
+    // SECTION FRANCAISE : methode rules — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function rules(): array
     {
         return [
@@ -41,6 +44,7 @@ class LoginRequest extends FormRequest
      *
      * @throws ValidationException
      */
+    // SECTION FRANCAISE : methode authenticate — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function authenticate(): void
     {
         $this->ensureIsNotRateLimited();
@@ -64,6 +68,7 @@ class LoginRequest extends FormRequest
      *
      * @throws ValidationException
      */
+    // SECTION FRANCAISE : methode ensureIsNotRateLimited — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function ensureIsNotRateLimited(): void
     {
         if (! RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
@@ -85,6 +90,7 @@ class LoginRequest extends FormRequest
     /**
      * Get the rate limiting throttle key for the request.
      */
+    // SECTION FRANCAISE : methode throttleKey — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function throttleKey(): string
     {
         return Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());

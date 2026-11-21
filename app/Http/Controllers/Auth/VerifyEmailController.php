@@ -10,11 +10,13 @@ use Illuminate\Auth\Events\Verified;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\RedirectResponse;
 
+// SECTION FRANCAISE : classe VerifyEmailController — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class VerifyEmailController extends Controller
 {
     /**
      * Mark the authenticated user's email address as verified.
      */
+    // SECTION FRANCAISE : methode __invoke — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function __invoke(EmailVerificationRequest $request): RedirectResponse
     {
         if ($request->user()->hasVerifiedEmail()) {

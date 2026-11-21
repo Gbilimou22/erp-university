@@ -10,8 +10,10 @@ use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
+// SECTION FRANCAISE : classe RolePermissionSeeder — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class RolePermissionSeeder extends Seeder
 {
+    // SECTION FRANCAISE : methode run — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function run(): void
     {
         $permissions = [

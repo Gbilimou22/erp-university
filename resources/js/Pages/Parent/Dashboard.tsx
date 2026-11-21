@@ -30,6 +30,7 @@ const cards = [
     },
 ];
 
+// SECTION FRANCAISE : fonction ParentDashboard — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function ParentDashboard() {
     return (
         <AuthenticatedLayout

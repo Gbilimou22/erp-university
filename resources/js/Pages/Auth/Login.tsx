@@ -23,8 +23,10 @@ const portals = [
     { id: 'admin', label: 'Administration', icon: ShieldCheck },
 ] as const;
 
+// SECTION FRANCAISE : type PortalId — definit la structure TypeScript des informations utilisees dans cette partie.
 type PortalId = (typeof portals)[number]['id'];
 
+// SECTION FRANCAISE : fonction Login — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function Login({
     status,
     canResetPassword,
@@ -48,6 +50,7 @@ export default function Login({
     const platformName = platform?.platform_name || 'Université';
     const activePortal = portals.find((portal) => portal.id === selectedPortal)!;
 
+    // SECTION FRANCAISE : action submit — gere un calcul, un envoi ou une mise a jour locale de l interface.
     const submit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         post(route('login'), { onFinish: () => reset('password') });

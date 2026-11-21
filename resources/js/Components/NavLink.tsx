@@ -4,6 +4,7 @@
 
 import { InertiaLinkProps, Link } from '@inertiajs/react';
 
+// SECTION FRANCAISE : fonction NavLink — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function NavLink({
     active = false,
     className = '',

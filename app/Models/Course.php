@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Concerns\HasUuids; // À inclure si UUID
 
+// SECTION FRANCAISE : classe Course — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class Course extends Model
 {
     use HasFactory, HasUuids; // Retirez HasUuids si vous utilisez des ID entiers
@@ -25,6 +26,7 @@ class Course extends Model
     /**
      * Un cours appartient à un département.
      */
+    // SECTION FRANCAISE : methode department — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function department(): BelongsTo
     {
         return $this->belongsTo(Department::class);

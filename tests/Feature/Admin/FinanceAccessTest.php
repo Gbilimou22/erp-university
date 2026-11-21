@@ -10,10 +10,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
+// SECTION FRANCAISE : classe FinanceAccessTest — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class FinanceAccessTest extends TestCase
 {
     use RefreshDatabase;
 
+    // SECTION FRANCAISE : test test_active_admin_can_access_the_school_finance_page — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_active_admin_can_access_the_school_finance_page(): void
     {
         $admin = User::factory()->create([
@@ -30,6 +32,7 @@ class FinanceAccessTest extends TestCase
                 ->has('fees.data', 0));
     }
 
+    // SECTION FRANCAISE : test test_non_admin_cannot_access_the_school_finance_page — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_non_admin_cannot_access_the_school_finance_page(): void
     {
         $student = User::factory()->create([

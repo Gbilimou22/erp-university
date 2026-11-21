@@ -10,10 +10,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
+// SECTION FRANCAISE : classe PasswordUpdateTest — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class PasswordUpdateTest extends TestCase
 {
     use RefreshDatabase;
 
+    // SECTION FRANCAISE : test test_password_can_be_updated — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_password_can_be_updated(): void
     {
         $user = User::factory()->create();
@@ -34,6 +36,7 @@ class PasswordUpdateTest extends TestCase
         $this->assertTrue(Hash::check('new-password', $user->refresh()->password));
     }
 
+    // SECTION FRANCAISE : test test_correct_password_must_be_provided_to_update_password — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_correct_password_must_be_provided_to_update_password(): void
     {
         $user = User::factory()->create();

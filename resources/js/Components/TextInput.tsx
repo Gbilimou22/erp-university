@@ -25,6 +25,7 @@ export default forwardRef(function TextInput(
         focus: () => localRef.current?.focus(),
     }));
 
+    // SECTION FRANCAISE : effet React — synchronise l ecran ou nettoie les ecouteurs temporaires.
     useEffect(() => {
         if (isFocused) {
             localRef.current?.focus();

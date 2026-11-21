@@ -12,12 +12,14 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
+// SECTION FRANCAISE : classe SubmitExpiredAssessmentAttempts — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class SubmitExpiredAssessmentAttempts extends Command
 {
     protected $signature = 'assessments:submit-expired';
 
     protected $description = 'Soumet automatiquement les copies dont le délai est écoulé.';
 
+    // SECTION FRANCAISE : methode handle — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function handle(AssessmentSubmissionService $submission): int
     {
         $submitted = 0;

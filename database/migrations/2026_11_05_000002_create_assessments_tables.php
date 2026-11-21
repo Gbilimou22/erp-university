@@ -9,8 +9,10 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // SECTION FRANCAISE : methode up — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function up(): void
     {
+        // SECTION FRANCAISE : migration de schema — ajuste une structure PostgreSQL avec une strategie reversible.
         Schema::create('assessments', function (Blueprint $table) {
             $table->id();
             $table->foreignId('teacher_id')->constrained('users')->restrictOnDelete();
@@ -28,6 +30,7 @@ return new class extends Migration
             $table->index(['academic_year_id', 'subject_id', 'status']);
         });
 
+        // SECTION FRANCAISE : migration de schema — ajuste une structure PostgreSQL avec une strategie reversible.
         Schema::create('assessment_questions', function (Blueprint $table) {
             $table->id();
             $table->foreignId('assessment_id')->constrained()->cascadeOnDelete();
@@ -39,6 +42,7 @@ return new class extends Migration
             $table->unique(['assessment_id', 'position']);
         });
 
+        // SECTION FRANCAISE : migration de schema — ajuste une structure PostgreSQL avec une strategie reversible.
         Schema::create('assessment_options', function (Blueprint $table) {
             $table->id();
             $table->foreignId('question_id')->constrained('assessment_questions')->cascadeOnDelete();
@@ -49,6 +53,7 @@ return new class extends Migration
             $table->unique(['question_id', 'position']);
         });
 
+        // SECTION FRANCAISE : migration de schema — ajuste une structure PostgreSQL avec une strategie reversible.
         Schema::create('assessment_attempts', function (Blueprint $table) {
             $table->id();
             $table->foreignId('assessment_id')->constrained()->cascadeOnDelete();
@@ -61,6 +66,7 @@ return new class extends Migration
             $table->unique(['assessment_id', 'enrollment_id']);
         });
 
+        // SECTION FRANCAISE : migration de schema — ajuste une structure PostgreSQL avec une strategie reversible.
         Schema::create('assessment_answers', function (Blueprint $table) {
             $table->id();
             $table->foreignId('attempt_id')->constrained('assessment_attempts')->cascadeOnDelete();
@@ -72,6 +78,7 @@ return new class extends Migration
         });
     }
 
+    // SECTION FRANCAISE : methode down — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function down(): void
     {
         Schema::dropIfExists('assessment_answers');

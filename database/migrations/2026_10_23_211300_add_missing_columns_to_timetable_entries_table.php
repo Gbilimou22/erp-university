@@ -9,8 +9,10 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+// SECTION FRANCAISE : methode up — execute la logique metier puis controle, retourne ou persiste le resultat.
 public function up(): void
 {
+// SECTION FRANCAISE : migration de schema — ajuste une structure PostgreSQL avec une strategie reversible.
 Schema::table('timetable_entries', function (Blueprint $table) {
 // Ajout des colonnes si elles n'existent pas
 if (!Schema::hasColumn('timetable_entries', 'subject_id')) {
@@ -31,8 +33,10 @@ $table->string('type', 20)->default('CM'); // CM, TD, TP, Exam
 });
 }
 
+// SECTION FRANCAISE : methode down — execute la logique metier puis controle, retourne ou persiste le resultat.
 public function down(): void
 {
+// SECTION FRANCAISE : migration de schema — ajuste une structure PostgreSQL avec une strategie reversible.
 Schema::table('timetable_entries', function (Blueprint $table) {
 $table->dropForeign(['subject_id']);
 $table->dropForeign(['teacher_id']);

@@ -7,9 +7,11 @@ import GuestLayout from '@/Layouts/GuestLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
 
+// SECTION FRANCAISE : fonction VerifyEmail — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function VerifyEmail({ status }: { status?: string }) {
     const { post, processing } = useForm({});
 
+    // SECTION FRANCAISE : action submit — gere un calcul, un envoi ou une mise a jour locale de l interface.
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
 

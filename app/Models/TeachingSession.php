@@ -8,6 +8,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+// SECTION FRANCAISE : classe TeachingSession — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class TeachingSession extends Model
 {
     protected $fillable = [
@@ -18,6 +19,7 @@ class TeachingSession extends Model
         'topic',
     ];
 
+    // SECTION FRANCAISE : methode casts — execute la logique metier puis controle, retourne ou persiste le resultat.
     protected function casts(): array
     {
         return [
@@ -26,11 +28,13 @@ class TeachingSession extends Model
         ];
     }
 
+    // SECTION FRANCAISE : methode assignment — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function assignment(): BelongsTo
     {
         return $this->belongsTo(SubjectTeacherAssignment::class, 'subject_teacher_assignment_id');
     }
 
+    // SECTION FRANCAISE : methode recorder — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function recorder(): BelongsTo
     {
         return $this->belongsTo(User::class, 'recorded_by');

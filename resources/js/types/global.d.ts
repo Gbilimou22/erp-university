@@ -8,6 +8,7 @@ import { route as ziggyRoute } from 'ziggy-js';
 import { PageProps as AppPageProps } from './';
 
 declare global {
+    // SECTION FRANCAISE : type Window — definit la structure TypeScript des informations utilisees dans cette partie.
     interface Window {
         axios: AxiosInstance;
     }
@@ -17,5 +18,6 @@ declare global {
 }
 
 declare module '@inertiajs/core' {
+    // SECTION FRANCAISE : type PageProps — definit la structure TypeScript des informations utilisees dans cette partie.
     interface PageProps extends InertiaPageProps, AppPageProps {}
 }

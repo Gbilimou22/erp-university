@@ -10,6 +10,7 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
+// SECTION FRANCAISE : classe ProfileUpdateRequest — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class ProfileUpdateRequest extends FormRequest
 {
     /**
@@ -17,6 +18,7 @@ class ProfileUpdateRequest extends FormRequest
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
+    // SECTION FRANCAISE : methode rules — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function rules(): array
     {
         return [

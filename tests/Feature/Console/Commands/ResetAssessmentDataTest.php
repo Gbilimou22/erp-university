@@ -25,10 +25,12 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+// SECTION FRANCAISE : classe ResetAssessmentDataTest — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class ResetAssessmentDataTest extends TestCase
 {
     use RefreshDatabase;
 
+    // SECTION FRANCAISE : test test_force_reset_deletes_assessment_graph_and_only_attempt_attributable_grades — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_force_reset_deletes_assessment_graph_and_only_attempt_attributable_grades(): void
     {
         $data = $this->createAssessmentData();
@@ -54,6 +56,7 @@ class ResetAssessmentDataTest extends TestCase
         $this->assertDatabaseHas('audit_events', ['id' => $data['auditEvent']->id]);
     }
 
+    // SECTION FRANCAISE : test test_reset_dry_run_preserves_assessment_data_and_grades — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_reset_dry_run_preserves_assessment_data_and_grades(): void
     {
         $data = $this->createAssessmentData();
@@ -68,6 +71,7 @@ class ResetAssessmentDataTest extends TestCase
         $this->assertDatabaseHas('grades', ['id' => $data['ordinaryGrade']->id]);
     }
 
+    // SECTION FRANCAISE : test test_reset_without_force_shows_counts_and_can_be_cancelled — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_reset_without_force_shows_counts_and_can_be_cancelled(): void
     {
         $data = $this->createAssessmentData();
@@ -87,6 +91,7 @@ class ResetAssessmentDataTest extends TestCase
     /**
      * @return array<string, mixed>
      */
+    // SECTION FRANCAISE : methode createAssessmentData — execute la logique metier puis controle, retourne ou persiste le resultat.
     private function createAssessmentData(): array
     {
         $campus = Campus::create(['code' => 'CAMP-RESET', 'name' => 'Campus reset']);
@@ -252,6 +257,7 @@ class ResetAssessmentDataTest extends TestCase
         );
     }
 
+    // SECTION FRANCAISE : methode createEnrollment — execute la logique metier puis controle, retourne ou persiste le resultat.
     private function createEnrollment(
         Student $student,
         Faculty $faculty,

@@ -13,8 +13,10 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
+// SECTION FRANCAISE : classe FirstLoginPasswordController — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class FirstLoginPasswordController extends Controller
 {
+    // SECTION FRANCAISE : methode edit — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function edit(Request $request): Response|RedirectResponse
     {
         if (!$request->user()->must_change_password) {
@@ -24,6 +26,7 @@ class FirstLoginPasswordController extends Controller
         return Inertia::render('Auth/FirstLoginPassword');
     }
 
+    // SECTION FRANCAISE : methode update — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function update(Request $request): RedirectResponse
     {
         if (!$request->user()->must_change_password) {

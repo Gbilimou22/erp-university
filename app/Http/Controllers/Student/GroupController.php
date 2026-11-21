@@ -9,8 +9,10 @@ use App\Http\Controllers\Controller;
 use Inertia\Inertia;
 use Inertia\Response;
 
+// SECTION FRANCAISE : classe GroupController — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class GroupController extends Controller
 {
+    // SECTION FRANCAISE : methode show — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function show(): Response
     {
         $student = request()->user()?->student;

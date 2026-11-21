@@ -6,8 +6,10 @@ import { Head, Link } from '@inertiajs/react';
 import { BookOpen, ClipboardList, GraduationCap } from 'lucide-react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 
+// SECTION FRANCAISE : type Subject — definit la structure TypeScript des informations utilisees dans cette partie.
 type Subject = { id: number; code: string; name: string; coefficient: string | number; grades_count: number; course_unit: { code: string; name: string } | null };
 
+// SECTION FRANCAISE : fonction TeacherSubjects — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function TeacherSubjects({ academicYear, subjects }: { academicYear: { id: number; name: string } | null; subjects: Subject[] }) {
     return <AuthenticatedLayout header={<div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-indigo-600">Espace pédagogique</p><h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">Mes matières</h1><p className="mt-1 text-sm text-slate-500">Vos enseignements affectés pour {academicYear?.name ?? 'l’année en cours'}.</p></div>}>
         <Head title="Mes matières" />

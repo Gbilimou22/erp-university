@@ -7,9 +7,12 @@ import { Head } from '@inertiajs/react';
 import { Search, UsersRound } from 'lucide-react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 
+// SECTION FRANCAISE : type Student — definit la structure TypeScript des informations utilisees dans cette partie.
 type Student = { registration_number: string; first_name: string; last_name: string; email: string };
+// SECTION FRANCAISE : type Group — definit la structure TypeScript des informations utilisees dans cette partie.
 type Group = { id: string; code: string; name: string; level_code: string | null; program: string | null; students: Student[] };
 
+// SECTION FRANCAISE : fonction TeacherGroups — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function TeacherGroups({ academicYear, groups }: { academicYear: { id: number; name: string } | null; groups: Group[] }) {
     const [search, setSearch] = useState('');
     const filteredGroups = groups.map(group => ({ ...group, students: group.students.filter(student => `${student.registration_number} ${student.first_name} ${student.last_name}`.toLocaleLowerCase().includes(search.toLocaleLowerCase())) })).filter(group => !search || group.students.length > 0 || `${group.name} ${group.code} ${group.program ?? ''}`.toLocaleLowerCase().includes(search.toLocaleLowerCase()));

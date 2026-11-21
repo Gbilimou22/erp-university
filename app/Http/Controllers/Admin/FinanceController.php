@@ -17,8 +17,10 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
+// SECTION FRANCAISE : classe FinanceController — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class FinanceController extends Controller
 {
+    // SECTION FRANCAISE : methode decimalToCents — execute la logique metier puis controle, retourne ou persiste le resultat.
     private function decimalToCents(string $amount): int
     {
         $parts = explode('.', rtrim(rtrim($amount, '0'), '.'), 2);
@@ -28,6 +30,7 @@ class FinanceController extends Controller
         return ($units * 100) + (int) $fraction;
     }
 
+    // SECTION FRANCAISE : methode index — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function index(Request $request): Response
     {
         $query = StudentFee::query()->with([
@@ -58,6 +61,7 @@ class FinanceController extends Controller
         return Inertia::render('Admin/Finance/Index', ['fees' => $fees, 'filters' => $request->only('search')]);
     }
 
+    // SECTION FRANCAISE : methode recordPayment — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function recordPayment(Request $request, StudentFee $fee): RedirectResponse
     {
         $validated = $request->validate([

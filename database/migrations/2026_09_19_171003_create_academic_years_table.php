@@ -12,8 +12,10 @@ return new class extends Migration
     /**
      * Run the migrations.
      */
+    // SECTION FRANCAISE : methode up — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function up(): void
     {
+        // SECTION FRANCAISE : migration de schema — ajuste une structure PostgreSQL avec une strategie reversible.
         Schema::create('academic_years', function (Blueprint $table) {
             $table->id();
             $table->string('name'); // ex: 2025-2026
@@ -27,6 +29,7 @@ return new class extends Migration
     /**
      * Reverse the migrations.
      */
+    // SECTION FRANCAISE : methode down — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function down(): void
     {
         Schema::dropIfExists('academic_years');

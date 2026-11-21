@@ -9,36 +9,44 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // SECTION FRANCAISE : methode up — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function up(): void
     {
+        // SECTION FRANCAISE : migration de schema — ajuste une structure PostgreSQL avec une strategie reversible.
         Schema::table('grades', function (Blueprint $table) {
             $table->dropForeign(['enrollment_id']);
             $table->foreign('enrollment_id')->references('id')->on('enrollments')->restrictOnDelete();
         });
 
+        // SECTION FRANCAISE : migration de schema — ajuste une structure PostgreSQL avec une strategie reversible.
         Schema::table('student_fees', function (Blueprint $table) {
             $table->dropForeign(['enrollment_id']);
             $table->foreign('enrollment_id')->references('id')->on('enrollments')->restrictOnDelete();
         });
 
+        // SECTION FRANCAISE : migration de schema — ajuste une structure PostgreSQL avec une strategie reversible.
         Schema::table('payments', function (Blueprint $table) {
             $table->dropForeign(['student_fee_id']);
             $table->foreign('student_fee_id')->references('id')->on('student_fees')->restrictOnDelete();
         });
     }
 
+    // SECTION FRANCAISE : methode down — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function down(): void
     {
+        // SECTION FRANCAISE : migration de schema — ajuste une structure PostgreSQL avec une strategie reversible.
         Schema::table('payments', function (Blueprint $table) {
             $table->dropForeign(['student_fee_id']);
             $table->foreign('student_fee_id')->references('id')->on('student_fees')->cascadeOnDelete();
         });
 
+        // SECTION FRANCAISE : migration de schema — ajuste une structure PostgreSQL avec une strategie reversible.
         Schema::table('student_fees', function (Blueprint $table) {
             $table->dropForeign(['enrollment_id']);
             $table->foreign('enrollment_id')->references('id')->on('enrollments')->cascadeOnDelete();
         });
 
+        // SECTION FRANCAISE : migration de schema — ajuste une structure PostgreSQL avec une strategie reversible.
         Schema::table('grades', function (Blueprint $table) {
             $table->dropForeign(['enrollment_id']);
             $table->foreign('enrollment_id')->references('id')->on('enrollments')->cascadeOnDelete();

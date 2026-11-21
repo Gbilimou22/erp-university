@@ -6,12 +6,14 @@ import React from 'react';
 import { Head, useForm } from '@inertiajs/react';
 import { KeyRound, ShieldCheck } from 'lucide-react';
 
+// SECTION FRANCAISE : fonction FirstLoginPassword — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function FirstLoginPassword() {
     const { data, setData, put, processing, errors } = useForm({
         password: '',
         password_confirmation: '',
     });
 
+    // SECTION FRANCAISE : action submit — gere un calcul, un envoi ou une mise a jour locale de l interface.
     const submit = (event: React.FormEvent) => {
         event.preventDefault();
         put(route('first-login.password.update'));

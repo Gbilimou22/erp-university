@@ -5,6 +5,7 @@
 import { Building2 } from 'lucide-react';
 import { usePage } from '@inertiajs/react';
 
+// SECTION FRANCAISE : fonction UniversityLogo — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function UniversityLogo({ compact = false }: { compact?: boolean }) {
     const settings = usePage().props.platformSettings;
     const platformName = settings?.platform_name || 'Université';

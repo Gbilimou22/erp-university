@@ -11,11 +11,13 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 
+// SECTION FRANCAISE : classe PasswordController — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class PasswordController extends Controller
 {
     /**
      * Update the user's password.
      */
+    // SECTION FRANCAISE : methode update — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function update(Request $request): RedirectResponse
     {
         $validated = $request->validate([

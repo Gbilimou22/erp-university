@@ -10,6 +10,7 @@ import {
 } from '@headlessui/react';
 import { PropsWithChildren } from 'react';
 
+// SECTION FRANCAISE : fonction Modal — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function Modal({
     children,
     show = false,

@@ -9,8 +9,10 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // SECTION FRANCAISE : methode up — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function up(): void
     {
+        // SECTION FRANCAISE : migration de schema — ajuste une structure PostgreSQL avec une strategie reversible.
         Schema::table('students', function (Blueprint $table) {
             if (!Schema::hasColumn('students', 'birth_place')) $table->string('birth_place')->nullable();
             if (!Schema::hasColumn('students', 'nationality')) $table->string('nationality')->nullable();
@@ -18,11 +20,13 @@ return new class extends Migration
             if (!Schema::hasColumn('students', 'photo_path')) $table->string('photo_path')->nullable();
         });
 
+        // SECTION FRANCAISE : migration de schema — ajuste une structure PostgreSQL avec une strategie reversible.
         Schema::table('enrollments', function (Blueprint $table) {
             if (!Schema::hasColumn('enrollments', 'administrative_status')) $table->string('administrative_status')->default('pending');
             if (!Schema::hasColumn('enrollments', 'pedagogical_status')) $table->string('pedagogical_status')->default('pending');
         });
 
+        // SECTION FRANCAISE : migration de schema — ajuste une structure PostgreSQL avec une strategie reversible.
         Schema::create('admissions', function (Blueprint $table) {
             $table->id();
             $table->string('candidate_first_name');
@@ -44,6 +48,7 @@ return new class extends Migration
             $table->foreign('desired_program_id')->references('id')->on('programs')->nullOnDelete();
         });
 
+        // SECTION FRANCAISE : migration de schema — ajuste une structure PostgreSQL avec une strategie reversible.
         Schema::create('admission_documents', function (Blueprint $table) {
             $table->id();
             $table->foreignId('admission_id')->constrained()->cascadeOnDelete();
@@ -58,6 +63,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
+        // SECTION FRANCAISE : migration de schema — ajuste une structure PostgreSQL avec une strategie reversible.
         Schema::create('student_documents', function (Blueprint $table) {
             $table->id();
             $table->foreignId('student_id')->constrained()->cascadeOnDelete();
@@ -71,6 +77,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
+        // SECTION FRANCAISE : migration de schema — ajuste une structure PostgreSQL avec une strategie reversible.
         Schema::create('disciplinary_sanctions', function (Blueprint $table) {
             $table->id();
             $table->foreignId('student_id')->constrained()->cascadeOnDelete();
@@ -84,6 +91,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
+        // SECTION FRANCAISE : migration de schema — ajuste une structure PostgreSQL avec une strategie reversible.
         Schema::create('student_certificates', function (Blueprint $table) {
             $table->id();
             $table->foreignId('student_id')->constrained()->cascadeOnDelete();
@@ -96,6 +104,7 @@ return new class extends Migration
         });
     }
 
+    // SECTION FRANCAISE : methode down — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function down(): void
     {
         Schema::dropIfExists('student_certificates');
@@ -103,9 +112,11 @@ return new class extends Migration
         Schema::dropIfExists('student_documents');
         Schema::dropIfExists('admission_documents');
         Schema::dropIfExists('admissions');
+        // SECTION FRANCAISE : migration de schema — ajuste une structure PostgreSQL avec une strategie reversible.
         Schema::table('enrollments', function (Blueprint $table) {
             $table->dropColumn(['administrative_status', 'pedagogical_status']);
         });
+        // SECTION FRANCAISE : migration de schema — ajuste une structure PostgreSQL avec une strategie reversible.
         Schema::table('students', function (Blueprint $table) {
             $table->dropColumn(['birth_place', 'nationality', 'address', 'photo_path']);
         });

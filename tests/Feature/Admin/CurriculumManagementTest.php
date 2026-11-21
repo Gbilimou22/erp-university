@@ -18,16 +18,19 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
+// SECTION FRANCAISE : classe CurriculumManagementTest — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class CurriculumManagementTest extends TestCase
 {
     use RefreshDatabase;
 
+    // SECTION FRANCAISE : methode administrator — execute la logique metier puis controle, retourne ou persiste le resultat.
     private function administrator(): User
     {
         return User::factory()->create(['role' => 'admin', 'is_active' => true, 'must_change_password' => false]);
     }
 
     /** @return array{Program, CourseUnit, AcademicYear} */
+    // SECTION FRANCAISE : methode programWithCourseUnit — execute la logique metier puis controle, retourne ou persiste le resultat.
     private function programWithCourseUnit(): array
     {
         $campus = Campus::create(['code' => 'CAMP-01', 'name' => 'Campus principal']);
@@ -40,6 +43,7 @@ class CurriculumManagementTest extends TestCase
         return [$program, $courseUnit, $year];
     }
 
+    // SECTION FRANCAISE : test test_admin_can_create_a_versioned_curriculum_and_configurable_semester — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_admin_can_create_a_versioned_curriculum_and_configurable_semester(): void
     {
         $this->actingAs($this->administrator());
@@ -78,6 +82,7 @@ class CurriculumManagementTest extends TestCase
         ]);
     }
 
+    // SECTION FRANCAISE : test test_course_units_can_be_assigned_once_to_a_semester_in_the_matching_faculty — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_course_units_can_be_assigned_once_to_a_semester_in_the_matching_faculty(): void
     {
         $this->actingAs($this->administrator());
@@ -98,6 +103,7 @@ class CurriculumManagementTest extends TestCase
             ->assertSessionHasErrors('course_unit_id');
     }
 
+    // SECTION FRANCAISE : test test_semesters_follow_program_duration_with_credit_targets_for_licence_and_master — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_semesters_follow_program_duration_with_credit_targets_for_licence_and_master(): void
     {
         $this->actingAs($this->administrator());
@@ -135,6 +141,7 @@ class CurriculumManagementTest extends TestCase
         }
     }
 
+    // SECTION FRANCAISE : test test_course_unit_from_another_faculty_cannot_be_added_to_the_curriculum — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_course_unit_from_another_faculty_cannot_be_added_to_the_curriculum(): void
     {
         $this->actingAs($this->administrator());

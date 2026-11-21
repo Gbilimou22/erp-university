@@ -17,10 +17,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Tests\TestCase;
 
+// SECTION FRANCAISE : classe ScopedStudentAccessTest — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class ScopedStudentAccessTest extends TestCase
 {
     use RefreshDatabase;
 
+    // SECTION FRANCAISE : methode department — execute la logique metier puis controle, retourne ou persiste le resultat.
     private function department(string $code): Department
     {
         $campus = Campus::create(['code' => 'CAMP-' . $code, 'name' => 'Campus ' . $code]);
@@ -28,6 +30,7 @@ class ScopedStudentAccessTest extends TestCase
         return Department::create(['faculty_id' => $faculty->id, 'code' => 'D-' . $code, 'name' => 'Département ' . $code]);
     }
 
+    // SECTION FRANCAISE : methode studentInDepartment — execute la logique metier puis controle, retourne ou persiste le resultat.
     private function studentInDepartment(Department $department, string $email): Student
     {
         $user = User::factory()->create(['role' => 'student', 'email' => $email]);
@@ -45,6 +48,7 @@ class ScopedStudentAccessTest extends TestCase
         ]);
     }
 
+    // SECTION FRANCAISE : test test_department_head_is_limited_to_assigned_department — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_department_head_is_limited_to_assigned_department(): void
     {
         $departmentA = $this->department('A');
@@ -64,6 +68,7 @@ class ScopedStudentAccessTest extends TestCase
         $this->assertFalse(Gate::forUser($head)->allows('view', $studentB));
     }
 
+    // SECTION FRANCAISE : test test_student_can_only_view_own_student_profile — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_student_can_only_view_own_student_profile(): void
     {
         $department = $this->department('STUDENT');
@@ -74,6 +79,7 @@ class ScopedStudentAccessTest extends TestCase
         $this->assertFalse(Gate::forUser($studentA->user)->allows('view', $studentB));
     }
 
+    // SECTION FRANCAISE : test test_administrator_has_global_student_access — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_administrator_has_global_student_access(): void
     {
         $department = $this->department('ADMIN');

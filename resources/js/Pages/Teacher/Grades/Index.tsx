@@ -7,9 +7,13 @@ import { Head, router, useForm, usePage } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { ClipboardCheck } from 'lucide-react';
 
+// SECTION FRANCAISE : type Subject — definit la structure TypeScript des informations utilisees dans cette partie.
 type Subject = { id: number; code: string; name: string; course_unit?: { code: string; name: string } };
+// SECTION FRANCAISE : type Department — definit la structure TypeScript des informations utilisees dans cette partie.
 type Department = { id: number; code: string; name: string };
+// SECTION FRANCAISE : type Student — definit la structure TypeScript des informations utilisees dans cette partie.
 type Student = { id: number; level: string; student: { registration_number: string; first_name: string; last_name: string } };
+// SECTION FRANCAISE : type Grade — definit la structure TypeScript des informations utilisees dans cette partie.
 type Grade = {
     id: number;
     score: string;
@@ -22,6 +26,7 @@ type Grade = {
 
 const typeLabels = { cc: 'Contrôle continu', exam: 'Examen', rattrapage: 'Rattrapage' };
 
+// SECTION FRANCAISE : fonction GradeEntry — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function GradeEntry({
     academicYear,
     subjects,
@@ -67,6 +72,7 @@ export default function GradeEntry({
         }, { preserveState: true, replace: true });
     };
 
+    // SECTION FRANCAISE : action submit — gere un calcul, un envoi ou une mise a jour locale de l interface.
     const submit = (event: React.FormEvent) => {
         event.preventDefault();
         form.post(route('teacher.grades.store'), {

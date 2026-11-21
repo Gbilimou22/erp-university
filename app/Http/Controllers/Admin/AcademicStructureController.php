@@ -16,11 +16,13 @@ use Inertia\Inertia;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
 
+// SECTION FRANCAISE : classe AcademicStructureController — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class AcademicStructureController extends Controller
 {
     /**
      * Vue d'ensemble de la structure académique.
      */
+    // SECTION FRANCAISE : methode index — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function index()
     {
         $campuses = Campus::with(['faculties.departments.courses', 'faculties.departments.programs'])
@@ -36,6 +38,7 @@ class AcademicStructureController extends Controller
     // CAMPUS
     // ==========================================
 
+    // SECTION FRANCAISE : methode storeCampus — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function storeCampus(Request $request)
     {
         $validated = $request->validate([
@@ -49,6 +52,7 @@ class AcademicStructureController extends Controller
         return back()->with('success', 'Campus ajouté avec succès.');
     }
 
+    // SECTION FRANCAISE : methode updateCampus — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function updateCampus(Request $request, Campus $campus)
     {
         $validated = $request->validate([
@@ -62,6 +66,7 @@ class AcademicStructureController extends Controller
         return back()->with('success', 'Campus mis à jour.');
     }
 
+    // SECTION FRANCAISE : methode destroyCampus — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function destroyCampus(Campus $campus)
     {
         if ($campus->faculties()->exists()) {
@@ -77,6 +82,7 @@ class AcademicStructureController extends Controller
     // FACULTÉS / UFR
     // ==========================================
 
+    // SECTION FRANCAISE : methode storeFaculty — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function storeFaculty(Request $request)
     {
         $validated = $request->validate([
@@ -95,6 +101,7 @@ class AcademicStructureController extends Controller
         return back()->with('success', 'Faculté ajoutée avec succès.');
     }
 
+    // SECTION FRANCAISE : methode updateFaculty — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function updateFaculty(Request $request, Faculty $faculty)
     {
         $validated = $request->validate([
@@ -112,6 +119,7 @@ class AcademicStructureController extends Controller
         return back()->with('success', 'Faculté mise à jour.');
     }
 
+    // SECTION FRANCAISE : methode destroyFaculty — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function destroyFaculty(Faculty $faculty)
     {
         if ($faculty->departments()->exists() || $faculty->enrollments()->exists() || $faculty->courseUnits()->exists()) {
@@ -127,6 +135,7 @@ class AcademicStructureController extends Controller
     // DÉPARTEMENTS
     // ==========================================
 
+    // SECTION FRANCAISE : methode storeDepartment — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function storeDepartment(Request $request)
     {
         $validated = $request->validate([
@@ -145,6 +154,7 @@ class AcademicStructureController extends Controller
         return back()->with('success', 'Département ajouté avec succès.');
     }
 
+    // SECTION FRANCAISE : methode updateDepartment — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function updateDepartment(Request $request, Department $department)
     {
         $validated = $request->validate([
@@ -162,6 +172,7 @@ class AcademicStructureController extends Controller
         return back()->with('success', 'Département mis à jour.');
     }
 
+    // SECTION FRANCAISE : methode destroyDepartment — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function destroyDepartment(Department $department)
     {
         if ($department->courses()->exists() || $department->programs()->exists() || $department->students()->exists()) {
@@ -177,6 +188,7 @@ class AcademicStructureController extends Controller
     // FILIÈRES / COURS
     // ==========================================
 
+    // SECTION FRANCAISE : methode storeCourse — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function storeCourse(Request $request)
     {
         $validated = $request->validate([
@@ -195,6 +207,7 @@ class AcademicStructureController extends Controller
         return back()->with('success', 'Filière/Cours ajouté avec succès.');
     }
 
+    // SECTION FRANCAISE : methode destroyCourse — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function destroyCourse(Course $course)
     {
         $course->delete();
@@ -202,6 +215,7 @@ class AcademicStructureController extends Controller
         return back()->with('success', 'Filière/Cours supprimé.');
     }
 
+    // SECTION FRANCAISE : methode storeProgram — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function storeProgram(Request $request)
     {
         $validated = $request->validate([
@@ -217,6 +231,7 @@ class AcademicStructureController extends Controller
         return back()->with('success', 'Filière ajoutée avec succès.');
     }
 
+    // SECTION FRANCAISE : methode destroyProgram — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function destroyProgram(Program $program)
     {
         if ($program->curricula()->exists()

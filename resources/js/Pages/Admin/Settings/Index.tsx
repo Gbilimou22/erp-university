@@ -7,6 +7,7 @@ import { Head, useForm } from '@inertiajs/react';
 import { FormEvent, useEffect, useState } from 'react';
 import { Building2, Save, Wallet } from 'lucide-react';
 
+// SECTION FRANCAISE : type AcademicYear — definit la structure TypeScript des informations utilisees dans cette partie.
 type AcademicYear = {
     id: number;
     name: string;
@@ -15,6 +16,7 @@ type AcademicYear = {
     is_current: boolean;
 };
 
+// SECTION FRANCAISE : type FeeSchedule — definit la structure TypeScript des informations utilisees dans cette partie.
 type FeeSchedule = {
     id: number;
     academic_year_id: number;
@@ -28,6 +30,7 @@ type FeeSchedule = {
     tuition_installment_3_due_date: string;
 };
 
+// SECTION FRANCAISE : type Department — definit la structure TypeScript des informations utilisees dans cette partie.
 type Department = {
     id: number;
     code: string;
@@ -36,6 +39,7 @@ type Department = {
     fee_schedules: FeeSchedule[];
 };
 
+// SECTION FRANCAISE : type PlatformSettings — definit la structure TypeScript des informations utilisees dans cette partie.
 type PlatformSettings = {
     platform_name?: string;
     contact_email?: string;
@@ -47,6 +51,7 @@ type PlatformSettings = {
     emblem_url?: string | null;
 };
 
+// SECTION FRANCAISE : type Props — definit la structure TypeScript des informations utilisees dans cette partie.
 type Props = {
     platformSettings: PlatformSettings;
     departments: Department[];
@@ -59,6 +64,7 @@ type Props = {
 
 const fieldClass = 'mt-1 w-full rounded-lg border-slate-300 text-sm focus:border-indigo-500 focus:ring-indigo-500';
 
+// SECTION FRANCAISE : fonction ScheduleEditor — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 function ScheduleEditor({
     department,
     academicYear,
@@ -80,6 +86,7 @@ function ScheduleEditor({
         tuition_installment_3_due_date: schedule?.tuition_installment_3_due_date ?? '',
     });
 
+    // SECTION FRANCAISE : action submit — gere un calcul, un envoi ou une mise a jour locale de l interface.
     const submit = (event: FormEvent) => {
         event.preventDefault();
         put(route('admin.settings.departments.fee-schedule.update', department.id), { preserveScroll: true });
@@ -156,6 +163,7 @@ function ScheduleEditor({
     );
 }
 
+// SECTION FRANCAISE : fonction SettingsIndex — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function SettingsIndex({ platformSettings = {}, departments = [], academicYears = [], flash }: Props) {
     const currentYear = academicYears.find(year => year.is_current) ?? academicYears[0];
     const [departmentId, setDepartmentId] = useState(String(departments[0]?.id ?? ''));
@@ -173,6 +181,7 @@ export default function SettingsIndex({ platformSettings = {}, departments = [],
         remove_emblem: false,
     });
 
+    // SECTION FRANCAISE : effet React — synchronise l ecran ou nettoie les ecouteurs temporaires.
     useEffect(() => {
         setData({
             platform_name: platformSettings.platform_name ?? '',

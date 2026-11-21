@@ -9,24 +9,30 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // SECTION FRANCAISE : methode up — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function up(): void
     {
+        // SECTION FRANCAISE : migration de schema — ajuste une structure PostgreSQL avec une strategie reversible.
         Schema::table('subjects', function (Blueprint $table) {
             $table->foreignId('department_id')->nullable()->after('course_unit_id')->constrained()->nullOnDelete();
         });
 
+        // SECTION FRANCAISE : migration de schema — ajuste une structure PostgreSQL avec une strategie reversible.
         Schema::table('assessments', function (Blueprint $table) {
             $table->foreignId('department_id')->nullable()->after('subject_id')->constrained()->nullOnDelete();
             $table->index(['academic_year_id', 'department_id', 'status']);
         });
     }
 
+    // SECTION FRANCAISE : methode down — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function down(): void
     {
+        // SECTION FRANCAISE : migration de schema — ajuste une structure PostgreSQL avec une strategie reversible.
         Schema::table('assessments', function (Blueprint $table) {
             $table->dropIndex(['academic_year_id', 'department_id', 'status']);
             $table->dropConstrainedForeignId('department_id');
         });
+        // SECTION FRANCAISE : migration de schema — ajuste une structure PostgreSQL avec une strategie reversible.
         Schema::table('subjects', function (Blueprint $table) {
             $table->dropConstrainedForeignId('department_id');
         });

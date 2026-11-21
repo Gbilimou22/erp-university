@@ -6,6 +6,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link } from '@inertiajs/react';
 import { ArrowRight, BookOpen, CalendarDays, ClipboardList, GraduationCap, UsersRound, CreditCard } from 'lucide-react';
 
+// SECTION FRANCAISE : type Student — definit la structure TypeScript des informations utilisees dans cette partie.
 type Student = {
     first_name: string;
     last_name: string;
@@ -13,6 +14,7 @@ type Student = {
     status: string;
     department?: { name: string; faculty?: { name: string } };
 };
+// SECTION FRANCAISE : type Enrollment — definit la structure TypeScript des informations utilisees dans cette partie.
 type Enrollment = {
     level: string;
     academic_year?: { name: string };
@@ -28,6 +30,7 @@ const services = [
     { title: 'Frais et paiements', description: 'Consultez les frais dus, votre solde et vos règlements.', href: 'student.finance.index', icon: CreditCard, action: 'Voir ma situation' },
 ];
 
+// SECTION FRANCAISE : fonction StudentDashboard — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function StudentDashboard({ student, enrollment, currentAcademicYear, publishedGradesCount = 0, pendingFinancialEnrollment = false }: {
     student: Student | null;
     enrollment: Enrollment;

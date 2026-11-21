@@ -4,6 +4,7 @@
 
 import { ButtonHTMLAttributes } from 'react';
 
+// SECTION FRANCAISE : fonction DangerButton — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function DangerButton({
     className = '',
     disabled,

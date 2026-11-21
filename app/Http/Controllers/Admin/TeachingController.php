@@ -19,8 +19,10 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
+// SECTION FRANCAISE : classe TeachingController — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class TeachingController extends Controller
 {
+    // SECTION FRANCAISE : methode index — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function index(): Response
     {
         return Inertia::render('Admin/Teaching/Index', [
@@ -32,6 +34,7 @@ class TeachingController extends Controller
         ]);
     }
 
+    // SECTION FRANCAISE : methode subjects — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function subjects(): Response
     {
         return Inertia::render('Admin/Teaching/Subjects', [
@@ -45,6 +48,7 @@ class TeachingController extends Controller
         ]);
     }
 
+    // SECTION FRANCAISE : methode assignments — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function assignments(): Response
     {
         $years = AcademicYear::query()->orderByDesc('start_date')->get(['id', 'name', 'is_current']);
@@ -59,6 +63,7 @@ class TeachingController extends Controller
         ]);
     }
 
+    // SECTION FRANCAISE : methode storeAssignment — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function storeAssignment(Request $request): RedirectResponse
     {
         $data = $request->validate([
@@ -77,6 +82,7 @@ class TeachingController extends Controller
         return back()->with('success', 'Enseignant affecté à cette matière pour l’année sélectionnée.');
     }
 
+    // SECTION FRANCAISE : methode destroyAssignment — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function destroyAssignment(Request $request, Subject $subject, User $teacher): RedirectResponse
     {
         $data = $request->validate(['academic_year_id' => ['required', 'exists:academic_years,id']]);
@@ -97,6 +103,7 @@ class TeachingController extends Controller
         return back()->with('success', 'Affectation supprimée.');
     }
 
+    // SECTION FRANCAISE : methode storeCourseUnit — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function storeCourseUnit(Request $request): RedirectResponse
     {
         $data = $request->validate([
@@ -110,6 +117,7 @@ class TeachingController extends Controller
         return back()->with('success', 'Unité d’enseignement créée.');
     }
 
+    // SECTION FRANCAISE : methode updateCourseUnit — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function updateCourseUnit(Request $request, CourseUnit $courseUnit): RedirectResponse
     {
         $data = $request->validate([
@@ -127,6 +135,7 @@ class TeachingController extends Controller
         return back()->with('success', 'Unité d’enseignement mise à jour.');
     }
 
+    // SECTION FRANCAISE : methode destroyCourseUnit — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function destroyCourseUnit(CourseUnit $courseUnit): RedirectResponse
     {
         if ($courseUnit->curriculumSemesters()->exists()) {
@@ -140,6 +149,7 @@ class TeachingController extends Controller
         return back()->with('success', 'Unité d’enseignement supprimée.');
     }
 
+    // SECTION FRANCAISE : methode storeSubject — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function storeSubject(Request $request): RedirectResponse
     {
         $data = $request->validate([
@@ -155,6 +165,7 @@ class TeachingController extends Controller
         return redirect()->route('admin.teaching.subjects.index')->with('success', 'Matière (ECUE) créée.');
     }
 
+    // SECTION FRANCAISE : methode updateSubject — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function updateSubject(Request $request, Subject $subject): RedirectResponse
     {
         $data = $request->validate([
@@ -170,6 +181,7 @@ class TeachingController extends Controller
         return redirect()->route('admin.teaching.subjects.index')->with('success', 'Matière mise à jour.');
     }
 
+    // SECTION FRANCAISE : methode ensureDepartmentMatchesCourseUnit — execute la logique metier puis controle, retourne ou persiste le resultat.
     private function ensureDepartmentMatchesCourseUnit(int $departmentId, int $courseUnitId): void
     {
         $departmentFacultyId = Department::query()->whereKey($departmentId)->value('faculty_id');
@@ -181,6 +193,7 @@ class TeachingController extends Controller
         }
     }
 
+    // SECTION FRANCAISE : methode destroySubject — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function destroySubject(Subject $subject): RedirectResponse
     {
         if ($subject->grades()->exists()) {

@@ -4,6 +4,7 @@
 
 import { InputHTMLAttributes } from 'react';
 
+// SECTION FRANCAISE : fonction Checkbox — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function Checkbox({
     className = '',
     ...props

@@ -6,6 +6,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head } from '@inertiajs/react';
 import { Award } from 'lucide-react';
 
+// SECTION FRANCAISE : type Grade — definit la structure TypeScript des informations utilisees dans cette partie.
 type Grade = {
     id: number;
     score: string;
@@ -18,6 +19,7 @@ type Grade = {
 
 const typeLabels = { cc: 'Contrôle continu', exam: 'Examen', rattrapage: 'Rattrapage' };
 
+// SECTION FRANCAISE : fonction Index — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function Index({ grades }: { grades: Grade[] }) {
     return (
         <AuthenticatedLayout header={<div><p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">Portail étudiant</p><h1 className="mt-1 text-2xl font-semibold text-slate-900">Mes résultats publiés</h1></div>}>

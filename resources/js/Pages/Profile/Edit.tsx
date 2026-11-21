@@ -9,6 +9,7 @@ import DeleteUserForm from './Partials/DeleteUserForm';
 import UpdatePasswordForm from './Partials/UpdatePasswordForm';
 import UpdateProfileInformationForm from './Partials/UpdateProfileInformationForm';
 
+// SECTION FRANCAISE : fonction Edit — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function Edit({
     mustVerifyEmail,
     status,

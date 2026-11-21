@@ -8,8 +8,10 @@ namespace Database\Seeders;
 use Illuminate\Database\Seeder;
 use RuntimeException;
 
+// SECTION FRANCAISE : classe DatabaseSeeder — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class DatabaseSeeder extends Seeder
 {
+    // SECTION FRANCAISE : methode run — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function run(): void
     {
         if (! app()->environment('local', 'testing')) {

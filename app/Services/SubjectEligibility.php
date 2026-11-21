@@ -8,9 +8,11 @@ namespace App\Services;
 use App\Models\Curriculum;
 use App\Models\Subject;
 
+// SECTION FRANCAISE : classe SubjectEligibility — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class SubjectEligibility
 {
     /** @return list<int|string> */
+    // SECTION FRANCAISE : methode programIds — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function programIds(Subject $subject, int $academicYearId): array
     {
         if (! $subject->courseUnit) {

@@ -9,12 +9,15 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // SECTION FRANCAISE : methode up — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function up(): void
     {
+        // SECTION FRANCAISE : migration de schema — ajuste une structure PostgreSQL avec une strategie reversible.
         Schema::table('subject_teacher_assignments', function (Blueprint $table) {
             $table->decimal('planned_hours', 7, 2)->nullable()->after('academic_year_id');
         });
 
+        // SECTION FRANCAISE : migration de schema — ajuste une structure PostgreSQL avec une strategie reversible.
         Schema::create('teaching_sessions', function (Blueprint $table) {
             $table->id();
             $table->foreignId('subject_teacher_assignment_id')->constrained()->restrictOnDelete();
@@ -27,10 +30,12 @@ return new class extends Migration
         });
     }
 
+    // SECTION FRANCAISE : methode down — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function down(): void
     {
         Schema::dropIfExists('teaching_sessions');
 
+        // SECTION FRANCAISE : migration de schema — ajuste une structure PostgreSQL avec une strategie reversible.
         Schema::table('subject_teacher_assignments', function (Blueprint $table) {
             $table->dropColumn('planned_hours');
         });

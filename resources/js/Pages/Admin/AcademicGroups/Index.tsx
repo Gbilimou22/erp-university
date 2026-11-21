@@ -9,14 +9,20 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import BackButton from '@/Components/BackButton';
 import Pagination from '@/Components/Pagination';
 
+// SECTION FRANCAISE : type Program — definit la structure TypeScript des informations utilisees dans cette partie.
 type Program = { id: string; code: string; name: string; degree_level: string; duration_years: number };
+// SECTION FRANCAISE : type AcademicYear — definit la structure TypeScript des informations utilisees dans cette partie.
 type AcademicYear = { id: number; name: string; is_current: boolean };
+// SECTION FRANCAISE : type Group — definit la structure TypeScript des informations utilisees dans cette partie.
 type Group = { id: string; program_id: string; academic_year_id: number; level_code: string; code: string; name: string; capacity: number; enrollments_count: number; program: Program; academic_year: AcademicYear };
+// SECTION FRANCAISE : type GroupPaginator — definit la structure TypeScript des informations utilisees dans cette partie.
 type GroupPaginator = { data: Group[]; links: Array<{ url: string | null; label: string; active: boolean }>; from: number | null; to: number | null; total: number };
+// SECTION FRANCAISE : type PageProps — definit la structure TypeScript des informations utilisees dans cette partie.
 type PageProps = { flash?: { success?: string }; errors?: Record<string, string> };
 
 const levelPrefix: Record<string, string> = { LICENCE: 'L', MASTER: 'M', DOCTORAT: 'D', DUT: 'L' };
 
+// SECTION FRANCAISE : fonction AcademicGroupsIndex — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function AcademicGroupsIndex({ programs, academicYears, groups }: { programs: Program[]; academicYears: AcademicYear[]; groups: GroupPaginator }) {
     const { flash, errors } = usePage().props as PageProps;
     const form = useForm({ program_id: '', academic_year_id: '', level_code: '', code: '', name: '', capacity: 60 });
@@ -25,6 +31,7 @@ export default function AcademicGroupsIndex({ programs, academicYears, groups }:
         ? Array.from({ length: selectedProgram.duration_years }, (_, index) => `${levelPrefix[selectedProgram.degree_level] ?? 'L'}${index + 1}`)
         : [];
 
+    // SECTION FRANCAISE : action submit — gere un calcul, un envoi ou une mise a jour locale de l interface.
     const submit = (event: React.FormEvent) => {
         event.preventDefault();
         form.post(route('admin.academic-groups.store'), { onSuccess: () => form.reset('level_code', 'code', 'name') });

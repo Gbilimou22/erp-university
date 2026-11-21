@@ -9,13 +9,20 @@ import BackButton from '@/Components/BackButton';
 import Pagination from '@/Components/Pagination';
 import { BookOpen, Pencil, Plus, Trash2 } from 'lucide-react';
 
+// SECTION FRANCAISE : type Department — definit la structure TypeScript des informations utilisees dans cette partie.
 type Department = { id: number; faculty_id: number; name: string; code: string };
+// SECTION FRANCAISE : type Unit — definit la structure TypeScript des informations utilisees dans cette partie.
 type Unit = { id: number; faculty_id: number; code: string; name: string; credits: number };
+// SECTION FRANCAISE : type Subject — definit la structure TypeScript des informations utilisees dans cette partie.
 type Subject = { id: number; course_unit_id: number; department_id: number | null; department?: Department | null; code: string; name: string; coefficient: string | number; course_unit: Unit & { faculty: { name: string } } };
+// SECTION FRANCAISE : type SubjectGroup — definit la structure TypeScript des informations utilisees dans cette partie.
 type SubjectGroup = { unit: Subject['course_unit']; subjects: Subject[] };
+// SECTION FRANCAISE : type Paginator — definit la structure TypeScript des informations utilisees dans cette partie.
 type Paginator<T> = { data: T[]; links: Array<{ url: string | null; label: string; active: boolean }>; from: number | null; to: number | null; total: number };
+// SECTION FRANCAISE : type PageProps — definit la structure TypeScript des informations utilisees dans cette partie.
 type PageProps = { flash?: { success?: string } };
 
+// SECTION FRANCAISE : fonction Subjects — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function Subjects({ courseUnits, departments, subjects }: { courseUnits: Unit[]; departments: Department[]; subjects: Paginator<Subject> }) {
     const { flash } = usePage().props as PageProps;
     const form = useForm({ course_unit_id: '', department_id: '', code: '', name: '', coefficient: 1 });

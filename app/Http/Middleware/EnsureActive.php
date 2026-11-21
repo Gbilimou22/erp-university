@@ -9,8 +9,10 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
+// SECTION FRANCAISE : classe EnsureActive — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class EnsureActive
 {
+    // SECTION FRANCAISE : methode handle — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function handle(Request $request, Closure $next): Response
     {
         abort_unless($request->user()?->is_active, 403);

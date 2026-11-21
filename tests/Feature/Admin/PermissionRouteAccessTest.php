@@ -12,10 +12,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
+// SECTION FRANCAISE : classe PermissionRouteAccessTest — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class PermissionRouteAccessTest extends TestCase
 {
     use RefreshDatabase;
 
+    // SECTION FRANCAISE : test test_admin_can_access_permission_protected_admissions_route — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_admin_can_access_permission_protected_admissions_route(): void
     {
         $admin = User::factory()->create(['role' => 'admin', 'is_active' => true, 'must_change_password' => false]);
@@ -25,6 +27,7 @@ class PermissionRouteAccessTest extends TestCase
             ->assertOk();
     }
 
+    // SECTION FRANCAISE : test test_admin_can_render_teacher_management_page — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_admin_can_render_teacher_management_page(): void
     {
         $admin = User::factory()->create(['role' => 'admin', 'is_active' => true, 'must_change_password' => false]);
@@ -37,6 +40,7 @@ class PermissionRouteAccessTest extends TestCase
                 ->has('teachers.data'));
     }
 
+    // SECTION FRANCAISE : test test_department_head_without_admission_permission_is_forbidden — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_department_head_without_admission_permission_is_forbidden(): void
     {
         $head = User::factory()->create(['role' => 'department_head', 'is_active' => true, 'must_change_password' => false]);
@@ -46,6 +50,7 @@ class PermissionRouteAccessTest extends TestCase
             ->assertForbidden();
     }
 
+    // SECTION FRANCAISE : test test_user_with_permission_can_access_admissions_route — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_user_with_permission_can_access_admissions_route(): void
     {
         $permission = Permission::create(['name' => 'admissions.view', 'label' => 'Voir les admissions']);

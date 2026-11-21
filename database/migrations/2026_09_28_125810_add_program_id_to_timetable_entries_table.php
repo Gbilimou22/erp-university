@@ -9,15 +9,19 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // SECTION FRANCAISE : methode up — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function up(): void
     {
+        // SECTION FRANCAISE : migration de schema — ajuste une structure PostgreSQL avec une strategie reversible.
         Schema::table('timetable_entries', function (Blueprint $table) {
             $table->foreignUuid('program_id')->nullable()->after('id')->constrained('programs')->nullOnDelete();
         });
     }
 
+    // SECTION FRANCAISE : methode down — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function down(): void
     {
+        // SECTION FRANCAISE : migration de schema — ajuste une structure PostgreSQL avec une strategie reversible.
         Schema::table('timetable_entries', function (Blueprint $table) {
             $table->dropForeign(['program_id']);
             $table->dropColumn('program_id');

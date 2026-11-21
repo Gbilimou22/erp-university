@@ -5,6 +5,7 @@
 import GuestLayout from '@/Layouts/GuestLayout';
 import { Head, Link } from '@inertiajs/react';
 
+// SECTION FRANCAISE : fonction Register — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function Register() {
     return (
         <GuestLayout title="Accès au portail" description="Les comptes sont créés par l’administration de l’université.">

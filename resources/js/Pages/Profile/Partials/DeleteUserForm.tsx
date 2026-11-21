@@ -11,6 +11,7 @@ import TextInput from '@/Components/TextInput';
 import { useForm } from '@inertiajs/react';
 import { FormEventHandler, useRef, useState } from 'react';
 
+// SECTION FRANCAISE : fonction DeleteUserForm — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function DeleteUserForm({
     className = '',
 }: {
