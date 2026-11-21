@@ -1,4 +1,5 @@
 <?php
+// Rôle du fichier : app/Http/Controllers/AdminDashboardController.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Http\Controllers;
 
@@ -9,8 +10,10 @@ use App\Models\User;
 use App\Models\Faculty;
 use App\Models\Department;
 
+// Rôle de la classe : AdminDashboardController — encapsuler uniquement les responsabilités propres à ce domaine.
 class AdminDashboardController extends Controller
 {
+    // Rôle de la méthode : index — charge les données nécessaires à la vue avec les filtres et la pagination attendus.
     public function index(): Response
     {
         $stats = [

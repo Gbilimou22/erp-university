@@ -1,3 +1,6 @@
+<!-- Rôle de la documentation : docs/ETAT_AVANCEMENT_ET_BACKLOG.md — expliquer clairement une partie du ERP University aux développeurs et exploitants. -->
+<!-- Maintenance : mettre à jour ce document lors de tout changement d’architecture, de procédure ou de règle métier. -->
+
 # État d’avancement et backlog — University ERP
 
 **Date de l’audit :** 19 novembre 2026

@@ -1,3 +1,5 @@
+/* Rôle du fichier : resources/js/Pages/Admin/Teachers/Index.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
+/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import React from 'react';
 import { Head, Link, usePage } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
@@ -5,10 +7,14 @@ import BackButton from '@/Components/BackButton';
 import Pagination from '@/Components/Pagination';
 import { BookOpen, CalendarDays, Copy, Eye, KeyRound, UserPlus, Users } from 'lucide-react';
 
+// Contrat TypeScript : Teacher — décrire uniquement les champs réellement exploités par cet écran.
 type Teacher = { id: number; name: string; email: string; is_active: boolean; created_at: string; taught_subjects_count: number };
+// Contrat TypeScript : Paginator — décrire uniquement les champs réellement exploités par cet écran.
 type Paginator<T> = { data: T[]; links: Array<{ url: string | null; label: string; active: boolean }>; from: number | null; to: number | null; total: number };
+// Contrat TypeScript : FlashProps — décrire uniquement les champs réellement exploités par cet écran.
 type FlashProps = { flash?: { success?: string; temporaryCredentials?: { email: string; password: string } } };
 
+// Rôle du composant : TeachersIndex — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function TeachersIndex({ teachers }: { teachers: Paginator<Teacher> }) {
     const { flash } = usePage().props as FlashProps;
     const [copied, setCopied] = React.useState(false);

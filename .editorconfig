@@ -1,3 +1,6 @@
+# Rôle : définir une mise en forme cohérente pour les éditeurs de l’équipe.
+# Maintenance : conserver les indentations et fins de ligne compatibles avec Windows et Linux.
+
 root = true
 
 [*]

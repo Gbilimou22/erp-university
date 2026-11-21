@@ -1,15 +1,22 @@
+/* Rôle du fichier : resources/js/Pages/Admin/Teachers/Timetable.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
+/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import React from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import BackButton from '@/Components/BackButton';
 import { CalendarDays, MapPin, Plus, List, Building2 } from 'lucide-react';
 
+// Contrat TypeScript : Campus — décrire uniquement les champs réellement exploités par cet écran.
 type Campus = { id: number; name: string; code: string };
+// Contrat TypeScript : Room — décrire uniquement les champs réellement exploités par cet écran.
 type Room = { id: number; campus_id: number; code: string; name: string; capacity: number; type: string; is_active: boolean; campus: Campus; timetable_entries_count: number };
+// Contrat TypeScript : Assignment — décrire uniquement les champs réellement exploités par cet écran.
 type Assignment = { id: number; subject: { code: string; name: string; course_unit: { id: number; code: string; name: string; faculty_id: number } }; teacher: { name: string }; academic_year_id: number; academic_year: { id: number; name: string; is_current: boolean } };
+// Contrat TypeScript : Group — décrire uniquement les champs réellement exploités par cet écran.
 type Group = { id: string; program_id: string; academic_year_id: number; level_code: string; code: string; name: string; program: { id: string; code: string; name: string; department: { faculty_id: number }; curricula: Array<{ academic_year_id: number; semesters: Array<{ course_units: Array<{ id: number }> }> }> } };
 const days = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
 
+// Rôle du composant : Timetable — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function Timetable({ campuses, rooms, assignments, groups, currentYearId }: { campuses: Campus[]; rooms: Room[]; assignments: Assignment[]; groups: Group[]; currentYearId?: number }) {
     const [yearId, setYearId] = React.useState(String(currentYearId ?? ''));
     const roomForm = useForm({ campus_id: '', code: '', name: '', capacity: 30, type: 'classroom' });

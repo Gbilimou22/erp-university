@@ -1,4 +1,5 @@
 <?php
+// Rôle du fichier : config/queue.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 return [
 

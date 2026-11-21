@@ -1,4 +1,5 @@
 <?php
+// Rôle du fichier : app/Http/Controllers/Admin/AccountRecoveryController.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Http\Controllers\Admin;
 
@@ -12,8 +13,10 @@ use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
+// Rôle de la classe : AccountRecoveryController — encapsuler uniquement les responsabilités propres à ce domaine.
 class AccountRecoveryController extends Controller
 {
+    // Rôle de la méthode : index — charge les données nécessaires à la vue avec les filtres et la pagination attendus.
     public function index(): Response
     {
         $search = trim((string) request('search', ''));
@@ -36,6 +39,7 @@ class AccountRecoveryController extends Controller
         ]);
     }
 
+    // Rôle de la méthode : reset — exécute une opération sensible de réinitialisation avec contrôles explicites.
     public function reset(User $user): RedirectResponse
     {
         abort_if($user->isAdmin() || $user->is(auth()->user()), 403);

@@ -1,9 +1,13 @@
+/* Rôle du fichier : resources/js/Pages/Teacher/Subjects/Index.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
+/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import { Head, Link } from '@inertiajs/react';
 import { BookOpen, ClipboardList, GraduationCap } from 'lucide-react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 
+// Contrat TypeScript : Subject — décrire uniquement les champs réellement exploités par cet écran.
 type Subject = { id: number; code: string; name: string; coefficient: string | number; grades_count: number; course_unit: { code: string; name: string } | null };
 
+// Rôle du composant : TeacherSubjects — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function TeacherSubjects({ academicYear, subjects }: { academicYear: { id: number; name: string } | null; subjects: Subject[] }) {
     return <AuthenticatedLayout header={<div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-indigo-600">Espace pédagogique</p><h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">Mes matières</h1><p className="mt-1 text-sm text-slate-500">Vos enseignements affectés pour {academicYear?.name ?? 'l’année en cours'}.</p></div>}>
         <Head title="Mes matières" />

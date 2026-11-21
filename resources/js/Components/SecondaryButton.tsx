@@ -1,5 +1,8 @@
+/* Rôle du fichier : resources/js/Components/SecondaryButton.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
+/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import { ButtonHTMLAttributes } from 'react';
 
+// Rôle du composant : SecondaryButton — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function SecondaryButton({
     type = 'button',
     className = '',

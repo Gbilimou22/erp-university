@@ -1,2 +1,5 @@
+# Rôle : indiquer aux robots les règles d’exploration publiques.
+# Maintenance : ne pas publier les chemins privés à titre de seule protection.
+
 User-agent: *
 Disallow:

@@ -1,6 +1,9 @@
+/* Rôle du fichier : resources/js/Pages/Auth/ForgotPassword.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
+/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import GuestLayout from '@/Layouts/GuestLayout';
 import { Head, Link } from '@inertiajs/react';
 
+// Rôle du composant : ForgotPassword — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function ForgotPassword() {
     return (
         <GuestLayout title="Mot de passe oublié ?" description="La récupération est gérée par l’administration de l’université.">

@@ -1,5 +1,8 @@
+/* Rôle du fichier : resources/js/Components/NavLink.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
+/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import { InertiaLinkProps, Link } from '@inertiajs/react';
 
+// Rôle du composant : NavLink — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function NavLink({
     active = false,
     className = '',

@@ -1,4 +1,5 @@
 <?php
+// Rôle du fichier : app/Http/Controllers/Admin/FinanceController.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Http\Controllers\Admin;
 
@@ -14,8 +15,10 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
+// Rôle de la classe : FinanceController — encapsuler uniquement les responsabilités propres à ce domaine.
 class FinanceController extends Controller
 {
+    // Rôle de la méthode : decimalToCents — effectue le traitement métier propre à decimalToCents.
     private function decimalToCents(string $amount): int
     {
         $parts = explode('.', rtrim(rtrim($amount, '0'), '.'), 2);
@@ -25,6 +28,7 @@ class FinanceController extends Controller
         return ($units * 100) + (int) $fraction;
     }
 
+    // Rôle de la méthode : index — charge les données nécessaires à la vue avec les filtres et la pagination attendus.
     public function index(Request $request): Response
     {
         $query = StudentFee::query()->with([
@@ -55,6 +59,7 @@ class FinanceController extends Controller
         return Inertia::render('Admin/Finance/Index', ['fees' => $fees, 'filters' => $request->only('search')]);
     }
 
+    // Rôle de la méthode : recordPayment — effectue le traitement métier propre à recordPayment.
     public function recordPayment(Request $request, StudentFee $fee): RedirectResponse
     {
         $validated = $request->validate([

@@ -1,17 +1,25 @@
+/* Rôle du fichier : resources/js/Pages/Student/Assessments/Show.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
+/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, router, useForm, usePage } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 
+// Contrat TypeScript : Option — décrire uniquement les champs réellement exploités par cet écran.
 type Option = { id: number; option_text: string };
+// Contrat TypeScript : Question — décrire uniquement les champs réellement exploités par cet écran.
 type Question = { id: number; question_text: string; type: 'qcm' | 'direct'; points: string; options: Option[] };
+// Contrat TypeScript : Assessment — décrire uniquement les champs réellement exploités par cet écran.
 type Assessment = { id: number; title: string; instructions: string | null; type: string; anti_cheat_enabled: boolean; duration_minutes: number | null; deadline: string; subject: { code: string; name: string } };
+// Contrat TypeScript : Answer — décrire uniquement les champs réellement exploités par cet écran.
 type Answer = { question_id: number; option_id: string; answer_text: string };
 
+// Rôle du composant : Countdown — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 function Countdown({ deadline, active, onExpire }: { deadline: string; active: boolean; onExpire: () => void }) {
     const [secondsLeft, setSecondsLeft] = useState(Math.max(0, Math.floor((new Date(deadline).getTime() - Date.now()) / 1000)));
     const onExpireRef = useRef(onExpire);
     onExpireRef.current = onExpire;
 
+    // Effet React : synchroniser l’état de l’écran avec ses dépendances et nettoyer les ressources temporaires.
     useEffect(() => {
         if (!active) return;
         const update = () => {
@@ -27,6 +35,7 @@ function Countdown({ deadline, active, onExpire }: { deadline: string; active: b
     return <strong className="font-mono text-xl text-amber-950">{`${Math.floor(secondsLeft / 60).toString().padStart(2, '0')}:${(secondsLeft % 60).toString().padStart(2, '0')}`}</strong>;
 }
 
+// Rôle du composant : Show — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function Show({ assessment, attempt, questions, savedAnswers }: { assessment: Assessment; attempt: { status: string; score: string | null; submitted_at: string | null; submission_reason: string } | null; questions: Question[]; savedAnswers: Record<number, { option_id: number | null; answer_text: string | null }> }) {
     const { flash } = usePage().props as unknown as { flash: { success?: string } };
     const form = useForm({ answers: questions.map(q => ({ question_id: q.id, option_id: String(savedAnswers[q.id]?.option_id ?? ''), answer_text: savedAnswers[q.id]?.answer_text ?? '' })) });
@@ -115,6 +124,7 @@ export default function Show({ assessment, attempt, questions, savedAnswers }: {
         }
     };
 
+    // Effet React : synchroniser l’état de l’écran avec ses dépendances et nettoyer les ressources temporaires.
     useEffect(() => {
         if (!attempt || attempt.status !== 'in_progress' || Date.now() >= new Date(assessment.deadline).getTime()) return;
         const timeout = window.setTimeout(() => { void saveAnswersRef.current(); }, 1200);
@@ -148,6 +158,7 @@ export default function Show({ assessment, attempt, questions, savedAnswers }: {
         });
     };
 
+    // Effet React : synchroniser l’état de l’écran avec ses dépendances et nettoyer les ressources temporaires.
     useEffect(() => {
         if (!assessment.anti_cheat_enabled || !attempt || attempt.status !== 'in_progress') return;
         const onVisibility = () => { if (document.visibilityState === 'hidden') submitForViolation('tab_hidden'); };

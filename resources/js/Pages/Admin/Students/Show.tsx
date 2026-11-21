@@ -1,9 +1,12 @@
+/* Rôle du fichier : resources/js/Pages/Admin/Students/Show.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
+/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import React, { useState } from 'react';
 import { Head, Link } from '@inertiajs/react';
 import { Mail, Phone, GraduationCap, Pencil, FileText, ShieldAlert, Award } from 'lucide-react';
 import BackButton from '@/Components/BackButton';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 
+// Contrat TypeScript : Student — décrire uniquement les champs réellement exploités par cet écran.
 interface Student {
     id: number;
     first_name: string;
@@ -21,11 +24,13 @@ interface Student {
     certificates?: Array<{ id: number; certificate_type: string; reference_number: string; issued_at: string }>;
 }
 
+// Contrat TypeScript : Props — décrire uniquement les champs réellement exploités par cet écran.
 interface Props {
     student: Student;
     flash?: { temporaryCredentials?: { email: string; password: string } };
 }
 
+// Rôle du composant : ShowStudent — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function ShowStudent({ student, flash }: Props) {
     const enrollment = student.enrollments?.[0];
     const [copied, setCopied] = useState(false);

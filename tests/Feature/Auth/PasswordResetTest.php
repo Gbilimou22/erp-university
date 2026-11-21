@@ -1,4 +1,5 @@
 <?php
+// Rôle du fichier : tests/Feature/Auth/PasswordResetTest.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace Tests\Feature\Auth;
 
@@ -8,10 +9,12 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
+// Rôle de la classe : PasswordResetTest — encapsuler uniquement les responsabilités propres à ce domaine.
 class PasswordResetTest extends TestCase
 {
     use RefreshDatabase;
 
+    // Rôle de la méthode : test_password_recovery_instructions_can_be_rendered — vérifie un comportement métier précis sans masquer les erreurs.
     public function test_password_recovery_instructions_can_be_rendered(): void
     {
         $this->get('/forgot-password')
@@ -19,6 +22,7 @@ class PasswordResetTest extends TestCase
             ->assertInertia(fn ($page) => $page->component('Auth/ForgotPassword'));
     }
 
+    // Rôle de la méthode : test_guests_cannot_request_an_email_password_reset — vérifie un comportement métier précis sans masquer les erreurs.
     public function test_guests_cannot_request_an_email_password_reset(): void
     {
         Notification::fake();
@@ -29,6 +33,7 @@ class PasswordResetTest extends TestCase
         Notification::assertNothingSent();
     }
 
+    // Rôle de la méthode : test_email_reset_token_routes_are_not_available — vérifie un comportement métier précis sans masquer les erreurs.
     public function test_email_reset_token_routes_are_not_available(): void
     {
         $this->get('/reset-password/fake-token')->assertNotFound();
@@ -40,6 +45,7 @@ class PasswordResetTest extends TestCase
         ])->assertNotFound();
     }
 
+    // Rôle de la méthode : test_an_administrator_can_issue_a_temporary_password_without_email — vérifie un comportement métier précis sans masquer les erreurs.
     public function test_an_administrator_can_issue_a_temporary_password_without_email(): void
     {
         Notification::fake();

@@ -1,4 +1,5 @@
 <?php
+// Rôle du fichier : tests/Feature/Console/Commands/ResetAssessmentDataTest.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace Tests\Feature\Console\Commands;
 
@@ -22,10 +23,12 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+// Rôle de la classe : ResetAssessmentDataTest — encapsuler uniquement les responsabilités propres à ce domaine.
 class ResetAssessmentDataTest extends TestCase
 {
     use RefreshDatabase;
 
+    // Rôle de la méthode : test_force_reset_deletes_assessment_graph_and_only_attempt_attributable_grades — vérifie un comportement métier précis sans masquer les erreurs.
     public function test_force_reset_deletes_assessment_graph_and_only_attempt_attributable_grades(): void
     {
         $data = $this->createAssessmentData();
@@ -51,6 +54,7 @@ class ResetAssessmentDataTest extends TestCase
         $this->assertDatabaseHas('audit_events', ['id' => $data['auditEvent']->id]);
     }
 
+    // Rôle de la méthode : test_reset_dry_run_preserves_assessment_data_and_grades — vérifie un comportement métier précis sans masquer les erreurs.
     public function test_reset_dry_run_preserves_assessment_data_and_grades(): void
     {
         $data = $this->createAssessmentData();
@@ -65,6 +69,7 @@ class ResetAssessmentDataTest extends TestCase
         $this->assertDatabaseHas('grades', ['id' => $data['ordinaryGrade']->id]);
     }
 
+    // Rôle de la méthode : test_reset_without_force_shows_counts_and_can_be_cancelled — vérifie un comportement métier précis sans masquer les erreurs.
     public function test_reset_without_force_shows_counts_and_can_be_cancelled(): void
     {
         $data = $this->createAssessmentData();
@@ -84,6 +89,7 @@ class ResetAssessmentDataTest extends TestCase
     /**
      * @return array<string, mixed>
      */
+    // Rôle de la méthode : createAssessmentData — effectue le traitement métier propre à createAssessmentData.
     private function createAssessmentData(): array
     {
         $campus = Campus::create(['code' => 'CAMP-RESET', 'name' => 'Campus reset']);
@@ -249,6 +255,7 @@ class ResetAssessmentDataTest extends TestCase
         );
     }
 
+    // Rôle de la méthode : createEnrollment — effectue le traitement métier propre à createEnrollment.
     private function createEnrollment(
         Student $student,
         Faculty $faculty,

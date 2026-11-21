@@ -1,3 +1,6 @@
+/* Rôle : centraliser les styles globaux Tailwind et les règles visuelles communes. */
+/* Maintenance : privilégier les classes utilitaires et préserver les contrastes accessibles. */
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

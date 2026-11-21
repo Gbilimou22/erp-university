@@ -1,3 +1,6 @@
+# Rôle : empêcher le suivi des artefacts locaux, des dépendances et des fichiers sensibles.
+# Maintenance : conserver les secrets, les builds et les données temporaires hors du dépôt.
+
 *.log
 .DS_Store
 .env

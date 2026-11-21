@@ -1,14 +1,20 @@
+/* Rôle du fichier : resources/js/Pages/Admin/Teachers/Rooms.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
+/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import BackButton from '@/Components/BackButton';
 import Pagination from '@/Components/Pagination';
 import { Trash2 } from 'lucide-react';
 
+// Contrat TypeScript : Room — décrire uniquement les champs réellement exploités par cet écran.
 type Room = { id: number; code: string; name: string; capacity: number; type: string; campus: { name: string }; timetable_entries_count: number };
+// Contrat TypeScript : Paginator — décrire uniquement les champs réellement exploités par cet écran.
 type Paginator<T> = { data: T[]; links: Array<{ url: string | null; label: string; active: boolean }>; from: number | null; to: number | null; total: number };
+// Contrat TypeScript : PageProps — décrire uniquement les champs réellement exploités par cet écran.
 type PageProps = { flash?: { success?: string } };
 const labels: Record<string, string> = { classroom: 'Salle de cours', amphitheatre: 'Amphithéâtre', laboratory: 'Laboratoire', other: 'Autre' };
 
+// Rôle du composant : Rooms — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function Rooms({ rooms }: { rooms: Paginator<Room> }) {
     const { flash } = usePage().props as PageProps;
     return <AuthenticatedLayout header={<div><p className="text-xs font-semibold uppercase tracking-[0.14em] text-indigo-600">Administration · Pédagogie</p><h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">Salles enregistrées</h1><p className="mt-1 text-sm text-slate-500">Consultez les salles disponibles sur les différents campus.</p></div>}>

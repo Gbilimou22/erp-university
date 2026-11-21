@@ -1,4 +1,5 @@
 <?php
+// Rôle du fichier : app/Models/User.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Models;
 
@@ -10,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+// Rôle de la classe : User — encapsuler uniquement les responsabilités propres à ce domaine.
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -44,6 +46,7 @@ class User extends Authenticatable
      *
      * @return array<string, string>
      */
+    // Rôle de la méthode : casts — effectue le traitement métier propre à casts.
     protected function casts(): array
     {
         return [
@@ -55,22 +58,26 @@ class User extends Authenticatable
     }
 
     // Helper functions pour vérifier le rôle
+    // Rôle de la méthode : roles — effectue le traitement métier propre à roles.
     public function roles(): BelongsToMany
     {
         return $this->belongsToMany(Role::class, 'role_user');
     }
 
+    // Rôle de la méthode : scopeAssignments — définit une portée Eloquent réutilisable pour filtrer les données.
     public function scopeAssignments(): HasMany
     {
         return $this->hasMany(UserScopeAssignment::class);
     }
 
+    // Rôle de la méthode : hasRole — effectue le traitement métier propre à hasRole.
     public function hasRole(string $role): bool
     {
         return $this->role === $role
             || $this->roles()->where('name', $role)->exists();
     }
 
+    // Rôle de la méthode : hasPermission — effectue le traitement métier propre à hasPermission.
     public function hasPermission(string $permission): bool
     {
         if ($this->hasRole('admin')) {
@@ -82,6 +89,7 @@ class User extends Authenticatable
             ->exists();
     }
 
+    // Rôle de la méthode : hasScope — effectue le traitement métier propre à hasScope.
     public function hasScope(string $scopeType, int|string $scopeId): bool
     {
         return $this->hasRole('admin')
@@ -91,37 +99,44 @@ class User extends Authenticatable
                 ->exists();
     }
 
+    // Rôle de la méthode : isAdmin — effectue le traitement métier propre à isAdmin.
     public function isAdmin(): bool
     {
         return $this->hasRole('admin');
     }
 
+    // Rôle de la méthode : isTeacher — effectue le traitement métier propre à isTeacher.
     public function isTeacher(): bool
     {
         return $this->hasRole('teacher');
     }
 
+    // Rôle de la méthode : isStudent — effectue le traitement métier propre à isStudent.
     public function isStudent(): bool
     {
         return $this->hasRole('student');
     }
 
+    // Rôle de la méthode : isParent — effectue le traitement métier propre à isParent.
     public function isParent(): bool
     {
         return $this->hasRole('parent');
     }
 
     // Relation avec l'étudiant
+    // Rôle de la méthode : student — effectue le traitement métier propre à student.
     public function student(): HasOne
     {
         return $this->hasOne(Student::class);
     }
 
+    // Rôle de la méthode : taughtSubjectAssignments — effectue le traitement métier propre à taughtSubjectAssignments.
     public function taughtSubjectAssignments(): HasMany
     {
         return $this->hasMany(SubjectTeacherAssignment::class, 'teacher_id');
     }
 
+    // Rôle de la méthode : taughtSubjects — effectue le traitement métier propre à taughtSubjects.
     public function taughtSubjects(): BelongsToMany
     {
         return $this->belongsToMany(Subject::class, 'subject_teacher_assignments', 'teacher_id', 'subject_id')

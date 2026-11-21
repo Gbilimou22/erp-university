@@ -1,4 +1,5 @@
 <?php
+// Rôle du fichier : tests/Feature/Admin/GradeIntegrityTest.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace Tests\Feature\Admin;
 
@@ -17,10 +18,12 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+// Rôle de la classe : GradeIntegrityTest — encapsuler uniquement les responsabilités propres à ce domaine.
 class GradeIntegrityTest extends TestCase
 {
     use RefreshDatabase;
 
+    // Rôle de la méthode : test_same_title_evaluations_and_manual_note_remain_distinct — vérifie un comportement métier précis sans masquer les erreurs.
     public function test_same_title_evaluations_and_manual_note_remain_distinct(): void
     {
         $data = $this->createData();
@@ -96,6 +99,7 @@ class GradeIntegrityTest extends TestCase
         $this->assertDatabaseHas('grades', ['id' => $manual->id, 'score' => 6.5]);
     }
 
+    // Rôle de la méthode : test_publishing_one_evaluation_does_not_publish_same_title_evaluation_or_manual_note — vérifie un comportement métier précis sans masquer les erreurs.
     public function test_publishing_one_evaluation_does_not_publish_same_title_evaluation_or_manual_note(): void
     {
         $data = $this->createData();
@@ -164,6 +168,7 @@ class GradeIntegrityTest extends TestCase
         $this->assertDatabaseHas('grades', ['id' => $manual->id, 'status' => 'draft']);
     }
 
+    // Rôle de la méthode : createData — effectue le traitement métier propre à createData.
     private function createData(): array
     {
         $campus = Campus::create(['code' => 'CAMP-GRADE', 'name' => 'Campus grade']);

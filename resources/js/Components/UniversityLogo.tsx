@@ -1,6 +1,9 @@
+/* Rôle du fichier : resources/js/Components/UniversityLogo.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
+/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import { Building2 } from 'lucide-react';
 import { usePage } from '@inertiajs/react';
 
+// Rôle du composant : UniversityLogo — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function UniversityLogo({ compact = false }: { compact?: boolean }) {
     const settings = usePage().props.platformSettings;
     const platformName = settings?.platform_name || 'Université';

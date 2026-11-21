@@ -1,4 +1,5 @@
 <?php
+// Rôle du fichier : app/Http/Controllers/Admin/GradePublicationController.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Http\Controllers\Admin;
 
@@ -17,8 +18,10 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
+// Rôle de la classe : GradePublicationController — encapsuler uniquement les responsabilités propres à ce domaine.
 class GradePublicationController extends Controller
 {
+    // Rôle de la méthode : index — charge les données nécessaires à la vue avec les filtres et la pagination attendus.
     public function index(): Response
     {
         $assessments = Grade::query()
@@ -52,6 +55,7 @@ class GradePublicationController extends Controller
         ]);
     }
 
+    // Rôle de la méthode : publish — applique le workflow de publication en protégeant les résultats déjà publiés.
     public function publish(Request $request): RedirectResponse
     {
         $data = $request->validate([

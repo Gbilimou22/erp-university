@@ -1,3 +1,5 @@
+/* Rôle du fichier : resources/js/Pages/Admin/AcademicYears/Index.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
+/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import React from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
 import { CalendarDays } from 'lucide-react';
@@ -5,6 +7,7 @@ import { useState } from 'react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import ConfirmDialog from '@/Components/ConfirmDialog';
 
+// Contrat TypeScript : AcademicYear — décrire uniquement les champs réellement exploités par cet écran.
 interface AcademicYear {
     id: string;
     name: string;
@@ -14,10 +17,12 @@ interface AcademicYear {
     is_current: boolean;
 }
 
+// Contrat TypeScript : Props — décrire uniquement les champs réellement exploités par cet écran.
 interface Props {
     academicYears: AcademicYear[];
 }
 
+// Rôle du composant : Index — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function Index({ academicYears = [] }: Props) {
     const { data, setData, post, processing, errors, reset } = useForm({
         name: '',

@@ -1,4 +1,5 @@
 <?php
+// Rôle du fichier : database/seeders/DemoStudentSeeder.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace Database\Seeders;
 
@@ -14,10 +15,12 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use RuntimeException;
 
+// Rôle de la classe : DemoStudentSeeder — encapsuler uniquement les responsabilités propres à ce domaine.
 class DemoStudentSeeder extends Seeder
 {
     private const TARGET_STUDENTS = 120;
 
+    // Rôle de la méthode : run — effectue le traitement métier propre à run.
     public function run(): void
     {
         if (! app()->environment('local', 'testing')) {

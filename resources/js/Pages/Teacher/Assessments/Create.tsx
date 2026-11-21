@@ -1,3 +1,5 @@
+/* Rôle du fichier : resources/js/Pages/Teacher/Assessments/Create.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
+/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import BackButton from '@/Components/BackButton';
 import { Head, useForm, usePage } from '@inertiajs/react';
@@ -5,13 +7,19 @@ import { FormEventHandler } from 'react';
 import { ClipboardList } from 'lucide-react';
 
 
+// Contrat TypeScript : OptionInput — décrire uniquement les champs réellement exploités par cet écran.
 type OptionInput = { text: string; is_correct: boolean };
+// Contrat TypeScript : QuestionInput — décrire uniquement les champs réellement exploités par cet écran.
 type QuestionInput = { text: string; type: 'qcm' | 'direct'; points: string; options: OptionInput[] };
+// Contrat TypeScript : AssessmentType — décrire uniquement les champs réellement exploités par cet écran.
 type AssessmentType = 'qcm' | 'direct' | 'mixed' | 'other';
+// Contrat TypeScript : Department — décrire uniquement les champs réellement exploités par cet écran.
 type Department = { id: number; code: string; name: string };
+// Contrat TypeScript : Subject — décrire uniquement les champs réellement exploités par cet écran.
 type Subject = { id: number; code: string; name: string; departments: Department[] };
 const typeLabels: Record<string, string> = { qcm: 'QCM', direct: 'Questions directes', mixed: 'Mixte', other: 'Autre' };
 
+// Rôle du composant : Create — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function Create({ subjects, academicYear }: { subjects: Subject[]; academicYear: { id: number; name: string } | null }) {
     const { flash } = usePage().props as unknown as { flash: { success?: string } };
     const form = useForm<{ subject_id: string; department_id: string; title: string; instructions: string; type: AssessmentType; starts_at: string; ends_at: string; duration_minutes: string; anti_cheat_enabled: boolean; questions: QuestionInput[] }>({ subject_id: '', department_id: '', title: '', instructions: '', type: 'qcm', starts_at: '', ends_at: '', duration_minutes: '', anti_cheat_enabled: false, questions: [{ text: '', type: 'qcm', points: '1', options: [{ text: '', is_correct: true }, { text: '', is_correct: false }] }] });

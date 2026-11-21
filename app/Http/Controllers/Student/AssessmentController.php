@@ -1,4 +1,5 @@
 <?php
+// Rôle du fichier : app/Http/Controllers/Student/AssessmentController.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Http\Controllers\Student;
 
@@ -18,8 +19,10 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
+// Rôle de la classe : AssessmentController — encapsuler uniquement les responsabilités propres à ce domaine.
 class AssessmentController extends Controller
 {
+    // Rôle de la méthode : index — charge les données nécessaires à la vue avec les filtres et la pagination attendus.
     public function index(Request $request): Response
     {
         $student = $request->user()->student()->first();
@@ -73,6 +76,7 @@ class AssessmentController extends Controller
         ])]);
     }
 
+    // Rôle de la méthode : show — charge une ressource précise avec ses relations utiles.
     public function show(Request $request, Assessment $assessment, AssessmentSubmissionService $submission): Response
     {
         $enrollment = $this->eligibleEnrollment($request, $assessment);
@@ -92,6 +96,7 @@ class AssessmentController extends Controller
         ]);
     }
 
+    // Rôle de la méthode : start — initialise le processus ou la tentative demandée.
     public function start(Request $request, Assessment $assessment): RedirectResponse
     {
         $enrollment = $this->eligibleEnrollment($request, $assessment);
@@ -101,6 +106,7 @@ class AssessmentController extends Controller
         return redirect()->route('student.assessments.show', $assessment);
     }
 
+    // Rôle de la méthode : submit — traite la remise des données et applique la transition métier correspondante.
     public function submit(Request $request, Assessment $assessment, AssessmentSubmissionService $submission): RedirectResponse
     {
         $enrollment = $this->eligibleEnrollment($request, $assessment);
@@ -115,6 +121,7 @@ class AssessmentController extends Controller
         return redirect()->route('student.assessments.show', $assessment)->with('success', 'Votre évaluation a été remise.');
     }
 
+    // Rôle de la méthode : saveAnswers — sauvegarde les informations validées liées à cette opération.
     public function saveAnswers(Request $request, Assessment $assessment, AssessmentSubmissionService $submission): RedirectResponse|HttpResponse|JsonResponse
     {
         $enrollment = $this->eligibleEnrollment($request, $assessment);
@@ -140,7 +147,7 @@ class AssessmentController extends Controller
         return $request->expectsJson() ? response()->noContent() : back();
     }
 
-    /** @return array<int, array{question_id: int|string, option_id?: int|string|null, answer_text?: string|null}> */
+    // Rôle de la méthode : validatedAnswers — effectue le traitement métier propre à validatedAnswers.
     private function validatedAnswers(Request $request, Assessment $assessment): array
     {
         $data = $request->validate(['answers' => ['nullable', 'array', 'max:100']]);
@@ -167,11 +174,13 @@ class AssessmentController extends Controller
         return $data['answers'] ?? [];
     }
 
+    // Rôle de la méthode : isOpen — effectue le traitement métier propre à isOpen.
     private function isOpen(Assessment $assessment): bool
     {
         return $assessment->status === 'launched' && now()->gte($assessment->starts_at) && now()->lt($assessment->ends_at);
     }
 
+    // Rôle de la méthode : eligibleEnrollment — effectue le traitement métier propre à eligibleEnrollment.
     private function eligibleEnrollment(Request $request, Assessment $assessment): Enrollment
     {
         $student = $request->user()->student()->firstOrFail();

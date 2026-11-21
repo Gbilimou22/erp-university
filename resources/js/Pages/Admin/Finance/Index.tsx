@@ -1,14 +1,20 @@
+/* Rôle du fichier : resources/js/Pages/Admin/Finance/Index.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
+/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { FormEvent, useState } from 'react';
 import { ArrowLeft, Banknote, Search } from 'lucide-react';
 
+// Contrat TypeScript : Payment — décrire uniquement les champs réellement exploités par cet écran.
 type Payment = { id: number; reference_number: string; amount: string | number; payment_method: string; paid_at: string };
+// Contrat TypeScript : Fee — décrire uniquement les champs réellement exploités par cet écran.
 type Fee = { id: number; title: string; fee_type: string; installment_number: number | null; amount: string | number; due_date: string | null; paid_amount: number; balance: number; computed_status: 'paid' | 'overdue' | 'partial' | 'due'; enrollment: { student: { registration_number: string; first_name: string; last_name: string; email: string }; academic_year: { name: string } }; payments: Payment[] };
+// Contrat TypeScript : Paginated — décrire uniquement les champs réellement exploités par cet écran.
 type Paginated<T> = { data: T[]; links: Array<{ url: string | null; label: string; active: boolean }> };
 const money = (value: number) => new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 }).format(value);
 const states = { paid: ['Soldé', 'bg-emerald-50 text-emerald-800'], overdue: ['En retard', 'bg-red-50 text-red-800'], partial: ['Partiel', 'bg-amber-50 text-amber-800'], due: ['À payer', 'bg-slate-100 text-slate-700'] } as const;
 
+// Rôle du composant : formatDueDate — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 function formatDueDate(value: string | null): string {
     if (!value) return 'Non définie';
 
@@ -19,6 +25,7 @@ function formatDueDate(value: string | null): string {
     return new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeZone: 'UTC' }).format(date);
 }
 
+// Rôle du composant : PaymentEntry — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 function PaymentEntry({ fee }: { fee: Fee }) {
     const [open, setOpen] = useState(false);
     const { data, setData, post, processing, errors, reset } = useForm({ amount: '', payment_method: 'cash', reference_number: '' });
@@ -32,6 +39,7 @@ function PaymentEntry({ fee }: { fee: Fee }) {
     </form>}</div>;
 }
 
+// Rôle du composant : FeeCard — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 function FeeCard({ fee }: { fee: Fee }) {
     return <article className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
         <div>
@@ -53,6 +61,7 @@ function FeeCard({ fee }: { fee: Fee }) {
     </article>;
 }
 
+// Rôle du composant : FinanceAdminIndex — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function FinanceAdminIndex({ fees, filters }: { fees: Paginated<Fee>; filters: { search?: string } }) {
     const [search, setSearch] = useState(filters.search ?? '');
     return <AuthenticatedLayout header={<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><p className="text-xs font-semibold tracking-widest text-blue-700 uppercase">Administration · Service scolarité</p><h1 className="mt-1 text-2xl font-bold text-slate-900">Frais et règlements</h1><p className="mt-1 text-sm text-slate-500">Suivez les frais d’inscription et les trois échéances de scolarité.</p></div><Link href={route('admin.students.index')} className="inline-flex self-start shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 sm:self-auto"><ArrowLeft className="h-4 w-4" />Étudiants</Link></div>}>

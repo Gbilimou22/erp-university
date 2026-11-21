@@ -1,8 +1,11 @@
+/* Rôle du fichier : resources/js/Pages/Auth/VerifyEmail.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
+/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import PrimaryButton from '@/Components/PrimaryButton';
 import GuestLayout from '@/Layouts/GuestLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
 
+// Rôle du composant : VerifyEmail — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function VerifyEmail({ status }: { status?: string }) {
     const { post, processing } = useForm({});
 

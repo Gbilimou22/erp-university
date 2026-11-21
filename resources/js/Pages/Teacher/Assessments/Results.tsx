@@ -1,13 +1,19 @@
+/* Rôle du fichier : resources/js/Pages/Teacher/Assessments/Results.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
+/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import BackButton from '@/Components/BackButton';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
 import { Award, ClipboardList } from 'lucide-react';
 
+// Contrat TypeScript : Assessment — décrire uniquement les champs réellement exploités par cet écran.
 type Assessment = { id: number; title: string; subject: { code: string; name: string }; questions: { id: number; question_text: string; type: string; points: string; options: { id: number; option_text: string; is_correct: boolean }[] }[] };
+// Contrat TypeScript : Attempt — décrire uniquement les champs réellement exploités par cet écran.
 type Attempt = { id: number; score: string | null; status: string; submitted_at: string | null; submission_reason: string; focus_violations: number; enrollment: { student: { registration_number: string; first_name: string; last_name: string } }; answers: { question_id: number; answer_text: string | null; question: { question_text: string; type: string }; option: { option_text: string } | null }[] };
+// Contrat TypeScript : RankedAttempt — décrire uniquement les champs réellement exploités par cet écran.
 type RankedAttempt = { rank: number; score: number; submitted_at: string | null; focus_violations: number; student: { registration_number: string; first_name: string; last_name: string } };
 
+// Rôle du composant : AttemptCard — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 function AttemptCard({ assessment, attempt }: { assessment: Assessment; attempt: Attempt }) {
     const form = useForm({ score: attempt.score ?? '' });
     const submit: FormEventHandler = event => { event.preventDefault(); form.post(route('teacher.assessments.correct', [assessment.id, attempt.id]), { preserveScroll: true }); };
@@ -20,6 +26,7 @@ function AttemptCard({ assessment, attempt }: { assessment: Assessment; attempt:
     </article>;
 }
 
+// Rôle du composant : Results — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function Results({ assessment, attempts, ranking, summary }: { assessment: Assessment; attempts: { data: Attempt[]; links: { url: string | null; label: string; active: boolean }[] }; ranking: RankedAttempt[]; summary: { total: number; submitted: number; corrected: number; in_progress: number; average: number; highest: number | null } }) {
     const { flash } = usePage().props as unknown as { flash: { success?: string } };
     return <AuthenticatedLayout header={<div><p className="text-xs font-semibold uppercase tracking-wider text-indigo-600">Copies d’évaluation</p><h1 className="mt-1 text-2xl font-semibold">{assessment.title}</h1><p className="mt-1 text-sm text-slate-600">{assessment.subject.code} · {assessment.subject.name}</p></div>}>

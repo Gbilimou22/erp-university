@@ -1,9 +1,12 @@
+/* Rôle du fichier : resources/js/Pages/Admin/AcademicGroups/Show.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
+/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import React, { useMemo, useState } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { CalendarDays, MapPin, UsersRound, UserPlus } from 'lucide-react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import BackButton from '@/Components/BackButton';
 
+// Contrat TypeScript : Group — décrire uniquement les champs réellement exploités par cet écran.
 type Group = {
     id: string;
     code: string;
@@ -14,6 +17,7 @@ type Group = {
     academic_year: { id: number; name: string };
 };
 
+// Contrat TypeScript : Student — décrire uniquement les champs réellement exploités par cet écran.
 type Student = {
     id: string;
     name: string;
@@ -21,6 +25,7 @@ type Student = {
     email: string;
 };
 
+// Contrat TypeScript : MatchingGroup — décrire uniquement les champs réellement exploités par cet écran.
 type MatchingGroup = {
     id: string;
     code: string;
@@ -29,6 +34,7 @@ type MatchingGroup = {
     enrollments_count: number;
 };
 
+// Contrat TypeScript : RoomAssignment — décrire uniquement les champs réellement exploités par cet écran.
 type RoomAssignment = {
     id: number;
     weekday: number;
@@ -38,11 +44,13 @@ type RoomAssignment = {
     assignment: { subject: { code: string; name: string }; teacher: { name: string } };
 };
 
+// Contrat TypeScript : PageProps — décrire uniquement les champs réellement exploités par cet écran.
 type PageProps = {
     flash?: { success?: string };
     errors?: Record<string, string>;
 };
 
+// Rôle du composant : AcademicGroupsShow — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function AcademicGroupsShow({
     group,
     students,

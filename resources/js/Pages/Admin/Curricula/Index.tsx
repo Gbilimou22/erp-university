@@ -1,16 +1,25 @@
+/* Rôle du fichier : resources/js/Pages/Admin/Curricula/Index.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
+/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import React from 'react';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import BackButton from '@/Components/BackButton';
 import { BookOpen, ChevronDown, Layers3, Plus, Trash2 } from 'lucide-react';
 
+// Contrat TypeScript : AcademicYear — décrire uniquement les champs réellement exploités par cet écran.
 type AcademicYear = { id: number; name: string; is_current: boolean };
+// Contrat TypeScript : Program — décrire uniquement les champs réellement exploités par cet écran.
 type Program = { id: string; code: string; name: string; degree_level: string; duration_years: number; department: { id: number; name: string; faculty_id: number } };
+// Contrat TypeScript : CourseUnit — décrire uniquement les champs réellement exploités par cet écran.
 type CourseUnit = { id: number; faculty_id: number; code: string; name: string; credits: number };
+// Contrat TypeScript : Semester — décrire uniquement les champs réellement exploités par cet écran.
 type Semester = { id: number; code: string; name: string; position: number; target_credits: number | null; course_units: Array<CourseUnit & { pivot: { is_required: boolean } }> };
+// Contrat TypeScript : Curriculum — décrire uniquement les champs réellement exploités par cet écran.
 type Curriculum = { id: string; name: string; version: number; academic_year_id: number; academic_year: AcademicYear; program: Program; semesters: Semester[] };
+// Contrat TypeScript : PageProps — décrire uniquement les champs réellement exploités par cet écran.
 type PageProps = { flash?: { success?: string }; errors?: Record<string, string> };
 
+// Rôle du composant : CurriculumCard — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 function CurriculumCard({ curriculum, courseUnits }: { curriculum: Curriculum; courseUnits: CourseUnit[] }) {
     const [expanded, setExpanded] = React.useState(false);
     const hasLmdCreditTarget = ['LICENCE', 'MASTER'].includes(curriculum.program.degree_level);
@@ -55,6 +64,7 @@ function CurriculumCard({ curriculum, courseUnits }: { curriculum: Curriculum; c
     </article>;
 }
 
+// Rôle du composant : CurriculaIndex — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function CurriculaIndex({ programs, academicYears, courseUnits, curricula }: { programs: Program[]; academicYears: AcademicYear[]; courseUnits: CourseUnit[]; curricula: Curriculum[] }) {
     const { flash, errors } = usePage().props as PageProps;
     const form = useForm({ program_id: '', academic_year_id: '', name: '', version: 1 });

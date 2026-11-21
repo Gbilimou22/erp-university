@@ -1,9 +1,13 @@
+/* Rôle du fichier : resources/js/Pages/Teacher/Timetable/Index.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
+/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import React from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import { CalendarDays, MapPin } from 'lucide-react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 
+// Contrat TypeScript : AcademicYear — décrire uniquement les champs réellement exploités par cet écran.
 type AcademicYear = { id: number; name: string; is_current: boolean };
+// Contrat TypeScript : Entry — décrire uniquement les champs réellement exploités par cet écran.
 type Entry = {
     id: number;
     weekday: number;
@@ -17,6 +21,7 @@ type Entry = {
 
 const days = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
 
+// Rôle du composant : TeacherTimetable — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function TeacherTimetable({
     academicYears,
     selectedYearId,

@@ -1,4 +1,5 @@
 <?php
+// Rôle du fichier : tests/Feature/Admin/PlatformSettingsTest.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace Tests\Feature\Admin;
 
@@ -15,10 +16,12 @@ use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
+// Rôle de la classe : PlatformSettingsTest — encapsuler uniquement les responsabilités propres à ce domaine.
 class PlatformSettingsTest extends TestCase
 {
     use RefreshDatabase;
 
+    // Rôle de la méthode : fakePng — effectue le traitement métier propre à fakePng.
     private function fakePng(string $name): UploadedFile
     {
         return UploadedFile::fake()->createWithContent(
@@ -27,12 +30,14 @@ class PlatformSettingsTest extends TestCase
         );
     }
 
+    // Rôle de la méthode : administrator — effectue le traitement métier propre à administrator.
     private function administrator(): User
     {
         return User::factory()->create(['role' => 'admin', 'is_active' => true, 'must_change_password' => false]);
     }
 
     /** @return array{Department, AcademicYear} */
+    // Rôle de la méthode : departmentAndYear — effectue le traitement métier propre à departmentAndYear.
     private function departmentAndYear(): array
     {
         $campus = Campus::create(['code' => 'CAMP-01', 'name' => 'Campus principal']);
@@ -49,6 +54,7 @@ class PlatformSettingsTest extends TestCase
         return [$department, $year];
     }
 
+    // Rôle de la méthode : test_admin_can_manage_platform_information_and_department_fee_schedule — vérifie un comportement métier précis sans masquer les erreurs.
     public function test_admin_can_manage_platform_information_and_department_fee_schedule(): void
     {
         $this->actingAs($this->administrator());
@@ -107,6 +113,7 @@ class PlatformSettingsTest extends TestCase
             ->where('platformSettings.website', 'https://example.test'));
     }
 
+    // Rôle de la méthode : test_admin_can_upload_and_replace_university_logo_and_emblem — vérifie un comportement métier précis sans masquer les erreurs.
     public function test_admin_can_upload_and_replace_university_logo_and_emblem(): void
     {
         Storage::fake('public');
@@ -163,6 +170,7 @@ class PlatformSettingsTest extends TestCase
         Storage::disk('public')->assertExists($emblemPath);
     }
 
+    // Rôle de la méthode : test_department_fee_schedule_dates_must_be_inside_the_academic_year_and_in_order — vérifie un comportement métier précis sans masquer les erreurs.
     public function test_department_fee_schedule_dates_must_be_inside_the_academic_year_and_in_order(): void
     {
         $this->actingAs($this->administrator());

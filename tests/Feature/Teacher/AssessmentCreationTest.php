@@ -1,4 +1,5 @@
 <?php
+// Rôle du fichier : tests/Feature/Teacher/AssessmentCreationTest.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace Tests\Feature\Teacher;
 
@@ -15,10 +16,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
+// Rôle de la classe : AssessmentCreationTest — encapsuler uniquement les responsabilités propres à ce domaine.
 class AssessmentCreationTest extends TestCase
 {
     use RefreshDatabase;
 
+    // Rôle de la méthode : setupTeacherSubject — effectue le traitement métier propre à setupTeacherSubject.
     private function setupTeacherSubject(): array
     {
         $campus = Campus::create(['code' => 'CAMP-EVAL', 'name' => 'Campus évaluations']);
@@ -51,6 +54,7 @@ class AssessmentCreationTest extends TestCase
         return [$teacher, $subject, $department, $year];
     }
 
+    // Rôle de la méthode : test_teacher_create_form_shows_subject_and_department_without_curriculum — vérifie un comportement métier précis sans masquer les erreurs.
     public function test_teacher_create_form_shows_subject_and_department_without_curriculum(): void
     {
         [$teacher, $subject, $department, $year] = $this->setupTeacherSubject();
@@ -65,6 +69,7 @@ class AssessmentCreationTest extends TestCase
                 ->where('academicYear.id', $year->id));
     }
 
+    // Rôle de la méthode : test_mixed_assessment_requires_qcm_and_direct_questions — vérifie un comportement métier précis sans masquer les erreurs.
     public function test_mixed_assessment_requires_qcm_and_direct_questions(): void
     {
         [$teacher, $subject, $department, $year] = $this->setupTeacherSubject();
@@ -91,6 +96,7 @@ class AssessmentCreationTest extends TestCase
         ])->assertSessionHasErrors(['questions']);
     }
 
+    // Rôle de la méthode : test_teacher_can_create_each_assessment_type_with_anti_cheat — vérifie un comportement métier précis sans masquer les erreurs.
     public function test_teacher_can_create_each_assessment_type_with_anti_cheat(): void
     {
         [$teacher, $subject, $department, $year] = $this->setupTeacherSubject();

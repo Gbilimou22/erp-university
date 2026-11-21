@@ -1,8 +1,11 @@
+/* Rôle du fichier : resources/js/Pages/Parent/Feature.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
+/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import { Head } from '@inertiajs/react';
 import { BellRing, FileText, ShieldCheck } from 'lucide-react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import BackButton from '@/Components/BackButton';
 
+// Rôle du composant : ParentFeature — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function ParentFeature({ title, description }: { title: string; description: string }) {
     const Icon = title === 'Documents' ? FileText : ShieldCheck;
     return <AuthenticatedLayout header={<div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-violet-600">Portail parent</p><h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">{title}</h1></div>}>

@@ -1,14 +1,20 @@
+/* Rôle du fichier : resources/js/Pages/Admin/Teachers/Entries.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
+/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import React from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import BackButton from '@/Components/BackButton';
 import { CalendarDays, Trash2 } from 'lucide-react';
 
+// Contrat TypeScript : Year — décrire uniquement les champs réellement exploités par cet écran.
 type Year = { id: number; name: string; is_current: boolean };
+// Contrat TypeScript : Entry — décrire uniquement les champs réellement exploités par cet écran.
 type Entry = { id: number; weekday: number; start_time: string; end_time: string; class_group?: { code: string; name: string } | null; assignment: { academic_year_id: number; academicYear: Year; teacher: { name: string }; subject: { name: string; courseUnit: { code: string } } }; room: { code: string; name: string; campus: { name: string } } };
+// Contrat TypeScript : PageProps — décrire uniquement les champs réellement exploités par cet écran.
 type PageProps = { flash?: { success?: string } };
 const days = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
 
+// Rôle du composant : Entries — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function Entries({ entries, academicYears, currentYearId }: { entries: Entry[]; academicYears: Year[]; currentYearId?: number }) {
     const { flash } = usePage().props as PageProps;
     const [yearId, setYearId] = React.useState(String(currentYearId ?? academicYears[0]?.id ?? ''));

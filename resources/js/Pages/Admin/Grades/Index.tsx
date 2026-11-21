@@ -1,8 +1,11 @@
+/* Rôle du fichier : resources/js/Pages/Admin/Grades/Index.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
+/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, router } from '@inertiajs/react';
 import { useState } from 'react';
 import ConfirmDialog from '@/Components/ConfirmDialog';
 
+// Contrat TypeScript : Assessment — décrire uniquement les champs réellement exploités par cet écran.
 type Assessment = {
     subject_id: number;
     academic_year_id: number;
@@ -17,6 +20,7 @@ type Assessment = {
 
 const typeLabels = { cc: 'Contrôle continu', exam: 'Examen', rattrapage: 'Rattrapage' };
 
+// Rôle du composant : Index — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function Index({ assessments, flash }: {
     assessments: { data: Assessment[]; links: { url: string | null; label: string; active: boolean }[] };
     flash: { success?: string; error?: string };
