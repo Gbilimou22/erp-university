@@ -1,3 +1,7 @@
+/* FICHIER MAINTENABLE : resources/js/types/index.d.ts */
+/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
+/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
+
 import { Config } from 'ziggy-js';
 
 export interface User {

@@ -1,3 +1,7 @@
+/* FICHIER MAINTENABLE : resources/js/Components/ConfirmDialog.tsx */
+/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
+/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
+
 import { ReactNode } from 'react';
 import { AlertTriangle, X } from 'lucide-react';
 import Modal from '@/Components/Modal';

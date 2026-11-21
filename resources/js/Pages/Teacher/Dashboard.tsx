@@ -1,3 +1,7 @@
+/* FICHIER MAINTENABLE : resources/js/Pages/Teacher/Dashboard.tsx */
+/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
+/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
+
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import { ArrowRight, Bell, BookOpen, CalendarDays, ClipboardCheck, ClipboardList, GraduationCap, UsersRound } from 'lucide-react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';

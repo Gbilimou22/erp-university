@@ -1,3 +1,7 @@
+/* FICHIER MAINTENABLE : resources/js/Components/NavLink.tsx */
+/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
+/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
+
 import { InertiaLinkProps, Link } from '@inertiajs/react';
 
 export default function NavLink({

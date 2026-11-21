@@ -1,3 +1,7 @@
+/* FICHIER MAINTENABLE : resources/js/Components/Pagination.tsx */
+/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
+/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
+
 import { Link } from '@inertiajs/react';
 
 type PaginationLink = { url: string | null; label: string; active: boolean };

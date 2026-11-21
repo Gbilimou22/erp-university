@@ -1,4 +1,7 @@
 <?php
+// FICHIER MAINTENABLE : database/migrations/2026_10_24_000001_add_class_id_to_timetable_entries_table.php
+// Rôle : implémenter une partie du backend ERP University avec une logique claire et vérifiable.
+// Maintenance : respecter les règles métier, les validations, les autorisations et les tests associés.
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
