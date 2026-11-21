@@ -11,11 +11,13 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
+// SECTION FRANCAISE : classe EmailVerificationPromptController — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class EmailVerificationPromptController extends Controller
 {
     /**
      * Display the email verification prompt.
      */
+    // SECTION FRANCAISE : methode __invoke — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function __invoke(Request $request): RedirectResponse|Response
     {
         return $request->user()->hasVerifiedEmail()

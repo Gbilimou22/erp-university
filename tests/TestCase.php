@@ -7,6 +7,7 @@ namespace Tests;
 
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
+// SECTION FRANCAISE : classe TestCase — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 abstract class TestCase extends BaseTestCase
 {
     //

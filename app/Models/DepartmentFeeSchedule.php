@@ -8,6 +8,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+// SECTION FRANCAISE : classe DepartmentFeeSchedule — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class DepartmentFeeSchedule extends Model
 {
     protected $fillable = [
@@ -34,11 +35,13 @@ class DepartmentFeeSchedule extends Model
         'tuition_installment_3_due_date' => 'date:Y-m-d',
     ];
 
+    // SECTION FRANCAISE : methode department — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function department(): BelongsTo
     {
         return $this->belongsTo(Department::class);
     }
 
+    // SECTION FRANCAISE : methode academicYear — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function academicYear(): BelongsTo
     {
         return $this->belongsTo(AcademicYear::class);

@@ -16,16 +16,19 @@ import {
   Sparkles
 } from 'lucide-react';
 
+// SECTION FRANCAISE : type Stats — definit la structure TypeScript des informations utilisees dans cette partie.
 interface Stats {
   total_students: number;
   total_faculties: number;
   academic_year: string;
 }
 
+// SECTION FRANCAISE : type Props — definit la structure TypeScript des informations utilisees dans cette partie.
 interface Props {
   stats: Stats;
 }
 
+// SECTION FRANCAISE : fonction PortalIndex — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function PortalIndex({ stats }: Props) {
   const platform = usePage().props.platformSettings;
   const platformName = platform?.platform_name || 'ERP UNIVERSITAIRE';

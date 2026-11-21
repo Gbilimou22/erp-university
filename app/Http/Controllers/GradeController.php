@@ -17,8 +17,10 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
+// SECTION FRANCAISE : classe GradeController — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class GradeController extends Controller
 {
+    // SECTION FRANCAISE : methode index — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function index(Request $request)
     {
         $teacher = $request->user();
@@ -102,6 +104,7 @@ class GradeController extends Controller
         ]);
     }
 
+    // SECTION FRANCAISE : methode store — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function store(Request $request)
     {
         $teacher = $request->user();
@@ -188,6 +191,7 @@ class GradeController extends Controller
     }
 
     /** @return list<int|string> */
+    // SECTION FRANCAISE : methode eligibleProgramIds — execute la logique metier puis controle, retourne ou persiste le resultat.
     private function eligibleProgramIds(Subject $subject, int $academicYearId): array
     {
         if (! $subject->courseUnit) {

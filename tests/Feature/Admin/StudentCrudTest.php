@@ -16,16 +16,19 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+// SECTION FRANCAISE : classe StudentCrudTest — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class StudentCrudTest extends TestCase
 {
     use RefreshDatabase;
 
+    // SECTION FRANCAISE : methode administrator — execute la logique metier puis controle, retourne ou persiste le resultat.
     private function administrator(): User
     {
         return User::factory()->create(['role' => 'admin', 'is_active' => true, 'must_change_password' => false]);
     }
 
     /** @return array{Student, Enrollment} */
+    // SECTION FRANCAISE : methode enrolledStudent — execute la logique metier puis controle, retourne ou persiste le resultat.
     private function enrolledStudent(): array
     {
         $campus = Campus::create(['code' => 'CAMP-01', 'name' => 'Campus principal']);
@@ -58,6 +61,7 @@ class StudentCrudTest extends TestCase
         return [$student, $enrollment];
     }
 
+    // SECTION FRANCAISE : test test_admin_can_update_student_and_current_enrollment — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_admin_can_update_student_and_current_enrollment(): void
     {
         $this->actingAs($this->administrator());
@@ -93,6 +97,7 @@ class StudentCrudTest extends TestCase
         $this->assertDatabaseHas('audit_events', ['action' => 'student.updated', 'auditable_id' => $student->id]);
     }
 
+    // SECTION FRANCAISE : test test_archiving_student_preserves_enrollment_and_disables_portal_account — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_archiving_student_preserves_enrollment_and_disables_portal_account(): void
     {
         $this->actingAs($this->administrator());

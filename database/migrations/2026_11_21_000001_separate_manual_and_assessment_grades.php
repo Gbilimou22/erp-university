@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
 {
+    // SECTION FRANCAISE : methode up — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function up(): void
     {
         DB::statement('ALTER TABLE grades DROP CONSTRAINT IF EXISTS grades_assessment_unique');
@@ -38,6 +39,7 @@ return new class extends Migration
         DB::statement('CREATE UNIQUE INDEX grades_manual_unique ON grades (enrollment_id, subject_id, type, assessment_label) WHERE assessment_id IS NULL');
     }
 
+    // SECTION FRANCAISE : methode down — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function down(): void
     {
         DB::statement('DROP INDEX IF EXISTS grades_manual_unique');

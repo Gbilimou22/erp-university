@@ -20,8 +20,10 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
+// SECTION FRANCAISE : classe ClassGroupController — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class ClassGroupController extends Controller
 {
+    // SECTION FRANCAISE : methode index — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function index(): Response
     {
         return Inertia::render('Admin/AcademicGroups/Index', [
@@ -38,6 +40,7 @@ class ClassGroupController extends Controller
         ]);
     }
 
+    // SECTION FRANCAISE : methode show — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function show(ClassGroup $classGroup): Response
     {
         $classGroup->load(['program:id,code,name', 'academicYear:id,name']);
@@ -102,6 +105,7 @@ class ClassGroupController extends Controller
         ]);
     }
 
+    // SECTION FRANCAISE : methode assignStudent — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function assignStudent(Request $request, ClassGroup $classGroup, Student $student): RedirectResponse
     {
         DB::transaction(function () use ($classGroup, $student) {
@@ -135,6 +139,7 @@ class ClassGroupController extends Controller
             ->with('success', 'L’étudiant a été affecté au groupe ' . $classGroup->code . '.');
     }
 
+    // SECTION FRANCAISE : methode moveStudent — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function moveStudent(Request $request, ClassGroup $classGroup, Student $student): RedirectResponse
     {
         $data = $request->validate([
@@ -190,6 +195,7 @@ class ClassGroupController extends Controller
             ->with('success', 'L’étudiant a été déplacé vers le groupe ' . $newGroup->code . '.');
     }
 
+    // SECTION FRANCAISE : methode store — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([
@@ -221,6 +227,7 @@ class ClassGroupController extends Controller
         return redirect()->route('admin.academic-groups.index')->with('success', 'Groupe pédagogique créé.');
     }
 
+    // SECTION FRANCAISE : methode destroy — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function destroy(ClassGroup $classGroup): RedirectResponse
     {
         if ($classGroup->enrollments()->exists()) {
@@ -232,6 +239,7 @@ class ClassGroupController extends Controller
         return back()->with('success', 'Groupe pédagogique supprimé.');
     }
 
+    // SECTION FRANCAISE : methode levelMatchesProgram — execute la logique metier puis controle, retourne ou persiste le resultat.
     private function levelMatchesProgram(string $level, string $degree, int $duration): bool
     {
         $prefix = match ($degree) {

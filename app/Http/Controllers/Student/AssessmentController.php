@@ -21,8 +21,10 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
+// SECTION FRANCAISE : classe AssessmentController — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class AssessmentController extends Controller
 {
+    // SECTION FRANCAISE : methode index — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function index(Request $request): Response
     {
         $student = $request->user()->student()->first();
@@ -76,6 +78,7 @@ class AssessmentController extends Controller
         ])]);
     }
 
+    // SECTION FRANCAISE : methode show — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function show(Request $request, Assessment $assessment, AssessmentSubmissionService $submission): Response
     {
         $enrollment = $this->eligibleEnrollment($request, $assessment);
@@ -95,6 +98,7 @@ class AssessmentController extends Controller
         ]);
     }
 
+    // SECTION FRANCAISE : methode start — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function start(Request $request, Assessment $assessment): RedirectResponse
     {
         $enrollment = $this->eligibleEnrollment($request, $assessment);
@@ -104,6 +108,7 @@ class AssessmentController extends Controller
         return redirect()->route('student.assessments.show', $assessment);
     }
 
+    // SECTION FRANCAISE : methode submit — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function submit(Request $request, Assessment $assessment, AssessmentSubmissionService $submission): RedirectResponse
     {
         $enrollment = $this->eligibleEnrollment($request, $assessment);
@@ -118,6 +123,7 @@ class AssessmentController extends Controller
         return redirect()->route('student.assessments.show', $assessment)->with('success', 'Votre évaluation a été remise.');
     }
 
+    // SECTION FRANCAISE : methode saveAnswers — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function saveAnswers(Request $request, Assessment $assessment, AssessmentSubmissionService $submission): RedirectResponse|HttpResponse|JsonResponse
     {
         $enrollment = $this->eligibleEnrollment($request, $assessment);
@@ -144,6 +150,7 @@ class AssessmentController extends Controller
     }
 
     /** @return array<int, array{question_id: int|string, option_id?: int|string|null, answer_text?: string|null}> */
+    // SECTION FRANCAISE : methode validatedAnswers — execute la logique metier puis controle, retourne ou persiste le resultat.
     private function validatedAnswers(Request $request, Assessment $assessment): array
     {
         $data = $request->validate(['answers' => ['nullable', 'array', 'max:100']]);
@@ -170,11 +177,13 @@ class AssessmentController extends Controller
         return $data['answers'] ?? [];
     }
 
+    // SECTION FRANCAISE : methode isOpen — execute la logique metier puis controle, retourne ou persiste le resultat.
     private function isOpen(Assessment $assessment): bool
     {
         return $assessment->status === 'launched' && now()->gte($assessment->starts_at) && now()->lt($assessment->ends_at);
     }
 
+    // SECTION FRANCAISE : methode eligibleEnrollment — execute la logique metier puis controle, retourne ou persiste le resultat.
     private function eligibleEnrollment(Request $request, Assessment $assessment): Enrollment
     {
         $student = $request->user()->student()->firstOrFail();

@@ -19,6 +19,7 @@ import {
     X,
 } from 'lucide-react';
 
+// SECTION FRANCAISE : type TimetableEntry — definit la structure TypeScript des informations utilisees dans cette partie.
 export interface TimetableEntry {
     id: number;
     day_of_week: number;
@@ -36,6 +37,7 @@ export interface TimetableEntry {
     room?: { name: string; building?: string };
 }
 
+// SECTION FRANCAISE : type Props — definit la structure TypeScript des informations utilisees dans cette partie.
 interface Props {
     entries: TimetableEntry[];
     program?: string;
@@ -79,6 +81,7 @@ const getEntryDetails = (entry: TimetableEntry) => {
     };
 };
 
+// SECTION FRANCAISE : fonction StudentTimetable — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function StudentTimetable({
     entries = [],
     program,
@@ -93,6 +96,7 @@ export default function StudentTimetable({
     const [selectedDay, setSelectedDay] = useState<number>(1);
     const [selectedEntry, setSelectedEntry] = useState<TimetableEntry | null>(null);
 
+    // SECTION FRANCAISE : effet React — synchronise l ecran ou nettoie les ecouteurs temporaires.
     useEffect(() => {
         if (window.matchMedia('(max-width: 767px)').matches) {
             setViewMode('list');

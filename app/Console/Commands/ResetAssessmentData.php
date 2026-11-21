@@ -9,12 +9,14 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
+// SECTION FRANCAISE : classe ResetAssessmentData — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class ResetAssessmentData extends Command
 {
     protected $signature = 'assessments:reset {--force : Skip the confirmation prompt} {--dry-run : Show the rows that would be deleted without changing data}';
 
     protected $description = 'Delete assessment data and its attributable assessment grades.';
 
+    // SECTION FRANCAISE : methode handle — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function handle(): int
     {
         $gradeIds = $this->attributableGradeIds();
@@ -76,6 +78,7 @@ class ResetAssessmentData extends Command
      *
      * @return Collection<int, int>
      */
+    // SECTION FRANCAISE : methode attributableGradeIds — execute la logique metier puis controle, retourne ou persiste le resultat.
     private function attributableGradeIds(): Collection
     {
         return DB::table('grades')
@@ -98,6 +101,7 @@ class ResetAssessmentData extends Command
     /**
      * @return array<string, int>
      */
+    // SECTION FRANCAISE : methode recordCounts — execute la logique metier puis controle, retourne ou persiste le resultat.
     private function recordCounts(int $gradeCount): array
     {
         return [

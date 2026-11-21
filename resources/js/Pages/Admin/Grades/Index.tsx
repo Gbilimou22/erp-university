@@ -7,6 +7,7 @@ import { Head, router } from '@inertiajs/react';
 import { useState } from 'react';
 import ConfirmDialog from '@/Components/ConfirmDialog';
 
+// SECTION FRANCAISE : type Assessment — definit la structure TypeScript des informations utilisees dans cette partie.
 type Assessment = {
     subject_id: number;
     academic_year_id: number;
@@ -21,12 +22,14 @@ type Assessment = {
 
 const typeLabels = { cc: 'Contrôle continu', exam: 'Examen', rattrapage: 'Rattrapage' };
 
+// SECTION FRANCAISE : fonction Index — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function Index({ assessments, flash }: {
     assessments: { data: Assessment[]; links: { url: string | null; label: string; active: boolean }[] };
     flash: { success?: string; error?: string };
 }) {
     const [publishTarget, setPublishTarget] = useState<Assessment | null>(null);
 
+    // SECTION FRANCAISE : action publish — gere un calcul, un envoi ou une mise a jour locale de l interface.
     const publish = () => {
         if (!publishTarget) return;
 

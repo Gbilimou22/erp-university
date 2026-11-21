@@ -13,9 +13,11 @@ use App\Models\Grade;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
+// SECTION FRANCAISE : classe AssessmentSubmissionService — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class AssessmentSubmissionService
 {
     /** @param array<int, array{question_id: int|string, option_id?: int|string|null, answer_text?: string|null}> $answers */
+    // SECTION FRANCAISE : methode submit — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function submit(
         AssessmentAttempt $attempt,
         Assessment $assessment,
@@ -101,6 +103,7 @@ class AssessmentSubmissionService
         });
     }
 
+    // SECTION FRANCAISE : methode deadlineFor — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function deadlineFor(AssessmentAttempt $attempt, Assessment $assessment): Carbon
     {
         return $assessment->duration_minutes
@@ -109,6 +112,7 @@ class AssessmentSubmissionService
     }
 
     /** @return array<int, array{question_id: int, option_id: int|null, answer_text: string|null}> */
+    // SECTION FRANCAISE : methode savedAnswers — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function savedAnswers(AssessmentAttempt $attempt): array
     {
         return $attempt->answers()->get(['question_id', 'option_id', 'answer_text'])->map(fn (AssessmentAnswer $answer) => [
@@ -119,6 +123,7 @@ class AssessmentSubmissionService
     }
 
     /** @param array<int, array{question_id: int|string, option_id?: int|string|null, answer_text?: string|null}> $answers */
+    // SECTION FRANCAISE : methode persistAnswers — execute la logique metier puis controle, retourne ou persiste le resultat.
     private function persistAnswers(AssessmentAttempt $attempt, array $answers): void
     {
         foreach ($answers as $answer) {

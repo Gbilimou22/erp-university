@@ -13,8 +13,10 @@ use Inertia\Response;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Str;
 
+// SECTION FRANCAISE : classe AcademicController — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class AcademicController extends Controller
 {
+    // SECTION FRANCAISE : methode index — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function index(): Response
     {
         $campuses = DB::table('campuses')->orderBy('name')->get();
@@ -44,6 +46,7 @@ class AcademicController extends Controller
         ]);
     }
 
+    // SECTION FRANCAISE : methode storeCampus — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function storeCampus(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -66,6 +69,7 @@ class AcademicController extends Controller
         return redirect()->back()->with('success', 'Campus créé avec succès.');
     }
 
+    // SECTION FRANCAISE : methode storeFaculty — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function storeFaculty(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -86,6 +90,7 @@ class AcademicController extends Controller
         return redirect()->back()->with('success', 'Faculté créée avec succès.');
     }
 
+    // SECTION FRANCAISE : methode storeDepartment — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function storeDepartment(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -106,6 +111,7 @@ class AcademicController extends Controller
         return redirect()->back()->with('success', 'Département créé avec succès.');
     }
 
+    // SECTION FRANCAISE : methode storeProgram — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function storeProgram(Request $request): RedirectResponse
     {
         $validated = $request->validate([

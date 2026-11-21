@@ -9,8 +9,10 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // SECTION FRANCAISE : methode up — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function up(): void
     {
+        // SECTION FRANCAISE : migration de schema — ajuste une structure PostgreSQL avec une strategie reversible.
         Schema::create('password_reset_codes', function (Blueprint $table) {
             $table->string('email')->primary();
             $table->char('code_hash', 64);
@@ -20,6 +22,7 @@ return new class extends Migration
         });
     }
 
+    // SECTION FRANCAISE : methode down — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function down(): void
     {
         Schema::dropIfExists('password_reset_codes');

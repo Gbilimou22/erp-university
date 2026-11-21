@@ -20,10 +20,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
+// SECTION FRANCAISE : classe AdmissionManagementTest — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class AdmissionManagementTest extends TestCase
 {
     use RefreshDatabase;
 
+    // SECTION FRANCAISE : methode admin — execute la logique metier puis controle, retourne ou persiste le resultat.
     private function admin(): User
     {
         return User::factory()->create([
@@ -33,6 +35,7 @@ class AdmissionManagementTest extends TestCase
         ]);
     }
 
+    // SECTION FRANCAISE : methode program — execute la logique metier puis controle, retourne ou persiste le resultat.
     private function program(): Program
     {
         $campus = Campus::create(['code' => 'CAMP-01', 'name' => 'Campus principal']);
@@ -48,6 +51,7 @@ class AdmissionManagementTest extends TestCase
         ]);
     }
 
+    // SECTION FRANCAISE : test test_admin_can_register_and_decide_an_admission — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_admin_can_register_and_decide_an_admission(): void
     {
         $admin = $this->admin();
@@ -84,6 +88,7 @@ class AdmissionManagementTest extends TestCase
         ]);
     }
 
+    // SECTION FRANCAISE : test test_admitted_candidate_can_be_converted_to_one_student_enrollment — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_admitted_candidate_can_be_converted_to_one_student_enrollment(): void
     {
         $admin = $this->admin();
@@ -171,6 +176,7 @@ class AdmissionManagementTest extends TestCase
         $this->assertSame(1, Enrollment::where('admission_id', $admission->id)->count());
     }
 
+    // SECTION FRANCAISE : test test_acceptance_requires_all_required_documents_to_be_verified — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_acceptance_requires_all_required_documents_to_be_verified(): void
     {
         $admin = $this->admin();
@@ -207,6 +213,7 @@ class AdmissionManagementTest extends TestCase
         ]);
     }
 
+    // SECTION FRANCAISE : test test_non_admin_cannot_access_admissions — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_non_admin_cannot_access_admissions(): void
     {
         $student = User::factory()->create(['role' => 'student', 'is_active' => true, 'must_change_password' => false]);

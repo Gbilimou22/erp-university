@@ -9,10 +9,12 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+// SECTION FRANCAISE : classe PasswordConfirmationTest — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class PasswordConfirmationTest extends TestCase
 {
     use RefreshDatabase;
 
+    // SECTION FRANCAISE : test test_confirm_password_screen_can_be_rendered — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_confirm_password_screen_can_be_rendered(): void
     {
         $user = User::factory()->create();
@@ -22,6 +24,7 @@ class PasswordConfirmationTest extends TestCase
         $response->assertStatus(200);
     }
 
+    // SECTION FRANCAISE : test test_password_can_be_confirmed — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_password_can_be_confirmed(): void
     {
         $user = User::factory()->create();
@@ -34,6 +37,7 @@ class PasswordConfirmationTest extends TestCase
         $response->assertSessionHasNoErrors();
     }
 
+    // SECTION FRANCAISE : test test_password_is_not_confirmed_with_invalid_password — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_password_is_not_confirmed_with_invalid_password(): void
     {
         $user = User::factory()->create();

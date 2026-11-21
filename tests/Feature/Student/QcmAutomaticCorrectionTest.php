@@ -22,10 +22,12 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+// SECTION FRANCAISE : classe QcmAutomaticCorrectionTest — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class QcmAutomaticCorrectionTest extends TestCase
 {
     use RefreshDatabase;
 
+    // SECTION FRANCAISE : test test_correct_options_graded_automatically_on_weighted_questions — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_correct_options_graded_automatically_on_weighted_questions(): void
     {
         $campus = Campus::create(['code' => 'C-QCM-COR', 'name' => 'Campus correction']);

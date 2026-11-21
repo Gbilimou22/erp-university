@@ -7,6 +7,7 @@ import BackButton from '@/Components/BackButton';
 import { Head } from '@inertiajs/react';
 import { BookOpen, CalendarDays, Mail, ShieldCheck } from 'lucide-react';
 
+// SECTION FRANCAISE : type Assignment — definit la structure TypeScript des informations utilisees dans cette partie.
 interface Assignment {
     id: number;
     planned_hours: number;
@@ -14,6 +15,7 @@ interface Assignment {
     academic_year: { name: string };
 }
 
+// SECTION FRANCAISE : type Teacher — definit la structure TypeScript des informations utilisees dans cette partie.
 interface Teacher {
     id: number;
     name: string;
@@ -24,6 +26,7 @@ interface Teacher {
     taught_subject_assignments: Assignment[];
 }
 
+// SECTION FRANCAISE : fonction TeacherShow — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function TeacherShow({ teacher }: { teacher: Teacher }) {
     return <AuthenticatedLayout header={<div><p className="text-xs font-semibold uppercase tracking-[0.14em] text-indigo-600">Administration · Pédagogie</p><h1 className="mt-1 text-2xl font-semibold text-slate-900">Dossier enseignant</h1></div>}>
         <Head title={`Enseignant ${teacher.name}`} />

@@ -12,8 +12,10 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
+// SECTION FRANCAISE : classe TeachingProgressController — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class TeachingProgressController extends Controller
 {
+    // SECTION FRANCAISE : methode storeSession — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function storeSession(Request $request): RedirectResponse
     {
         $data = $request->validate([

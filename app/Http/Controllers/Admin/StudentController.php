@@ -28,8 +28,10 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
+// SECTION FRANCAISE : classe StudentController — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class StudentController extends Controller
 {
+    // SECTION FRANCAISE : methode index — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function index(Request $request): Response
     {
         $this->authorize('viewAny', Student::class);
@@ -93,6 +95,7 @@ class StudentController extends Controller
         ]);
     }
 
+    // SECTION FRANCAISE : methode create — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function create(Request $request): Response
     {
         $this->authorize('create', Student::class);
@@ -120,6 +123,7 @@ class StudentController extends Controller
         ]);
     }
 
+    // SECTION FRANCAISE : methode store — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function store(Request $request): RedirectResponse
     {
         $this->authorize('create', Student::class);
@@ -287,6 +291,7 @@ class StudentController extends Controller
             ]);
     }
 
+    // SECTION FRANCAISE : methode show — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function show(Student $student): Response
     {
         $this->authorize('view', $student);
@@ -305,6 +310,7 @@ class StudentController extends Controller
         return Inertia::render('Admin/Students/Show', ['student' => $student]);
     }
 
+    // SECTION FRANCAISE : methode edit — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function edit(Student $student): Response
     {
         $this->authorize('update', $student);
@@ -319,6 +325,7 @@ class StudentController extends Controller
         ]);
     }
 
+    // SECTION FRANCAISE : methode update — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function update(Request $request, Student $student): RedirectResponse
     {
         $this->authorize('update', $student);
@@ -396,6 +403,7 @@ class StudentController extends Controller
         return redirect()->route('admin.students.show', $student)->with('success', 'Dossier étudiant modifié.');
     }
 
+    // SECTION FRANCAISE : methode destroy — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function destroy(Student $student): RedirectResponse
     {
         $this->authorize('delete', $student);

@@ -4,6 +4,7 @@
 
 import { InertiaLinkProps, Link } from '@inertiajs/react';
 
+// SECTION FRANCAISE : fonction ResponsiveNavLink — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function ResponsiveNavLink({
     active = false,
     className = '',

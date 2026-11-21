@@ -8,6 +8,7 @@ import { CalendarDays, MapPin, UsersRound, UserPlus } from 'lucide-react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import BackButton from '@/Components/BackButton';
 
+// SECTION FRANCAISE : type Group — definit la structure TypeScript des informations utilisees dans cette partie.
 type Group = {
     id: string;
     code: string;
@@ -18,6 +19,7 @@ type Group = {
     academic_year: { id: number; name: string };
 };
 
+// SECTION FRANCAISE : type Student — definit la structure TypeScript des informations utilisees dans cette partie.
 type Student = {
     id: string;
     name: string;
@@ -25,6 +27,7 @@ type Student = {
     email: string;
 };
 
+// SECTION FRANCAISE : type MatchingGroup — definit la structure TypeScript des informations utilisees dans cette partie.
 type MatchingGroup = {
     id: string;
     code: string;
@@ -33,6 +36,7 @@ type MatchingGroup = {
     enrollments_count: number;
 };
 
+// SECTION FRANCAISE : type RoomAssignment — definit la structure TypeScript des informations utilisees dans cette partie.
 type RoomAssignment = {
     id: number;
     weekday: number;
@@ -42,11 +46,13 @@ type RoomAssignment = {
     assignment: { subject: { code: string; name: string }; teacher: { name: string } };
 };
 
+// SECTION FRANCAISE : type PageProps — definit la structure TypeScript des informations utilisees dans cette partie.
 type PageProps = {
     flash?: { success?: string };
     errors?: Record<string, string>;
 };
 
+// SECTION FRANCAISE : fonction AcademicGroupsShow — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function AcademicGroupsShow({
     group,
     students,

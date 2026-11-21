@@ -4,6 +4,7 @@
 
 import { SVGAttributes } from 'react';
 
+// SECTION FRANCAISE : fonction ApplicationLogo — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function ApplicationLogo(props: SVGAttributes<SVGElement>) {
     return (
         <svg

@@ -12,8 +12,10 @@ use App\Models\User;
 use App\Models\Faculty;
 use App\Models\Department;
 
+// SECTION FRANCAISE : classe AdminDashboardController — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class AdminDashboardController extends Controller
 {
+    // SECTION FRANCAISE : methode index — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function index(): Response
     {
         $stats = [

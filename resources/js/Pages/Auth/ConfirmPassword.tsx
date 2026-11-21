@@ -10,11 +10,13 @@ import GuestLayout from '@/Layouts/GuestLayout';
 import { Head, useForm } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
 
+// SECTION FRANCAISE : fonction ConfirmPassword — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function ConfirmPassword() {
     const { data, setData, post, processing, errors, reset } = useForm({
         password: '',
     });
 
+    // SECTION FRANCAISE : action submit — gere un calcul, un envoi ou une mise a jour locale de l interface.
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
 

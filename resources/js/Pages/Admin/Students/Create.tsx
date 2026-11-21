@@ -8,6 +8,7 @@ import { Settings, Save } from 'lucide-react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import BackButton from '@/Components/BackButton';
 
+// SECTION FRANCAISE : type Department — definit la structure TypeScript des informations utilisees dans cette partie.
 interface Department {
     id: number;
     name: string;
@@ -17,6 +18,7 @@ interface Department {
     fee_schedules: FeeSchedule[];
 }
 
+// SECTION FRANCAISE : type FeeSchedule — definit la structure TypeScript des informations utilisees dans cette partie.
 interface FeeSchedule {
     academic_year_id: number;
     registration_amount: string;
@@ -29,12 +31,14 @@ interface FeeSchedule {
     tuition_installment_3_due_date: string;
 }
 
+// SECTION FRANCAISE : type AcademicYear — definit la structure TypeScript des informations utilisees dans cette partie.
 interface AcademicYear {
     id: number;
     name: string;
     is_current: boolean;
 }
 
+// SECTION FRANCAISE : type AcademicGroup — definit la structure TypeScript des informations utilisees dans cette partie.
 interface AcademicGroup {
     id: string;
     program_id: string;
@@ -46,6 +50,7 @@ interface AcademicGroup {
     enrollments_count: number;
 }
 
+// SECTION FRANCAISE : type AdmissionSource — definit la structure TypeScript des informations utilisees dans cette partie.
 interface AdmissionSource {
     id: number;
     candidate_first_name: string;
@@ -58,6 +63,7 @@ interface AdmissionSource {
     desired_level?: string;
 }
 
+// SECTION FRANCAISE : type Props — definit la structure TypeScript des informations utilisees dans cette partie.
 interface Props {
     departments: Department[];
     academicYears: AcademicYear[];
@@ -66,6 +72,7 @@ interface Props {
     admission?: AdmissionSource | null;
 }
 
+// SECTION FRANCAISE : fonction CreateStudent — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function CreateStudent({ departments = [], academicYears = [], currentYear, groups = [], admission = null }: Props) {
     const admittedDepartmentId = admission?.desired_program_id
         ? departments.find(department => department.programs.some(program => String(program.id) === String(admission.desired_program_id)))?.id
@@ -89,6 +96,7 @@ export default function CreateStudent({ departments = [], academicYears = [], cu
         admission_id: admission?.id ? String(admission.id) : '',
     });
 
+    // SECTION FRANCAISE : action submit — gere un calcul, un envoi ou une mise a jour locale de l interface.
     const submit = (event: React.FormEvent) => {
         event.preventDefault();
         post(route('admin.students.store'));

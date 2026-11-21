@@ -8,14 +8,22 @@ import { Save } from 'lucide-react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import BackButton from '@/Components/BackButton';
 
+// SECTION FRANCAISE : type Program — definit la structure TypeScript des informations utilisees dans cette partie.
 interface Program { id: string; name: string; code: string }
+// SECTION FRANCAISE : type Department — definit la structure TypeScript des informations utilisees dans cette partie.
 interface Department { id: number; name: string; code: string; faculty?: { name: string }; programs: Program[] }
+// SECTION FRANCAISE : type AcademicYear — definit la structure TypeScript des informations utilisees dans cette partie.
 interface AcademicYear { id: number; name: string; is_current: boolean }
+// SECTION FRANCAISE : type AcademicGroup — definit la structure TypeScript des informations utilisees dans cette partie.
 interface AcademicGroup { id: string; program_id: string; academic_year_id: number; level_code: string; code: string; name: string; capacity: number; enrollments_count: number }
+// SECTION FRANCAISE : type Enrollment — definit la structure TypeScript des informations utilisees dans cette partie.
 interface Enrollment { program_id: string; academic_year_id: number; level: string; class_id: string | null }
+// SECTION FRANCAISE : type Student — definit la structure TypeScript des informations utilisees dans cette partie.
 interface Student { id: number; first_name: string; last_name: string; email: string; phone: string | null; birth_date: string; gender: string; department_id: number; enrollments: Enrollment[] }
+// SECTION FRANCAISE : type Props — definit la structure TypeScript des informations utilisees dans cette partie.
 interface Props { student: Student; departments: Department[]; academicYears: AcademicYear[]; groups: AcademicGroup[] }
 
+// SECTION FRANCAISE : fonction EditStudent — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function EditStudent({ student, departments, academicYears, groups }: Props) {
     const enrollment = student.enrollments[0];
     const form = useForm({
@@ -39,6 +47,7 @@ export default function EditStudent({ student, departments, academicYears, group
         && (group.enrollments_count < group.capacity || group.id === form.data.class_id)
     );
 
+    // SECTION FRANCAISE : action submit — gere un calcul, un envoi ou une mise a jour locale de l interface.
     const submit = (event: React.FormEvent) => {
         event.preventDefault();
         form.put(route('admin.students.update', student.id));

@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
+// SECTION FRANCAISE : classe AcademicYear — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class AcademicYear extends Model
 {
     use HasFactory;
@@ -31,6 +32,7 @@ class AcademicYear extends Model
     /**
      * Une année académique regroupe plusieurs inscriptions.
      */
+    // SECTION FRANCAISE : methode enrollments — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function enrollments(): HasMany
     {
         return $this->hasMany(Enrollment::class);
@@ -39,11 +41,13 @@ class AcademicYear extends Model
     /**
      * Une année académique contient plusieurs notes enregistrées.
      */
+    // SECTION FRANCAISE : methode grades — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function grades(): HasManyThrough
     {
         return $this->hasManyThrough(Grade::class, Enrollment::class, 'academic_year_id', 'enrollment_id', 'id', 'id');
     }
 
+    // SECTION FRANCAISE : methode curricula — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function curricula(): HasMany
     {
         return $this->hasMany(Curriculum::class);

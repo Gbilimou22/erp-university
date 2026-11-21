@@ -9,11 +9,13 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
+// SECTION FRANCAISE : classe EmailVerificationNotificationController — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class EmailVerificationNotificationController extends Controller
 {
     /**
      * Send a new email verification notification.
      */
+    // SECTION FRANCAISE : methode store — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function store(Request $request): RedirectResponse
     {
         if ($request->user()->hasVerifiedEmail()) {

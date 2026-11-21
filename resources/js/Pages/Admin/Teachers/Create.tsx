@@ -8,8 +8,10 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import BackButton from '@/Components/BackButton';
 import { UserPlus } from 'lucide-react';
 
+// SECTION FRANCAISE : fonction CreateTeacher — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function CreateTeacher() {
     const form = useForm({ name: '', email: '' });
+    // SECTION FRANCAISE : action submit — gere un calcul, un envoi ou une mise a jour locale de l interface.
     const submit = (event: React.FormEvent) => {
         event.preventDefault();
         form.post(route('admin.teachers.store'), { onSuccess: () => form.reset() });

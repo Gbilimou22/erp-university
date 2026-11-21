@@ -8,11 +8,13 @@ namespace Tests\Feature;
 // use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+// SECTION FRANCAISE : classe ExampleTest — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class ExampleTest extends TestCase
 {
     /**
      * A basic test example.
      */
+    // SECTION FRANCAISE : test test_the_application_returns_a_successful_response — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_the_application_returns_a_successful_response(): void
     {
         $response = $this->get('/');

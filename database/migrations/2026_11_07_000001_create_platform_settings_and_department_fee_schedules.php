@@ -9,8 +9,10 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // SECTION FRANCAISE : methode up — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function up(): void
     {
+        // SECTION FRANCAISE : migration de schema — ajuste une structure PostgreSQL avec une strategie reversible.
         Schema::create('platform_settings', function (Blueprint $table) {
             $table->id();
             $table->string('key')->unique();
@@ -18,6 +20,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
+        // SECTION FRANCAISE : migration de schema — ajuste une structure PostgreSQL avec une strategie reversible.
         Schema::create('department_fee_schedules', function (Blueprint $table) {
             $table->id();
             $table->foreignId('department_id')->constrained()->cascadeOnDelete();
@@ -36,6 +39,7 @@ return new class extends Migration
         });
     }
 
+    // SECTION FRANCAISE : methode down — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function down(): void
     {
         Schema::dropIfExists('department_fee_schedules');

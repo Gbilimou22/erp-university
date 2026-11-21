@@ -8,10 +8,12 @@ namespace App\Notifications;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Notification;
 
+// SECTION FRANCAISE : classe GradesPublishedNotification — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class GradesPublishedNotification extends Notification
 {
     use Queueable;
 
+    // SECTION FRANCAISE : methode __construct — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function __construct(
         private readonly int $subjectId,
         private readonly string $subjectName,
@@ -21,11 +23,13 @@ class GradesPublishedNotification extends Notification
         private readonly int $gradeCount,
     ) {}
 
+    // SECTION FRANCAISE : methode via — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function via(object $notifiable): array
     {
         return ['database'];
     }
 
+    // SECTION FRANCAISE : methode toArray — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function toArray(object $notifiable): array
     {
         $type = match ($this->assessmentType) {

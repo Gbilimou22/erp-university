@@ -12,8 +12,10 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Carbon\Carbon;
 
+// SECTION FRANCAISE : classe TimetableController — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class TimetableController extends Controller
 {
+    // SECTION FRANCAISE : methode index — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function index(Request $request)
     {
         $user = $request->user();

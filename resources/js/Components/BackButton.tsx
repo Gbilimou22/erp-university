@@ -7,15 +7,18 @@ import { Link } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
 import { createPortal } from 'react-dom';
 
+// SECTION FRANCAISE : type BackButtonProps — definit la structure TypeScript des informations utilisees dans cette partie.
 interface BackButtonProps {
     href: string;
     label?: string;
     className?: string;
 }
 
+// SECTION FRANCAISE : fonction BackButton — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function BackButton({ href, label = 'Retour', className = '' }: BackButtonProps) {
     const [headerSlot, setHeaderSlot] = useState<HTMLElement | null>(null);
 
+    // SECTION FRANCAISE : effet React — synchronise l ecran ou nettoie les ecouteurs temporaires.
     useEffect(() => {
         setHeaderSlot(document.getElementById('page-back-button'));
     }, []);

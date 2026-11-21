@@ -7,6 +7,7 @@ import { BookOpen, CalendarDays, GraduationCap, UsersRound } from 'lucide-react'
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import BackButton from '@/Components/BackButton';
 
+// SECTION FRANCAISE : type Enrollment — definit la structure TypeScript des informations utilisees dans cette partie.
 type Enrollment = {
     level: string;
     program: { code: string; name: string; degree_level: string } | null;
@@ -14,6 +15,7 @@ type Enrollment = {
     group: { code: string; name: string; level_code: string; capacity: number } | null;
 };
 
+// SECTION FRANCAISE : fonction StudentGroup — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function StudentGroup({ studentName, enrollment }: { studentName: string | null; enrollment: Enrollment | null }) {
     return <AuthenticatedLayout header={<div><p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-700">Portail étudiant</p><h1 className="mt-1 text-2xl font-semibold text-slate-900">Mon groupe pédagogique</h1></div>}>
         <Head title="Mon groupe" />

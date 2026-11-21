@@ -7,9 +7,12 @@ import { Head, Link, router, useForm } from '@inertiajs/react';
 import { FormEventHandler, useState } from 'react';
 import ConfirmDialog from '@/Components/ConfirmDialog';
 
+// SECTION FRANCAISE : type Account — definit la structure TypeScript des informations utilisees dans cette partie.
 type Account = { id: number; name: string; email: string; role: string; is_active: boolean };
+// SECTION FRANCAISE : type Paginated — definit la structure TypeScript des informations utilisees dans cette partie.
 type Paginated<T> = { data: T[]; links: { url: string | null; label: string; active: boolean }[]; total: number };
 
+// SECTION FRANCAISE : fonction Index — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function Index({ users, filters, temporaryPassword, recoveredUser }: {
     users: Paginated<Account>;
     filters: { search: string };
@@ -18,6 +21,7 @@ export default function Index({ users, filters, temporaryPassword, recoveredUser
 }) {
     const { data, setData, get, processing } = useForm({ search: filters.search ?? '' });
     const [resetTarget, setResetTarget] = useState<Account | null>(null);
+    // SECTION FRANCAISE : action submit — gere un calcul, un envoi ou une mise a jour locale de l interface.
     const submit: FormEventHandler = (event) => {
         event.preventDefault();
         get(route('admin.account-recovery.index'), { preserveState: true });

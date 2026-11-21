@@ -4,6 +4,7 @@
 
 import { ButtonHTMLAttributes } from 'react';
 
+// SECTION FRANCAISE : fonction SecondaryButton — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function SecondaryButton({
     type = 'button',
     className = '',

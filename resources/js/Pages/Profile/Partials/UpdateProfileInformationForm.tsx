@@ -10,6 +10,7 @@ import { Transition } from '@headlessui/react';
 import { Link, useForm, usePage } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
 
+// SECTION FRANCAISE : fonction UpdateProfileInformation — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function UpdateProfileInformation({
     mustVerifyEmail,
     status,
@@ -27,6 +28,7 @@ export default function UpdateProfileInformation({
             email: user.email,
         });
 
+    // SECTION FRANCAISE : action submit — gere un calcul, un envoi ou une mise a jour locale de l interface.
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
 

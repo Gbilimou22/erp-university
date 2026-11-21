@@ -22,10 +22,12 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+// SECTION FRANCAISE : classe DirectAssessmentSubmissionTest — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class DirectAssessmentSubmissionTest extends TestCase
 {
     use RefreshDatabase;
 
+    // SECTION FRANCAISE : test test_qcm_submission_automatically_creates_grade — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_qcm_submission_automatically_creates_grade(): void
     {
         $campus = Campus::create(['code' => 'CAMP-QCM', 'name' => 'Campus QCM']);
@@ -95,6 +97,7 @@ class DirectAssessmentSubmissionTest extends TestCase
         $this->assertSame(1, (int) $attempt->focus_violations);
     }
 
+    // SECTION FRANCAISE : test test_student_can_submit_written_answer_to_direct_question — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_student_can_submit_written_answer_to_direct_question(): void
     {
         $campus = Campus::create(['code' => 'CAMP-DIRECT', 'name' => 'Campus direct']);

@@ -9,8 +9,10 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
+// SECTION FRANCAISE : classe RequirePasswordChange — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class RequirePasswordChange
 {
+    // SECTION FRANCAISE : methode handle — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();

@@ -9,8 +9,10 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
+// SECTION FRANCAISE : classe CoherentDemoDataSeeder — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class CoherentDemoDataSeeder extends Seeder
 {
+    // SECTION FRANCAISE : methode run — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function run(): void
     {
         if (! app()->environment('local', 'testing')) {

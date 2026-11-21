@@ -18,8 +18,10 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
+// SECTION FRANCAISE : classe AdmissionController — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class AdmissionController extends Controller
 {
+    // SECTION FRANCAISE : methode index — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function index(Request $request): Response
     {
         $query = Admission::query()->with(['program:id,name,code', 'documents', 'student:id,registration_number']);
@@ -44,6 +46,7 @@ class AdmissionController extends Controller
         ]);
     }
 
+    // SECTION FRANCAISE : methode store — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -115,6 +118,7 @@ class AdmissionController extends Controller
         return back()->with('success', 'Candidature enregistrée.');
     }
 
+    // SECTION FRANCAISE : methode decide — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function decide(Request $request, Admission $admission): RedirectResponse
     {
         $validated = $request->validate([
@@ -155,6 +159,7 @@ class AdmissionController extends Controller
         return back()->with('success', 'Décision enregistrée.');
     }
 
+    // SECTION FRANCAISE : methode verifyDocument — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function verifyDocument(Request $request, AdmissionDocument $document): RedirectResponse
     {
         $validated = $request->validate([

@@ -9,11 +9,13 @@ use App\Http\Controllers\Controller;
 use Inertia\Inertia;
 use Inertia\Response;
 
+// SECTION FRANCAISE : classe RegisteredUserController — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class RegisteredUserController extends Controller
 {
     /**
      * Display the registration view.
      */
+    // SECTION FRANCAISE : methode create — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function create(): Response
     {
         return Inertia::render('Auth/Register');

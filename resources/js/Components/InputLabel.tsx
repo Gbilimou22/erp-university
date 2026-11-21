@@ -4,6 +4,7 @@
 
 import { LabelHTMLAttributes } from 'react';
 
+// SECTION FRANCAISE : fonction InputLabel — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function InputLabel({
     value,
     className = '',

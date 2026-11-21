@@ -7,11 +7,16 @@ import { Head, router, useForm, usePage, Link } from '@inertiajs/react';
 import { Ban, CheckCircle2, Clock3, FilePlus2, Plus, Search, X } from 'lucide-react';
 import { FormEvent, useState } from 'react';
 
+// SECTION FRANCAISE : type Program — definit la structure TypeScript des informations utilisees dans cette partie.
 interface Program { id: number; name: string; code: string }
+// SECTION FRANCAISE : type AdmissionDocument — definit la structure TypeScript des informations utilisees dans cette partie.
 interface AdmissionDocument { id: number; document_type: string; original_name: string; verification_status: string }
+// SECTION FRANCAISE : type Admission — definit la structure TypeScript des informations utilisees dans cette partie.
 interface Admission { id: number; candidate_first_name: string; candidate_last_name: string; email: string; phone?: string; desired_level?: string; status: string; decision?: string; decision_reason?: string; student_id?: number | null; program?: Program; documents: AdmissionDocument[] }
+// SECTION FRANCAISE : type Paginator — definit la structure TypeScript des informations utilisees dans cette partie.
 interface Paginator<T> { data: T[]; links: Array<{ url: string | null; label: string; active: boolean }> }
 
+// SECTION FRANCAISE : fonction AdmissionsIndex — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function AdmissionsIndex({ admissions, programs, filters }: { admissions: Paginator<Admission>; programs: Program[]; filters: { search?: string; status?: string } }) {
     const { flash } = usePage().props as unknown as { flash?: { success?: string } };
     const [open, setOpen] = useState(false);
@@ -25,6 +30,7 @@ export default function AdmissionsIndex({ admissions, programs, filters }: { adm
         desired_program_id: '', desired_level: '', documents: [] as Array<{ document_type: string; file: File | null; is_required: boolean }>,
     });
 
+    // SECTION FRANCAISE : action submit — gere un calcul, un envoi ou une mise a jour locale de l interface.
     const submit = (event: FormEvent) => {
         event.preventDefault();
         form.post(route('admin.admissions.store'), {

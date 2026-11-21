@@ -10,6 +10,7 @@ import { Transition } from '@headlessui/react';
 import { useForm } from '@inertiajs/react';
 import { FormEventHandler, useRef } from 'react';
 
+// SECTION FRANCAISE : fonction UpdatePasswordForm — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function UpdatePasswordForm({
     className = '',
 }: {
