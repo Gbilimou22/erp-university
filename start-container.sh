@@ -12,8 +12,5 @@ sed -i "s/<VirtualHost \*:80>/<VirtualHost *:${PORT}>/" \
 # Vérifier la configuration Apache
 apache2ctl configtest
 
-# Démarrer le serveur SSR Inertia en arrière-plan
-su -s /bin/sh www-data -c "cd /var/www/html && php artisan inertia:start-ssr" &
-
-# Démarrer Apache au premier plan
-exec apache2-foreground
+# Superviser Apache, le scheduler Laravel et le serveur SSR.
+exec /usr/bin/supervisord -n -c /etc/supervisor/conf.d/erp.conf

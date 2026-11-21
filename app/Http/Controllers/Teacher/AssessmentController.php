@@ -63,12 +63,6 @@ class AssessmentController extends Controller
                         $eligibleDepartmentIds[] = $subject->department_id;
                     }
 
-                    if ($subject->courseUnit?->faculty) {
-                        foreach ($subject->courseUnit->faculty->departments as $department) {
-                            $eligibleDepartmentIds[] = $department->id;
-                        }
-                    }
-
                     $departments = Department::query()
                         ->whereIn('id', array_unique(array_map('intval', $eligibleDepartmentIds)))
                         ->orderBy('name')
@@ -212,11 +206,6 @@ class AssessmentController extends Controller
 
         if ($subject->department_id) {
             $eligibleDepartmentIds[] = $subject->department_id;
-        }
-
-        $subject->load('courseUnit.faculty.departments:id,faculty_id,name,code');
-        foreach ($subject->courseUnit?->faculty?->departments ?? [] as $department) {
-            $eligibleDepartmentIds[] = $department->id;
         }
 
         if (! in_array((int) $data['department_id'], array_map('intval', $eligibleDepartmentIds), true)) {
