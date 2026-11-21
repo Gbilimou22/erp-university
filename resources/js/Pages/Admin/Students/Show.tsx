@@ -1,14 +1,9 @@
-/* FICHIER MAINTENABLE : resources/js/Pages/Admin/Students/Show.tsx */
-/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
-/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
-
 import React, { useState } from 'react';
 import { Head, Link } from '@inertiajs/react';
 import { Mail, Phone, GraduationCap, Pencil, FileText, ShieldAlert, Award } from 'lucide-react';
 import BackButton from '@/Components/BackButton';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 
-// SECTION FRANCAISE : type Student — definit la structure TypeScript des informations utilisees dans cette partie.
 interface Student {
     id: number;
     first_name: string;
@@ -26,13 +21,11 @@ interface Student {
     certificates?: Array<{ id: number; certificate_type: string; reference_number: string; issued_at: string }>;
 }
 
-// SECTION FRANCAISE : type Props — definit la structure TypeScript des informations utilisees dans cette partie.
 interface Props {
     student: Student;
     flash?: { temporaryCredentials?: { email: string; password: string } };
 }
 
-// SECTION FRANCAISE : fonction ShowStudent — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function ShowStudent({ student, flash }: Props) {
     const enrollment = student.enrollments?.[0];
     const [copied, setCopied] = useState(false);

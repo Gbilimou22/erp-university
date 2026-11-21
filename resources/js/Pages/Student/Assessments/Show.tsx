@@ -1,30 +1,19 @@
-/* FICHIER MAINTENABLE : resources/js/Pages/Student/Assessments/Show.tsx */
-/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
-/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
-
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, router, useForm, usePage } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 
-// SECTION FRANCAISE : type Option — definit la structure TypeScript des informations utilisees dans cette partie.
 type Option = { id: number; option_text: string };
-// SECTION FRANCAISE : type Question — definit la structure TypeScript des informations utilisees dans cette partie.
 type Question = { id: number; question_text: string; type: 'qcm' | 'direct'; points: string; options: Option[] };
-// SECTION FRANCAISE : type Assessment — definit la structure TypeScript des informations utilisees dans cette partie.
 type Assessment = { id: number; title: string; instructions: string | null; type: string; anti_cheat_enabled: boolean; duration_minutes: number | null; deadline: string; subject: { code: string; name: string } };
-// SECTION FRANCAISE : type Answer — definit la structure TypeScript des informations utilisees dans cette partie.
 type Answer = { question_id: number; option_id: string; answer_text: string };
 
-// SECTION FRANCAISE : fonction Countdown — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 function Countdown({ deadline, active, onExpire }: { deadline: string; active: boolean; onExpire: () => void }) {
     const [secondsLeft, setSecondsLeft] = useState(Math.max(0, Math.floor((new Date(deadline).getTime() - Date.now()) / 1000)));
     const onExpireRef = useRef(onExpire);
     onExpireRef.current = onExpire;
 
-    // SECTION FRANCAISE : effet React — synchronise l ecran ou nettoie les ecouteurs temporaires.
     useEffect(() => {
         if (!active) return;
-        // SECTION FRANCAISE : action update — gere un calcul, un envoi ou une mise a jour locale de l interface.
         const update = () => {
             const remaining = Math.max(0, Math.floor((new Date(deadline).getTime() - Date.now()) / 1000));
             setSecondsLeft(remaining);
@@ -38,7 +27,6 @@ function Countdown({ deadline, active, onExpire }: { deadline: string; active: b
     return <strong className="font-mono text-xl text-amber-950">{`${Math.floor(secondsLeft / 60).toString().padStart(2, '0')}:${(secondsLeft % 60).toString().padStart(2, '0')}`}</strong>;
 }
 
-// SECTION FRANCAISE : fonction Show — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function Show({ assessment, attempt, questions, savedAnswers }: { assessment: Assessment; attempt: { status: string; score: string | null; submitted_at: string | null; submission_reason: string } | null; questions: Question[]; savedAnswers: Record<number, { option_id: number | null; answer_text: string | null }> }) {
     const { flash } = usePage().props as unknown as { flash: { success?: string } };
     const form = useForm({ answers: questions.map(q => ({ question_id: q.id, option_id: String(savedAnswers[q.id]?.option_id ?? ''), answer_text: savedAnswers[q.id]?.answer_text ?? '' })) });
@@ -54,7 +42,6 @@ export default function Show({ assessment, attempt, questions, savedAnswers }: {
     const [saveError, setSaveError] = useState('');
     answersRef.current = form.data.answers;
 
-    // SECTION FRANCAISE : action submit — gere un calcul, un envoi ou une mise a jour locale de l interface.
     const submit = (event: React.FormEvent) => {
         event.preventDefault();
         normalSubmission.current = true;
@@ -64,7 +51,6 @@ export default function Show({ assessment, attempt, questions, savedAnswers }: {
         });
     };
 
-    // SECTION FRANCAISE : action submitAtDeadline — gere un calcul, un envoi ou une mise a jour locale de l interface.
     const submitAtDeadline = () => {
         if (!attempt || attempt.status !== 'in_progress' || autoSubmitted.current || normalSubmission.current) return;
         autoSubmitted.current = true;
@@ -75,13 +61,11 @@ export default function Show({ assessment, attempt, questions, savedAnswers }: {
         });
     };
 
-    // SECTION FRANCAISE : action updateAnswer — gere un calcul, un envoi ou une mise a jour locale de l interface.
     const updateAnswer = (index: number, field: 'option_id' | 'answer_text', value: string) => {
         answerRevision.current += 1;
         form.setData('answers', form.data.answers.map((answer, i) => i === index ? { ...answer, [field]: value } : answer));
     };
 
-    // SECTION FRANCAISE : action saveAnswersRef — gere un calcul, un envoi ou une mise a jour locale de l interface.
     const saveAnswersRef = useRef<() => Promise<void>>(async () => {});
     saveAnswersRef.current = async () => {
         if (!attempt || attempt.status !== 'in_progress' || normalSubmission.current || violationSubmitted.current || saveInProgress.current) return;
@@ -131,14 +115,12 @@ export default function Show({ assessment, attempt, questions, savedAnswers }: {
         }
     };
 
-    // SECTION FRANCAISE : effet React — synchronise l ecran ou nettoie les ecouteurs temporaires.
     useEffect(() => {
         if (!attempt || attempt.status !== 'in_progress' || Date.now() >= new Date(assessment.deadline).getTime()) return;
         const timeout = window.setTimeout(() => { void saveAnswersRef.current(); }, 1200);
         return () => window.clearTimeout(timeout);
     }, [form.data.answers, assessment.deadline, attempt?.status]);
 
-    // SECTION FRANCAISE : action submitForViolation — gere un calcul, un envoi ou une mise a jour locale de l interface.
     const submitForViolation = (reason: 'focus_lost' | 'tab_hidden' | 'navigation') => {
         if (!assessment.anti_cheat_enabled || !attempt || attempt.status !== 'in_progress' || normalSubmission.current || violationSubmitted.current) return;
         violationSubmitted.current = true;
@@ -166,7 +148,6 @@ export default function Show({ assessment, attempt, questions, savedAnswers }: {
         });
     };
 
-    // SECTION FRANCAISE : effet React — synchronise l ecran ou nettoie les ecouteurs temporaires.
     useEffect(() => {
         if (!assessment.anti_cheat_enabled || !attempt || attempt.status !== 'in_progress') return;
         const onVisibility = () => { if (document.visibilityState === 'hidden') submitForViolation('tab_hidden'); };

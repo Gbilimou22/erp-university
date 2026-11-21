@@ -1,7 +1,4 @@
 <?php
-// FICHIER MAINTENABLE : app/Http/Controllers/Teacher/AssessmentController.php
-// Rôle : implémenter une partie du backend ERP University avec une logique claire et vérifiable.
-// Maintenance : respecter les règles métier, les validations, les autorisations et les tests associés.
 
 namespace App\Http\Controllers\Teacher;
 
@@ -24,10 +21,8 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
-// SECTION FRANCAISE : classe AssessmentController — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class AssessmentController extends Controller
 {
-    // SECTION FRANCAISE : methode index — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function index(Request $request): Response
     {
         $teacherId = $request->user()->id;
@@ -47,7 +42,6 @@ class AssessmentController extends Controller
         ]);
     }
 
-    // SECTION FRANCAISE : methode create — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function create(Request $request, SubjectEligibility $eligibility): Response
     {
         $year = AcademicYear::where('is_current', true)->first();
@@ -85,21 +79,18 @@ class AssessmentController extends Controller
         ]);
     }
 
-    // SECTION FRANCAISE : methode active — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function active(Request $request): Response
     {
         return $this->assessmentList($request, 'Évaluations en cours', 'Épreuves lancées dont le créneau est actuellement ouvert.', fn ($query) => $query
             ->where('status', 'launched')->where('starts_at', '<=', now())->where('ends_at', '>', now()));
     }
 
-    // SECTION FRANCAISE : methode toLaunch — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function toLaunch(Request $request): Response
     {
         return $this->assessmentList($request, 'Évaluations à lancer', 'Brouillons planifiés. Le lancement est possible uniquement pendant le créneau prévu.', fn ($query) => $query
             ->where('status', 'draft')->where('ends_at', '>', now()));
     }
 
-    // SECTION FRANCAISE : methode completed — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function completed(Request $request): Response
     {
         return $this->assessmentList($request, 'Évaluations terminées', 'Épreuves dont le créneau est terminé ou qui ont été clôturées.', fn ($query) => $query
@@ -108,14 +99,12 @@ class AssessmentController extends Controller
             }));
     }
 
-    // SECTION FRANCAISE : methode resultSheets — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function resultSheets(Request $request): Response
     {
         return $this->assessmentList($request, 'Fiches de résultats', 'Ouvrez le classement, les notes et les copies corrigées de chaque épreuve.', fn ($query) => $query
             ->whereHas('attempts', fn ($attempts) => $attempts->where('status', 'corrected')));
     }
 
-    // SECTION FRANCAISE : methode studentResults — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function studentResults(Request $request): Response
     {
         $attempts = AssessmentAttempt::query()
@@ -159,7 +148,6 @@ class AssessmentController extends Controller
         ]);
     }
 
-    // SECTION FRANCAISE : methode assessmentList — execute la logique metier puis controle, retourne ou persiste le resultat.
     private function assessmentList(Request $request, string $title, string $description, \Closure $filter): Response
     {
         $assessments = Assessment::query()
@@ -174,7 +162,6 @@ class AssessmentController extends Controller
         return Inertia::render('Teacher/Assessments/List', compact('title', 'description', 'assessments'));
     }
 
-    // SECTION FRANCAISE : methode store — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function store(Request $request, SubjectEligibility $eligibility): RedirectResponse
     {
         $year = AcademicYear::where('is_current', true)->firstOrFail();
@@ -298,7 +285,6 @@ class AssessmentController extends Controller
         return back()->with('success', "Évaluation « {$assessment->title} » créée. Lancez-la à l’heure prévue pour la rendre visible aux étudiants concernés.");
     }
 
-    // SECTION FRANCAISE : methode launch — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function launch(Request $request, Assessment $assessment): RedirectResponse
     {
         abort_unless($assessment->teacher_id === $request->user()->id, 404);
@@ -321,7 +307,6 @@ class AssessmentController extends Controller
         return back()->with('success', 'Évaluation lancée : elle est maintenant visible par les étudiants concernés.');
     }
 
-    // SECTION FRANCAISE : methode results — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function results(Request $request, Assessment $assessment): Response
     {
         abort_unless($assessment->teacher_id === $request->user()->id, 404);
@@ -385,7 +370,6 @@ class AssessmentController extends Controller
         ]);
     }
 
-    // SECTION FRANCAISE : methode correct — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function correct(Request $request, Assessment $assessment, AssessmentAttempt $attempt): RedirectResponse
     {
         abort_unless($assessment->teacher_id === $request->user()->id && $attempt->assessment_id === $assessment->id, 404);

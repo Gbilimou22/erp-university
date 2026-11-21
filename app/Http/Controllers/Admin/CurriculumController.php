@@ -1,7 +1,4 @@
 <?php
-// FICHIER MAINTENABLE : app/Http/Controllers/Admin/CurriculumController.php
-// Rôle : implémenter une partie du backend ERP University avec une logique claire et vérifiable.
-// Maintenance : respecter les règles métier, les validations, les autorisations et les tests associés.
 
 namespace App\Http\Controllers\Admin;
 
@@ -19,10 +16,8 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
-// SECTION FRANCAISE : classe CurriculumController — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class CurriculumController extends Controller
 {
-    // SECTION FRANCAISE : methode index — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function index(): Response
     {
         return Inertia::render('Admin/Curricula/Index', [
@@ -38,7 +33,6 @@ class CurriculumController extends Controller
         ]);
     }
 
-    // SECTION FRANCAISE : methode store — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([
@@ -68,7 +62,6 @@ class CurriculumController extends Controller
         return redirect()->route('admin.curricula.index')->with('success', 'Maquette pédagogique créée.');
     }
 
-    // SECTION FRANCAISE : methode storeSemester — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function storeSemester(Request $request, Curriculum $curriculum): RedirectResponse
     {
         $data = $request->validate([
@@ -83,7 +76,6 @@ class CurriculumController extends Controller
         return redirect()->route('admin.curricula.index')->with('success', 'Semestre ajouté à la maquette.');
     }
 
-    // SECTION FRANCAISE : methode destroy — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function destroy(Curriculum $curriculum): RedirectResponse
     {
         if ($curriculum->semesters()->exists()) {
@@ -95,7 +87,6 @@ class CurriculumController extends Controller
         return redirect()->route('admin.curricula.index')->with('success', 'Maquette pédagogique supprimée.');
     }
 
-    // SECTION FRANCAISE : methode destroySemester — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function destroySemester(CurriculumSemester $semester): RedirectResponse
     {
         if ($semester->courseUnits()->exists()) {
@@ -107,7 +98,6 @@ class CurriculumController extends Controller
         return redirect()->route('admin.curricula.index')->with('success', 'Période supprimée de la maquette.');
     }
 
-    // SECTION FRANCAISE : methode attachCourseUnit — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function attachCourseUnit(Request $request, CurriculumSemester $semester): RedirectResponse
     {
         $data = $request->validate([
@@ -138,7 +128,6 @@ class CurriculumController extends Controller
         return redirect()->route('admin.curricula.index')->with('success', 'UE ajoutée au semestre.');
     }
 
-    // SECTION FRANCAISE : methode detachCourseUnit — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function detachCourseUnit(CurriculumSemester $semester, CourseUnit $courseUnit): RedirectResponse
     {
         $semester->courseUnits()->detach($courseUnit->id);

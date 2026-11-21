@@ -1,17 +1,11 @@
-/* FICHIER MAINTENABLE : resources/js/Pages/Auth/VerifyEmail.tsx */
-/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
-/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
-
 import PrimaryButton from '@/Components/PrimaryButton';
 import GuestLayout from '@/Layouts/GuestLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
 
-// SECTION FRANCAISE : fonction VerifyEmail — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function VerifyEmail({ status }: { status?: string }) {
     const { post, processing } = useForm({});
 
-    // SECTION FRANCAISE : action submit — gere un calcul, un envoi ou une mise a jour locale de l interface.
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
 

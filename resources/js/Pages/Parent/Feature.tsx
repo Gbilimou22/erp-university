@@ -1,13 +1,8 @@
-/* FICHIER MAINTENABLE : resources/js/Pages/Parent/Feature.tsx */
-/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
-/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
-
 import { Head } from '@inertiajs/react';
 import { BellRing, FileText, ShieldCheck } from 'lucide-react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import BackButton from '@/Components/BackButton';
 
-// SECTION FRANCAISE : fonction ParentFeature — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function ParentFeature({ title, description }: { title: string; description: string }) {
     const Icon = title === 'Documents' ? FileText : ShieldCheck;
     return <AuthenticatedLayout header={<div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-violet-600">Portail parent</p><h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">{title}</h1></div>}>

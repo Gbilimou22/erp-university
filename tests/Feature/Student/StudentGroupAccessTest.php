@@ -1,7 +1,4 @@
 <?php
-// FICHIER MAINTENABLE : tests/Feature/Student/StudentGroupAccessTest.php
-// Rôle : implémenter une partie du backend ERP University avec une logique claire et vérifiable.
-// Maintenance : respecter les règles métier, les validations, les autorisations et les tests associés.
 
 namespace Tests\Feature\Student;
 
@@ -18,12 +15,10 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
-// SECTION FRANCAISE : classe StudentGroupAccessTest — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class StudentGroupAccessTest extends TestCase
 {
     use RefreshDatabase;
 
-    // SECTION FRANCAISE : test test_student_sees_only_their_own_group_on_dashboard_and_group_page — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_student_sees_only_their_own_group_on_dashboard_and_group_page(): void
     {
         $campus = Campus::create(['code' => 'CAMP-01', 'name' => 'Campus principal']);
@@ -84,7 +79,6 @@ class StudentGroupAccessTest extends TestCase
             ->where('enrollment.group.code', 'B'));
     }
 
-    // SECTION FRANCAISE : test test_student_without_group_sees_pending_assignment_message — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_student_without_group_sees_pending_assignment_message(): void
     {
         $user = User::factory()->create(['role' => 'student', 'is_active' => true, 'must_change_password' => false]);

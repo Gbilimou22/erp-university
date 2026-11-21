@@ -1,7 +1,4 @@
 <?php
-// FICHIER MAINTENABLE : database/factories/UserFactory.php
-// Rôle : implémenter une partie du backend ERP University avec une logique claire et vérifiable.
-// Maintenance : respecter les règles métier, les validations, les autorisations et les tests associés.
 
 namespace Database\Factories;
 
@@ -13,7 +10,6 @@ use Illuminate\Support\Str;
 /**
  * @extends Factory<User>
  */
-// SECTION FRANCAISE : classe UserFactory — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class UserFactory extends Factory
 {
     /**
@@ -26,7 +22,6 @@ class UserFactory extends Factory
      *
      * @return array<string, mixed>
      */
-    // SECTION FRANCAISE : methode definition — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function definition(): array
     {
         return [
@@ -44,7 +39,6 @@ class UserFactory extends Factory
     /**
      * Indicate that the model's email address should be unverified.
      */
-    // SECTION FRANCAISE : methode unverified — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function unverified(): static
     {
         return $this->state(fn (array $attributes) => [

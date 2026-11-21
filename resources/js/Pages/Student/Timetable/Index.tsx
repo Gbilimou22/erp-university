@@ -1,7 +1,3 @@
-/* FICHIER MAINTENABLE : resources/js/Pages/Student/Timetable/Index.tsx */
-/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
-/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
-
 import React, { useEffect, useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
@@ -19,7 +15,6 @@ import {
     X,
 } from 'lucide-react';
 
-// SECTION FRANCAISE : type TimetableEntry — definit la structure TypeScript des informations utilisees dans cette partie.
 export interface TimetableEntry {
     id: number;
     day_of_week: number;
@@ -37,7 +32,6 @@ export interface TimetableEntry {
     room?: { name: string; building?: string };
 }
 
-// SECTION FRANCAISE : type Props — definit la structure TypeScript des informations utilisees dans cette partie.
 interface Props {
     entries: TimetableEntry[];
     program?: string;
@@ -81,7 +75,6 @@ const getEntryDetails = (entry: TimetableEntry) => {
     };
 };
 
-// SECTION FRANCAISE : fonction StudentTimetable — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function StudentTimetable({
     entries = [],
     program,
@@ -96,7 +89,6 @@ export default function StudentTimetable({
     const [selectedDay, setSelectedDay] = useState<number>(1);
     const [selectedEntry, setSelectedEntry] = useState<TimetableEntry | null>(null);
 
-    // SECTION FRANCAISE : effet React — synchronise l ecran ou nettoie les ecouteurs temporaires.
     useEffect(() => {
         if (window.matchMedia('(max-width: 767px)').matches) {
             setViewMode('list');

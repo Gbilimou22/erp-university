@@ -1,7 +1,4 @@
 <?php
-// FICHIER MAINTENABLE : app/Http/Controllers/Auth/FirstLoginPasswordController.php
-// Rôle : implémenter une partie du backend ERP University avec une logique claire et vérifiable.
-// Maintenance : respecter les règles métier, les validations, les autorisations et les tests associés.
 
 namespace App\Http\Controllers\Auth;
 
@@ -13,10 +10,8 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
-// SECTION FRANCAISE : classe FirstLoginPasswordController — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class FirstLoginPasswordController extends Controller
 {
-    // SECTION FRANCAISE : methode edit — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function edit(Request $request): Response|RedirectResponse
     {
         if (!$request->user()->must_change_password) {
@@ -26,7 +21,6 @@ class FirstLoginPasswordController extends Controller
         return Inertia::render('Auth/FirstLoginPassword');
     }
 
-    // SECTION FRANCAISE : methode update — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function update(Request $request): RedirectResponse
     {
         if (!$request->user()->must_change_password) {

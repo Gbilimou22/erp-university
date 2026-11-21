@@ -1,7 +1,3 @@
-/* FICHIER MAINTENABLE : resources/js/Components/TextInput.tsx */
-/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
-/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
-
 import {
     forwardRef,
     InputHTMLAttributes,
@@ -25,7 +21,6 @@ export default forwardRef(function TextInput(
         focus: () => localRef.current?.focus(),
     }));
 
-    // SECTION FRANCAISE : effet React — synchronise l ecran ou nettoie les ecouteurs temporaires.
     useEffect(() => {
         if (isFocused) {
             localRef.current?.focus();

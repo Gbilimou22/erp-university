@@ -1,24 +1,15 @@
-/* FICHIER MAINTENABLE : resources/js/Pages/Admin/Teachers/Timetable.tsx */
-/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
-/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
-
 import React from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import BackButton from '@/Components/BackButton';
 import { CalendarDays, MapPin, Plus, List, Building2 } from 'lucide-react';
 
-// SECTION FRANCAISE : type Campus — definit la structure TypeScript des informations utilisees dans cette partie.
 type Campus = { id: number; name: string; code: string };
-// SECTION FRANCAISE : type Room — definit la structure TypeScript des informations utilisees dans cette partie.
 type Room = { id: number; campus_id: number; code: string; name: string; capacity: number; type: string; is_active: boolean; campus: Campus; timetable_entries_count: number };
-// SECTION FRANCAISE : type Assignment — definit la structure TypeScript des informations utilisees dans cette partie.
 type Assignment = { id: number; subject: { code: string; name: string; course_unit: { id: number; code: string; name: string; faculty_id: number } }; teacher: { name: string }; academic_year_id: number; academic_year: { id: number; name: string; is_current: boolean } };
-// SECTION FRANCAISE : type Group — definit la structure TypeScript des informations utilisees dans cette partie.
 type Group = { id: string; program_id: string; academic_year_id: number; level_code: string; code: string; name: string; program: { id: string; code: string; name: string; department: { faculty_id: number }; curricula: Array<{ academic_year_id: number; semesters: Array<{ course_units: Array<{ id: number }> }> }> } };
 const days = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
 
-// SECTION FRANCAISE : fonction Timetable — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function Timetable({ campuses, rooms, assignments, groups, currentYearId }: { campuses: Campus[]; rooms: Room[]; assignments: Assignment[]; groups: Group[]; currentYearId?: number }) {
     const [yearId, setYearId] = React.useState(String(currentYearId ?? ''));
     const roomForm = useForm({ campus_id: '', code: '', name: '', capacity: 30, type: 'classroom' });

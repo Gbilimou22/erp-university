@@ -1,10 +1,5 @@
-/* FICHIER MAINTENABLE : resources/js/Components/SecondaryButton.tsx */
-/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
-/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
-
 import { ButtonHTMLAttributes } from 'react';
 
-// SECTION FRANCAISE : fonction SecondaryButton — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function SecondaryButton({
     type = 'button',
     className = '',

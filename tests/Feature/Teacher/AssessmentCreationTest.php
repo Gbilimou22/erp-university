@@ -1,7 +1,4 @@
 <?php
-// FICHIER MAINTENABLE : tests/Feature/Teacher/AssessmentCreationTest.php
-// Rôle : implémenter une partie du backend ERP University avec une logique claire et vérifiable.
-// Maintenance : respecter les règles métier, les validations, les autorisations et les tests associés.
 
 namespace Tests\Feature\Teacher;
 
@@ -18,12 +15,10 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
-// SECTION FRANCAISE : classe AssessmentCreationTest — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class AssessmentCreationTest extends TestCase
 {
     use RefreshDatabase;
 
-    // SECTION FRANCAISE : methode setupTeacherSubject — execute la logique metier puis controle, retourne ou persiste le resultat.
     private function setupTeacherSubject(): array
     {
         $campus = Campus::create(['code' => 'CAMP-EVAL', 'name' => 'Campus évaluations']);
@@ -56,7 +51,6 @@ class AssessmentCreationTest extends TestCase
         return [$teacher, $subject, $department, $year];
     }
 
-    // SECTION FRANCAISE : test test_teacher_create_form_shows_subject_and_department_without_curriculum — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_teacher_create_form_shows_subject_and_department_without_curriculum(): void
     {
         [$teacher, $subject, $department, $year] = $this->setupTeacherSubject();
@@ -71,7 +65,6 @@ class AssessmentCreationTest extends TestCase
                 ->where('academicYear.id', $year->id));
     }
 
-    // SECTION FRANCAISE : test test_mixed_assessment_requires_qcm_and_direct_questions — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_mixed_assessment_requires_qcm_and_direct_questions(): void
     {
         [$teacher, $subject, $department, $year] = $this->setupTeacherSubject();
@@ -98,7 +91,6 @@ class AssessmentCreationTest extends TestCase
         ])->assertSessionHasErrors(['questions']);
     }
 
-    // SECTION FRANCAISE : test test_teacher_can_create_each_assessment_type_with_anti_cheat — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_teacher_can_create_each_assessment_type_with_anti_cheat(): void
     {
         [$teacher, $subject, $department, $year] = $this->setupTeacherSubject();

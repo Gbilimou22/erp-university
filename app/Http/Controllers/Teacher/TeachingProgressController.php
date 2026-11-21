@@ -1,7 +1,4 @@
 <?php
-// FICHIER MAINTENABLE : app/Http/Controllers/Teacher/TeachingProgressController.php
-// Rôle : implémenter une partie du backend ERP University avec une logique claire et vérifiable.
-// Maintenance : respecter les règles métier, les validations, les autorisations et les tests associés.
 
 namespace App\Http\Controllers\Teacher;
 
@@ -12,10 +9,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
-// SECTION FRANCAISE : classe TeachingProgressController — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class TeachingProgressController extends Controller
 {
-    // SECTION FRANCAISE : methode storeSession — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function storeSession(Request $request): RedirectResponse
     {
         $data = $request->validate([

@@ -1,7 +1,4 @@
 <?php
-// FICHIER MAINTENABLE : tests/Feature/Auth/PasswordResetTest.php
-// Rôle : implémenter une partie du backend ERP University avec une logique claire et vérifiable.
-// Maintenance : respecter les règles métier, les validations, les autorisations et les tests associés.
 
 namespace Tests\Feature\Auth;
 
@@ -11,12 +8,10 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
-// SECTION FRANCAISE : classe PasswordResetTest — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class PasswordResetTest extends TestCase
 {
     use RefreshDatabase;
 
-    // SECTION FRANCAISE : test test_password_recovery_instructions_can_be_rendered — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_password_recovery_instructions_can_be_rendered(): void
     {
         $this->get('/forgot-password')
@@ -24,7 +19,6 @@ class PasswordResetTest extends TestCase
             ->assertInertia(fn ($page) => $page->component('Auth/ForgotPassword'));
     }
 
-    // SECTION FRANCAISE : test test_guests_cannot_request_an_email_password_reset — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_guests_cannot_request_an_email_password_reset(): void
     {
         Notification::fake();
@@ -35,7 +29,6 @@ class PasswordResetTest extends TestCase
         Notification::assertNothingSent();
     }
 
-    // SECTION FRANCAISE : test test_email_reset_token_routes_are_not_available — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_email_reset_token_routes_are_not_available(): void
     {
         $this->get('/reset-password/fake-token')->assertNotFound();
@@ -47,7 +40,6 @@ class PasswordResetTest extends TestCase
         ])->assertNotFound();
     }
 
-    // SECTION FRANCAISE : test test_an_administrator_can_issue_a_temporary_password_without_email — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_an_administrator_can_issue_a_temporary_password_without_email(): void
     {
         Notification::fake();

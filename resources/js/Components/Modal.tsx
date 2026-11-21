@@ -1,7 +1,3 @@
-/* FICHIER MAINTENABLE : resources/js/Components/Modal.tsx */
-/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
-/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
-
 import {
     Dialog,
     DialogPanel,
@@ -10,7 +6,6 @@ import {
 } from '@headlessui/react';
 import { PropsWithChildren } from 'react';
 
-// SECTION FRANCAISE : fonction Modal — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function Modal({
     children,
     show = false,

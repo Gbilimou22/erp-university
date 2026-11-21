@@ -1,7 +1,4 @@
 <?php
-// FICHIER MAINTENABLE : tests/Feature/Admin/AdministrativeCreationFlowsTest.php
-// Rôle : implémenter une partie du backend ERP University avec une logique claire et vérifiable.
-// Maintenance : respecter les règles métier, les validations, les autorisations et les tests associés.
 
 namespace Tests\Feature\Admin;
 
@@ -18,12 +15,10 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
-// SECTION FRANCAISE : classe AdministrativeCreationFlowsTest — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class AdministrativeCreationFlowsTest extends TestCase
 {
     use RefreshDatabase;
 
-    // SECTION FRANCAISE : methode administrator — execute la logique metier puis controle, retourne ou persiste le resultat.
     private function administrator(): User
     {
         return User::factory()->create([
@@ -33,7 +28,6 @@ class AdministrativeCreationFlowsTest extends TestCase
         ]);
     }
 
-    // SECTION FRANCAISE : test test_creating_a_subject_redirects_to_its_dedicated_list — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_creating_a_subject_redirects_to_its_dedicated_list(): void
     {
         $this->actingAs($this->administrator());
@@ -58,7 +52,6 @@ class AdministrativeCreationFlowsTest extends TestCase
             ->where('subjects.data.0.name', 'Algorithmique'));
     }
 
-    // SECTION FRANCAISE : test test_creating_a_room_redirects_to_the_dedicated_room_list — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_creating_a_room_redirects_to_the_dedicated_room_list(): void
     {
         $this->actingAs($this->administrator());
@@ -80,7 +73,6 @@ class AdministrativeCreationFlowsTest extends TestCase
             ->where('rooms.data.0.name', 'Amphithéâtre A'));
     }
 
-    // SECTION FRANCAISE : test test_adding_a_timetable_entry_redirects_to_the_dedicated_timetable_list — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_adding_a_timetable_entry_redirects_to_the_dedicated_timetable_list(): void
     {
         $this->actingAs($this->administrator());
@@ -113,7 +105,6 @@ class AdministrativeCreationFlowsTest extends TestCase
             ->where('entries.0.assignment.subject.name', 'Algorithmique'));
     }
 
-    // SECTION FRANCAISE : test test_creating_a_teacher_redirects_to_the_teacher_list_with_temporary_credentials — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_creating_a_teacher_redirects_to_the_teacher_list_with_temporary_credentials(): void
     {
         $this->actingAs($this->administrator());
@@ -132,7 +123,6 @@ class AdministrativeCreationFlowsTest extends TestCase
             ->where('teachers.data.0.email', 'aminata@example.test'));
     }
 
-    // SECTION FRANCAISE : test test_admin_lists_are_paginated_twenty_items_per_page — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_admin_lists_are_paginated_twenty_items_per_page(): void
     {
         $this->actingAs($this->administrator());

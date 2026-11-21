@@ -1,7 +1,4 @@
 <?php
-// FICHIER MAINTENABLE : tests/Feature/Teacher/TeachingProgressTest.php
-// Rôle : implémenter une partie du backend ERP University avec une logique claire et vérifiable.
-// Maintenance : respecter les règles métier, les validations, les autorisations et les tests associés.
 
 namespace Tests\Feature\Teacher;
 
@@ -16,13 +13,11 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
-// SECTION FRANCAISE : classe TeachingProgressTest — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class TeachingProgressTest extends TestCase
 {
     use RefreshDatabase;
 
     /** @return array{User, SubjectTeacherAssignment} */
-    // SECTION FRANCAISE : methode assignmentFor — execute la logique metier puis controle, retourne ou persiste le resultat.
     private function assignmentFor(User $teacher): array
     {
         $campus = Campus::create(['code' => 'CAMP-01', 'name' => 'Campus principal']);
@@ -45,7 +40,6 @@ class TeachingProgressTest extends TestCase
         return [$teacher, $assignment];
     }
 
-    // SECTION FRANCAISE : test test_teacher_can_record_a_session_and_see_updated_dashboard_progress — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_teacher_can_record_a_session_and_see_updated_dashboard_progress(): void
     {
         $teacher = User::factory()->create([
@@ -84,7 +78,6 @@ class TeachingProgressTest extends TestCase
             ->where('subjects.0.completed_hours', 2.5));
     }
 
-    // SECTION FRANCAISE : test test_teacher_cannot_record_sessions_for_another_teachers_assignment — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_teacher_cannot_record_sessions_for_another_teachers_assignment(): void
     {
         $owner = User::factory()->create(['role' => 'teacher']);
@@ -104,7 +97,6 @@ class TeachingProgressTest extends TestCase
         $this->assertDatabaseCount('teaching_sessions', 0);
     }
 
-    // SECTION FRANCAISE : test test_a_session_cannot_exceed_the_planned_course_hours — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_a_session_cannot_exceed_the_planned_course_hours(): void
     {
         $teacher = User::factory()->create(['role' => 'teacher']);

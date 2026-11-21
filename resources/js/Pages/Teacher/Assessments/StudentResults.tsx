@@ -1,15 +1,9 @@
-/* FICHIER MAINTENABLE : resources/js/Pages/Teacher/Assessments/StudentResults.tsx */
-/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
-/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
-
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import BackButton from '@/Components/BackButton';
 import { Head, Link } from '@inertiajs/react';
 
-// SECTION FRANCAISE : type StudentResult — definit la structure TypeScript des informations utilisees dans cette partie.
 type StudentResult = { id: number; status: string; score: string | null; rank: number | null; submitted_at: string | null; assessment_id: number; assessment_title: string; subject: { code: string; name: string }; student: { registration_number: string; first_name: string; last_name: string } };
 
-// SECTION FRANCAISE : fonction StudentResults — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function StudentResults({ results }: { results: StudentResult[] }) {
     return <AuthenticatedLayout header={<div><p className="text-xs font-semibold uppercase tracking-wider text-indigo-600">Espace enseignant</p><h1 className="mt-1 text-2xl font-semibold text-slate-900">Étudiants et notes</h1><p className="mt-1 text-sm text-slate-500">Résultats des étudiants ayant remis vos évaluations.</p></div>}>
         <Head title="Étudiants et notes" />

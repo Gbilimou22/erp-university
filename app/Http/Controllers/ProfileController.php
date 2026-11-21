@@ -1,7 +1,4 @@
 <?php
-// FICHIER MAINTENABLE : app/Http/Controllers/ProfileController.php
-// Rôle : implémenter une partie du backend ERP University avec une logique claire et vérifiable.
-// Maintenance : respecter les règles métier, les validations, les autorisations et les tests associés.
 
 namespace App\Http\Controllers;
 
@@ -14,13 +11,11 @@ use Illuminate\Support\Facades\Redirect;
 use Inertia\Inertia;
 use Inertia\Response;
 
-// SECTION FRANCAISE : classe ProfileController — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class ProfileController extends Controller
 {
     /**
      * Display the user's profile form.
      */
-    // SECTION FRANCAISE : methode edit — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function edit(Request $request): Response
     {
         return Inertia::render('Profile/Edit', [
@@ -32,7 +27,6 @@ class ProfileController extends Controller
     /**
      * Update the user's profile information.
      */
-    // SECTION FRANCAISE : methode update — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
         $request->user()->fill($request->validated());
@@ -49,7 +43,6 @@ class ProfileController extends Controller
     /**
      * Delete the user's account.
      */
-    // SECTION FRANCAISE : methode destroy — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function destroy(Request $request): RedirectResponse
     {
         $request->validate([

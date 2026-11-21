@@ -1,7 +1,4 @@
 <?php
-// FICHIER MAINTENABLE : app/Http/Controllers/Admin/AcademicYearController.php
-// Rôle : implémenter une partie du backend ERP University avec une logique claire et vérifiable.
-// Maintenance : respecter les règles métier, les validations, les autorisations et les tests associés.
 
 namespace App\Http\Controllers\Admin;
 
@@ -14,13 +11,11 @@ use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
-// SECTION FRANCAISE : classe AcademicYearController — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class AcademicYearController extends Controller
 {
     /**
      * Liste des années académiques.
      */
-    // SECTION FRANCAISE : methode index — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function index(): Response
     {
         return Inertia::render('Admin/AcademicYears/Index', [
@@ -31,7 +26,6 @@ class AcademicYearController extends Controller
     /**
      * Enregistrer une nouvelle année académique.
      */
-    // SECTION FRANCAISE : methode store — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -67,7 +61,6 @@ class AcademicYearController extends Controller
     /**
      * Définir une année comme l'année courante/active.
      */
-    // SECTION FRANCAISE : methode setCurrent — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function setCurrent(AcademicYear $academicYear): RedirectResponse
     {
         DB::transaction(function () use ($academicYear) {
@@ -94,7 +87,6 @@ class AcademicYearController extends Controller
         return redirect()->back()->with('success', "L'année {$academicYear->name} est désormais l'année universitaire courante.");
     }
 
-    // SECTION FRANCAISE : methode destroy — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function destroy(AcademicYear $academicYear): RedirectResponse
     {
         if ($academicYear->enrollments()->exists() || $academicYear->grades()->exists() || $academicYear->curricula()->exists()) {

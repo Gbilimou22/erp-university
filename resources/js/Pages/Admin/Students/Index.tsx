@@ -1,13 +1,8 @@
-/* FICHIER MAINTENABLE : resources/js/Pages/Admin/Students/Index.tsx */
-/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
-/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
-
 import React from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import { Search, UserPlus, Pencil, Archive, Eye } from 'lucide-react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 
-// SECTION FRANCAISE : type Student — definit la structure TypeScript des informations utilisees dans cette partie.
 interface Student {
     id: number;
     first_name: string;
@@ -18,11 +13,8 @@ interface Student {
     department?: { name: string; faculty?: { name: string } };
     enrollments?: Array<{ academic_year?: { name: string }; program?: { name: string } }>;
 }
-// SECTION FRANCAISE : type Option — definit la structure TypeScript des informations utilisees dans cette partie.
 interface Option { id: number | string; name: string; faculty_id?: number; department_id?: number }
-// SECTION FRANCAISE : type Paginator — definit la structure TypeScript des informations utilisees dans cette partie.
 interface Paginator<T> { data: T[]; links: Array<{ url: string | null; label: string; active: boolean }> }
-// SECTION FRANCAISE : type Props — definit la structure TypeScript des informations utilisees dans cette partie.
 interface Props {
     students: Paginator<Student>;
     faculties: Option[];
@@ -32,7 +24,6 @@ interface Props {
     filters: Record<string, string | undefined>;
 }
 
-// SECTION FRANCAISE : fonction StudentsIndex — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function StudentsIndex({ students, faculties, departments, programs, academicYears, filters }: Props) {
     const [search, setSearch] = React.useState(filters.search ?? '');
     const applyFilter = (key: string, value: string) => {

@@ -1,26 +1,17 @@
-/* FICHIER MAINTENABLE : resources/js/Pages/Teacher/Dashboard.tsx */
-/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
-/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
-
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import { ArrowRight, Bell, BookOpen, CalendarDays, ClipboardCheck, ClipboardList, GraduationCap, UsersRound } from 'lucide-react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 
-// SECTION FRANCAISE : type Subject — definit la structure TypeScript des informations utilisees dans cette partie.
 type Subject = { id: number; assignment_id: number; code: string; name: string; planned_hours: number | string | null; completed_hours: number; course_unit?: { code: string; name: string } };
-// SECTION FRANCAISE : type Assessment — definit la structure TypeScript des informations utilisees dans cette partie.
 type Assessment = { id: number; title: string; status: string; starts_at: string; ends_at: string; attempts_count: number; subject: { code: string; name: string } };
-// SECTION FRANCAISE : type TeacherNotification — definit la structure TypeScript des informations utilisees dans cette partie.
 type TeacherNotification = { id: string; title: string; message: string; url: string; created_at: string | null };
 
-// SECTION FRANCAISE : fonction CourseProgress — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 function CourseProgress({ course }: { course: Subject }) {
     const form = useForm({ assignment_id: course.assignment_id, planned_hours: course.planned_hours ? String(course.planned_hours) : '', delivered_on: new Date().toISOString().slice(0, 10), hours: '1', topic: '' });
     const planned = Number(form.data.planned_hours || 0);
     const completed = Number(course.completed_hours || 0);
     const percent = planned > 0 ? Math.min(100, Math.round((completed / planned) * 100)) : 0;
 
-    // SECTION FRANCAISE : action submit — gere un calcul, un envoi ou une mise a jour locale de l interface.
     const submit = (event: React.FormEvent) => {
         event.preventDefault();
         form.post(route('teacher.progress.sessions.store'), { preserveScroll: true, onSuccess: () => form.reset('hours', 'topic') });
@@ -42,7 +33,6 @@ function CourseProgress({ course }: { course: Subject }) {
     </article>;
 }
 
-// SECTION FRANCAISE : fonction TeacherDashboard — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function TeacherDashboard({ academicYear, subjects = [], assessments = [] }: { academicYear: { id: number; name: string } | null; subjects: Subject[]; assessments?: Assessment[] }) {
     const notifications = (usePage().props as unknown as { teacherNotifications?: TeacherNotification[] }).teacherNotifications ?? [];
     const activeAssessments = assessments.filter(assessment => assessment.status === 'launched').length;

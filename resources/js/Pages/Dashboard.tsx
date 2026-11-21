@@ -1,38 +1,29 @@
-/* FICHIER MAINTENABLE : resources/js/Pages/Dashboard.tsx */
-/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
-/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
-
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head } from '@inertiajs/react';
 import React from 'react';
 
 // 1. Définition des interfaces TypeScript
-// SECTION FRANCAISE : type FacultyStat — definit la structure TypeScript des informations utilisees dans cette partie.
 interface FacultyStat {
     name: string;
     count: number;
 }
 
-// SECTION FRANCAISE : type MonthlyStat — definit la structure TypeScript des informations utilisees dans cette partie.
 interface MonthlyStat {
     month: string;
     count: number;
 }
 
-// SECTION FRANCAISE : type StudentUser — definit la structure TypeScript des informations utilisees dans cette partie.
 interface StudentUser {
     first_name: string;
     last_name: string;
 }
 
-// SECTION FRANCAISE : type StudentEnrollment — definit la structure TypeScript des informations utilisees dans cette partie.
 interface StudentEnrollment {
     faculty?: {
         name: string;
     };
 }
 
-// SECTION FRANCAISE : type Student — definit la structure TypeScript des informations utilisees dans cette partie.
 interface Student {
     id: string | number;
     registration_number?: string;
@@ -41,7 +32,6 @@ interface Student {
     enrollments?: StudentEnrollment[];
 }
 
-// SECTION FRANCAISE : type DashboardProps — definit la structure TypeScript des informations utilisees dans cette partie.
 interface DashboardProps {
     stats?: any;
     studentsByFaculty?: FacultyStat[];
@@ -50,7 +40,6 @@ interface DashboardProps {
 }
 
 // 2. Application des types dans la signature du composant
-// SECTION FRANCAISE : fonction Dashboard — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function Dashboard({
     stats,
     studentsByFaculty = [],

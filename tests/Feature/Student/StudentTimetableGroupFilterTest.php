@@ -1,7 +1,4 @@
 <?php
-// FICHIER MAINTENABLE : tests/Feature/Student/StudentTimetableGroupFilterTest.php
-// Rôle : implémenter une partie du backend ERP University avec une logique claire et vérifiable.
-// Maintenance : respecter les règles métier, les validations, les autorisations et les tests associés.
 
 namespace Tests\Feature\Student;
 
@@ -23,12 +20,10 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
-// SECTION FRANCAISE : classe StudentTimetableGroupFilterTest — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class StudentTimetableGroupFilterTest extends TestCase
 {
     use RefreshDatabase;
 
-    // SECTION FRANCAISE : test test_student_sees_shared_entries_and_only_entries_for_their_group — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_student_sees_shared_entries_and_only_entries_for_their_group(): void
     {
         $campus = Campus::create(['code' => 'CAMP-01', 'name' => 'Campus principal']);

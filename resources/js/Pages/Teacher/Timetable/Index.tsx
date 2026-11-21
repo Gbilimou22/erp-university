@@ -1,15 +1,9 @@
-/* FICHIER MAINTENABLE : resources/js/Pages/Teacher/Timetable/Index.tsx */
-/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
-/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
-
 import React from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import { CalendarDays, MapPin } from 'lucide-react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 
-// SECTION FRANCAISE : type AcademicYear — definit la structure TypeScript des informations utilisees dans cette partie.
 type AcademicYear = { id: number; name: string; is_current: boolean };
-// SECTION FRANCAISE : type Entry — definit la structure TypeScript des informations utilisees dans cette partie.
 type Entry = {
     id: number;
     weekday: number;
@@ -23,7 +17,6 @@ type Entry = {
 
 const days = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
 
-// SECTION FRANCAISE : fonction TeacherTimetable — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function TeacherTimetable({
     academicYears,
     selectedYearId,

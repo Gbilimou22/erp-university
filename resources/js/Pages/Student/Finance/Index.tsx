@@ -1,21 +1,14 @@
-/* FICHIER MAINTENABLE : resources/js/Pages/Student/Finance/Index.tsx */
-/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
-/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
-
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link } from '@inertiajs/react';
 import { ArrowRight, CalendarDays, CreditCard, ReceiptText } from 'lucide-react';
 
-// SECTION FRANCAISE : type Payment — definit la structure TypeScript des informations utilisees dans cette partie.
 type Payment = { reference_number: string; amount: number; payment_method: string; paid_at: string | null };
-// SECTION FRANCAISE : type Fee — definit la structure TypeScript des informations utilisees dans cette partie.
 type Fee = { id: number; title: string; amount: number; paid_amount: number; balance: number; due_date: string | null; status: 'paid' | 'overdue' | 'partial' | 'due'; academic_year: string | null; payments: Payment[] };
 const money = (value: number) => new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 }).format(value);
 const date = (value: string | null) => value ? new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium' }).format(new Date(`${value}T00:00:00`)) : 'Non définie';
 const statusLabels = { paid: 'Payé', overdue: 'En retard', partial: 'Partiellement payé', due: 'À payer' };
 const statusStyles = { paid: 'bg-emerald-50 text-emerald-800 ring-emerald-200', overdue: 'bg-red-50 text-red-800 ring-red-200', partial: 'bg-amber-50 text-amber-800 ring-amber-200', due: 'bg-slate-100 text-slate-700 ring-slate-200' };
 
-// SECTION FRANCAISE : fonction FinanceIndex — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function FinanceIndex({ fees, summary }: { fees: Fee[]; summary: { total_amount: number; total_paid: number; balance: number } }) {
     const cards = [
         { label: 'Montant total des frais', value: summary.total_amount, color: 'text-slate-950' },

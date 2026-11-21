@@ -1,7 +1,3 @@
-/* FICHIER MAINTENABLE : resources/js/Pages/Profile/Edit.tsx */
-/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
-/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
-
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { PageProps } from '@/types';
 import { Head } from '@inertiajs/react';
@@ -9,7 +5,6 @@ import DeleteUserForm from './Partials/DeleteUserForm';
 import UpdatePasswordForm from './Partials/UpdatePasswordForm';
 import UpdateProfileInformationForm from './Partials/UpdateProfileInformationForm';
 
-// SECTION FRANCAISE : fonction Edit — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function Edit({
     mustVerifyEmail,
     status,

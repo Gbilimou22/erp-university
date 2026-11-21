@@ -1,27 +1,16 @@
-/* FICHIER MAINTENABLE : resources/js/Pages/Admin/Curricula/Index.tsx */
-/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
-/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
-
 import React from 'react';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import BackButton from '@/Components/BackButton';
 import { BookOpen, ChevronDown, Layers3, Plus, Trash2 } from 'lucide-react';
 
-// SECTION FRANCAISE : type AcademicYear — definit la structure TypeScript des informations utilisees dans cette partie.
 type AcademicYear = { id: number; name: string; is_current: boolean };
-// SECTION FRANCAISE : type Program — definit la structure TypeScript des informations utilisees dans cette partie.
 type Program = { id: string; code: string; name: string; degree_level: string; duration_years: number; department: { id: number; name: string; faculty_id: number } };
-// SECTION FRANCAISE : type CourseUnit — definit la structure TypeScript des informations utilisees dans cette partie.
 type CourseUnit = { id: number; faculty_id: number; code: string; name: string; credits: number };
-// SECTION FRANCAISE : type Semester — definit la structure TypeScript des informations utilisees dans cette partie.
 type Semester = { id: number; code: string; name: string; position: number; target_credits: number | null; course_units: Array<CourseUnit & { pivot: { is_required: boolean } }> };
-// SECTION FRANCAISE : type Curriculum — definit la structure TypeScript des informations utilisees dans cette partie.
 type Curriculum = { id: string; name: string; version: number; academic_year_id: number; academic_year: AcademicYear; program: Program; semesters: Semester[] };
-// SECTION FRANCAISE : type PageProps — definit la structure TypeScript des informations utilisees dans cette partie.
 type PageProps = { flash?: { success?: string }; errors?: Record<string, string> };
 
-// SECTION FRANCAISE : fonction CurriculumCard — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 function CurriculumCard({ curriculum, courseUnits }: { curriculum: Curriculum; courseUnits: CourseUnit[] }) {
     const [expanded, setExpanded] = React.useState(false);
     const hasLmdCreditTarget = ['LICENCE', 'MASTER'].includes(curriculum.program.degree_level);
@@ -66,11 +55,9 @@ function CurriculumCard({ curriculum, courseUnits }: { curriculum: Curriculum; c
     </article>;
 }
 
-// SECTION FRANCAISE : fonction CurriculaIndex — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function CurriculaIndex({ programs, academicYears, courseUnits, curricula }: { programs: Program[]; academicYears: AcademicYear[]; courseUnits: CourseUnit[]; curricula: Curriculum[] }) {
     const { flash, errors } = usePage().props as PageProps;
     const form = useForm({ program_id: '', academic_year_id: '', name: '', version: 1 });
-    // SECTION FRANCAISE : action submit — gere un calcul, un envoi ou une mise a jour locale de l interface.
     const submit = (event: React.FormEvent) => {
         event.preventDefault();
         form.post(route('admin.curricula.store'), { onSuccess: () => form.reset('name') });
