@@ -1,7 +1,3 @@
-/* FICHIER MAINTENABLE : resources/js/Layouts/AuthenticatedLayout.tsx */
-/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
-/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
-
 import UniversityLogo from '@/Components/UniversityLogo';
 import BackButton from '@/Components/BackButton';
 import { Link, usePage } from '@inertiajs/react';
@@ -14,10 +10,8 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
-// SECTION FRANCAISE : type NavItem — definit la structure TypeScript des informations utilisees dans cette partie.
 type NavItem = { label: string; href: string; active: boolean; icon: LucideIcon };
 
-// SECTION FRANCAISE : fonction Authenticated — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function Authenticated({ header, children }: PropsWithChildren<{ header?: ReactNode }>) {
     const page = usePage();
     const user = page.props.auth.user;
@@ -84,9 +78,7 @@ export default function Authenticated({ header, children }: PropsWithChildren<{ 
     const [expandedGroup, setExpandedGroup] = useState(activeGroup);
     const [teacherAssessmentsOpen, setTeacherAssessmentsOpen] = useState(route().current('teacher.assessments.*'));
     const [mobileNavOpen, setMobileNavOpen] = useState(false);
-    // SECTION FRANCAISE : effet React — synchronise l ecran ou nettoie les ecouteurs temporaires.
     useEffect(() => setExpandedGroup(activeGroup), [activeGroup]);
-    // SECTION FRANCAISE : effet React — synchronise l ecran ou nettoie les ecouteurs temporaires.
     useEffect(() => { if (route().current('teacher.assessments.*')) setTeacherAssessmentsOpen(true); }, [route().current('teacher.assessments.*')]);
 
     const hasContextualBack = [

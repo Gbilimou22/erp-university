@@ -1,12 +1,7 @@
-/* FICHIER MAINTENABLE : resources/js/Pages/Teacher/Assessments/Index.tsx */
-/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
-/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
-
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link } from '@inertiajs/react';
 import { ArrowRight, BarChart3, ClipboardCheck, ClipboardList, Clock3, GraduationCap, PlayCircle, Plus, UsersRound } from 'lucide-react';
 
-// SECTION FRANCAISE : type Counts — definit la structure TypeScript des informations utilisees dans cette partie.
 type Counts = { scheduled: number; active: number; completed: number; results: number; students: number };
 
 const modules = [
@@ -18,7 +13,6 @@ const modules = [
     { title: 'Étudiants et notes', description: 'Retrouvez toutes les copies rendues et leur état de correction.', href: 'teacher.assessments.students', icon: UsersRound, count: 'students' as const, tone: 'bg-slate-100 text-slate-800', action: 'Voir les étudiants' },
 ];
 
-// SECTION FRANCAISE : fonction AssessmentIndex — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function AssessmentIndex({ counts }: { counts: Counts }) {
     return <AuthenticatedLayout header={<div><p className="text-xs font-semibold uppercase tracking-[0.14em] text-indigo-700">Espace enseignant</p><h1 className="mt-1 text-2xl font-bold text-slate-900">Gestion des évaluations</h1><p className="mt-1 text-sm text-slate-500">Créez, lancez, corrigez et suivez vos évaluations depuis un seul espace.</p></div>}>
         <Head title="Gestion des évaluations" />

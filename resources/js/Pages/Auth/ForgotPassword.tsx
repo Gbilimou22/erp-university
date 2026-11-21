@@ -1,11 +1,6 @@
-/* FICHIER MAINTENABLE : resources/js/Pages/Auth/ForgotPassword.tsx */
-/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
-/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
-
 import GuestLayout from '@/Layouts/GuestLayout';
 import { Head, Link } from '@inertiajs/react';
 
-// SECTION FRANCAISE : fonction ForgotPassword — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function ForgotPassword() {
     return (
         <GuestLayout title="Mot de passe oublié ?" description="La récupération est gérée par l’administration de l’université.">

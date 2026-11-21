@@ -1,7 +1,3 @@
-/* FICHIER MAINTENABLE : resources/js/Pages/Profile/Partials/UpdatePasswordForm.tsx */
-/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
-/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
-
 import InputError from '@/Components/InputError';
 import InputLabel from '@/Components/InputLabel';
 import PrimaryButton from '@/Components/PrimaryButton';
@@ -10,7 +6,6 @@ import { Transition } from '@headlessui/react';
 import { useForm } from '@inertiajs/react';
 import { FormEventHandler, useRef } from 'react';
 
-// SECTION FRANCAISE : fonction UpdatePasswordForm — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function UpdatePasswordForm({
     className = '',
 }: {

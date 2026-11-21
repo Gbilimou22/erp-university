@@ -1,22 +1,14 @@
-/* FICHIER MAINTENABLE : resources/js/Pages/Admin/Teachers/Entries.tsx */
-/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
-/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
-
 import React from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import BackButton from '@/Components/BackButton';
 import { CalendarDays, Trash2 } from 'lucide-react';
 
-// SECTION FRANCAISE : type Year — definit la structure TypeScript des informations utilisees dans cette partie.
 type Year = { id: number; name: string; is_current: boolean };
-// SECTION FRANCAISE : type Entry — definit la structure TypeScript des informations utilisees dans cette partie.
 type Entry = { id: number; weekday: number; start_time: string; end_time: string; class_group?: { code: string; name: string } | null; assignment: { academic_year_id: number; academicYear: Year; teacher: { name: string }; subject: { name: string; courseUnit: { code: string } } }; room: { code: string; name: string; campus: { name: string } } };
-// SECTION FRANCAISE : type PageProps — definit la structure TypeScript des informations utilisees dans cette partie.
 type PageProps = { flash?: { success?: string } };
 const days = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
 
-// SECTION FRANCAISE : fonction Entries — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function Entries({ entries, academicYears, currentYearId }: { entries: Entry[]; academicYears: Year[]; currentYearId?: number }) {
     const { flash } = usePage().props as PageProps;
     const [yearId, setYearId] = React.useState(String(currentYearId ?? academicYears[0]?.id ?? ''));

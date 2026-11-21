@@ -1,7 +1,3 @@
-/* FICHIER MAINTENABLE : resources/js/Pages/Admin/Teaching/Index.tsx */
-/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
-/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
-
 import React from 'react';
 import { Head, useForm, router, Link } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
@@ -9,16 +5,11 @@ import BackButton from '@/Components/BackButton';
 import Pagination from '@/Components/Pagination';
 import { BookOpen, Layers3, Plus, Trash2, Pencil, Users } from 'lucide-react';
 
-// SECTION FRANCAISE : type Faculty — definit la structure TypeScript des informations utilisees dans cette partie.
 type Faculty = { id: number; name: string; code: string };
-// SECTION FRANCAISE : type Department — definit la structure TypeScript des informations utilisees dans cette partie.
 type Department = { id: number; faculty_id: number; name: string; code: string };
-// SECTION FRANCAISE : type CourseUnit — definit la structure TypeScript des informations utilisees dans cette partie.
 type CourseUnit = { id: number; faculty_id: number; code: string; name: string; credits: number; faculty: Faculty; subjects_count: number };
-// SECTION FRANCAISE : type Paginator — definit la structure TypeScript des informations utilisees dans cette partie.
 type Paginator<T> = { data: T[]; links: Array<{ url: string | null; label: string; active: boolean }>; from: number | null; to: number | null; total: number };
 
-// SECTION FRANCAISE : fonction TeachingIndex — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function TeachingIndex({ faculties, departments, courseUnits, courseUnitOptions }: { faculties: Faculty[]; departments: Department[]; courseUnits: Paginator<CourseUnit>; courseUnitOptions: Array<Pick<CourseUnit, 'id' | 'faculty_id' | 'code' | 'name'>> }) {
     const ue = useForm({ faculty_id: '', code: '', name: '', credits: 3 });
     const ecue = useForm({ course_unit_id: '', department_id: '', code: '', name: '', coefficient: 1 });

@@ -1,7 +1,3 @@
-/* FICHIER MAINTENABLE : resources/js/Pages/Admin/AcademicGroups/Index.tsx */
-/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
-/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
-
 import React from 'react';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import { Eye, Plus, Trash2, UsersRound } from 'lucide-react';
@@ -9,29 +5,29 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import BackButton from '@/Components/BackButton';
 import Pagination from '@/Components/Pagination';
 
-// SECTION FRANCAISE : type Program — definit la structure TypeScript des informations utilisees dans cette partie.
+// Contrats des données reçues depuis Laravel. Les identifiants restent suffisamment
+// génériques pour gérer simultanément les clés numériques et UUID du projet.
 type Program = { id: string; code: string; name: string; degree_level: string; duration_years: number };
-// SECTION FRANCAISE : type AcademicYear — definit la structure TypeScript des informations utilisees dans cette partie.
 type AcademicYear = { id: number; name: string; is_current: boolean };
-// SECTION FRANCAISE : type Group — definit la structure TypeScript des informations utilisees dans cette partie.
 type Group = { id: string; program_id: string; academic_year_id: number; level_code: string; code: string; name: string; capacity: number; enrollments_count: number; program: Program; academic_year: AcademicYear };
-// SECTION FRANCAISE : type GroupPaginator — definit la structure TypeScript des informations utilisees dans cette partie.
 type GroupPaginator = { data: Group[]; links: Array<{ url: string | null; label: string; active: boolean }>; from: number | null; to: number | null; total: number };
-// SECTION FRANCAISE : type PageProps — definit la structure TypeScript des informations utilisees dans cette partie.
 type PageProps = { flash?: { success?: string }; errors?: Record<string, string> };
 
+// Conversion institutionnelle du niveau d’étude : licence, master, doctorat ou DUT.
 const levelPrefix: Record<string, string> = { LICENCE: 'L', MASTER: 'M', DOCTORAT: 'D', DUT: 'L' };
 
-// SECTION FRANCAISE : fonction AcademicGroupsIndex — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function AcademicGroupsIndex({ programs, academicYears, groups }: { programs: Program[]; academicYears: AcademicYear[]; groups: GroupPaginator }) {
     const { flash, errors } = usePage().props as PageProps;
     const form = useForm({ program_id: '', academic_year_id: '', level_code: '', code: '', name: '', capacity: 60 });
+
+    // Le niveau proposé dépend de la filière choisie et de sa durée normale.
     const selectedProgram = programs.find((program) => program.id === form.data.program_id);
     const levels = selectedProgram
         ? Array.from({ length: selectedProgram.duration_years }, (_, index) => `${levelPrefix[selectedProgram.degree_level] ?? 'L'}${index + 1}`)
         : [];
 
-    // SECTION FRANCAISE : action submit — gere un calcul, un envoi ou une mise a jour locale de l interface.
+    // La soumission est confiée à Inertia afin de conserver les erreurs de validation
+    // côté serveur et de réinitialiser uniquement les champs dépendants du groupe créé.
     const submit = (event: React.FormEvent) => {
         event.preventDefault();
         form.post(route('admin.academic-groups.store'), { onSuccess: () => form.reset('level_code', 'code', 'name') });

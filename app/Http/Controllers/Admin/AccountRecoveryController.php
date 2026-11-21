@@ -1,7 +1,4 @@
 <?php
-// FICHIER MAINTENABLE : app/Http/Controllers/Admin/AccountRecoveryController.php
-// Rôle : implémenter une partie du backend ERP University avec une logique claire et vérifiable.
-// Maintenance : respecter les règles métier, les validations, les autorisations et les tests associés.
 
 namespace App\Http\Controllers\Admin;
 
@@ -15,10 +12,8 @@ use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
-// SECTION FRANCAISE : classe AccountRecoveryController — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class AccountRecoveryController extends Controller
 {
-    // SECTION FRANCAISE : methode index — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function index(): Response
     {
         $search = trim((string) request('search', ''));
@@ -41,7 +36,6 @@ class AccountRecoveryController extends Controller
         ]);
     }
 
-    // SECTION FRANCAISE : methode reset — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function reset(User $user): RedirectResponse
     {
         abort_if($user->isAdmin() || $user->is(auth()->user()), 403);

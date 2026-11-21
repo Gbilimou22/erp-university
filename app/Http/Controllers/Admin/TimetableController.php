@@ -1,7 +1,4 @@
 <?php
-// FICHIER MAINTENABLE : app/Http/Controllers/Admin/TimetableController.php
-// Rôle : implémenter une partie du backend ERP University avec une logique claire et vérifiable.
-// Maintenance : respecter les règles métier, les validations, les autorisations et les tests associés.
 
 namespace App\Http\Controllers\Admin;
 
@@ -24,10 +21,8 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
-// SECTION FRANCAISE : classe TimetableController — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class TimetableController extends Controller
 {
-    // SECTION FRANCAISE : methode index — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function index(): Response
     {
         $assignments = SubjectTeacherAssignment::query()->with(['subject:id,course_unit_id,code,name', 'subject.courseUnit:id,faculty_id,code,name', 'teacher:id,name', 'academicYear:id,name,is_current'])
@@ -52,7 +47,6 @@ class TimetableController extends Controller
         ]);
     }
 
-    // SECTION FRANCAISE : methode rooms — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function rooms(): Response
     {
         return Inertia::render('Admin/Teachers/Rooms', [
@@ -60,7 +54,6 @@ class TimetableController extends Controller
         ]);
     }
 
-    // SECTION FRANCAISE : methode entries — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function entries(): Response
     {
         $entries = TimetableEntry::query()->with([
@@ -84,7 +77,6 @@ class TimetableController extends Controller
         ]);
     }
 
-    // SECTION FRANCAISE : methode storeRoom — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function storeRoom(Request $request): RedirectResponse
     {
         $request->merge(['code' => strtoupper(trim((string) $request->input('code')))]);
@@ -101,7 +93,6 @@ class TimetableController extends Controller
         return redirect()->route('admin.timetable.rooms.index')->with('success', 'Salle créée.');
     }
 
-    // SECTION FRANCAISE : methode destroyRoom — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function destroyRoom(Room $room): RedirectResponse
     {
         if ($room->timetableEntries()->exists()) {
@@ -112,7 +103,6 @@ class TimetableController extends Controller
         return back()->with('success', 'Salle supprimée.');
     }
 
-    // SECTION FRANCAISE : methode storeEntry — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function storeEntry(Request $request): RedirectResponse
     {
         $data = $request->validate([
@@ -203,7 +193,6 @@ class TimetableController extends Controller
 
         return redirect()->route('admin.timetable.entries.index')->with('success', 'Créneau ajouté à l’emploi du temps.');
     }
-    // SECTION FRANCAISE : methode destroyEntry — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function destroyEntry(TimetableEntry $entry): RedirectResponse
     {
         $entry->delete();
@@ -211,7 +200,6 @@ class TimetableController extends Controller
         return back()->with('success', 'Créneau supprimé.');
     }
 
-    // SECTION FRANCAISE : methode levelMatchesProgram — execute la logique metier puis controle, retourne ou persiste le resultat.
     private function levelMatchesProgram(string $levelCode, Program $program): bool
     {
         $prefix = match ($program->degree_level) {

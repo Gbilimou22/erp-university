@@ -1,24 +1,15 @@
-/* FICHIER MAINTENABLE : resources/js/Pages/Teacher/Assessments/Results.tsx */
-/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
-/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
-
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import BackButton from '@/Components/BackButton';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
 import { Award, ClipboardList } from 'lucide-react';
 
-// SECTION FRANCAISE : type Assessment — definit la structure TypeScript des informations utilisees dans cette partie.
 type Assessment = { id: number; title: string; subject: { code: string; name: string }; questions: { id: number; question_text: string; type: string; points: string; options: { id: number; option_text: string; is_correct: boolean }[] }[] };
-// SECTION FRANCAISE : type Attempt — definit la structure TypeScript des informations utilisees dans cette partie.
 type Attempt = { id: number; score: string | null; status: string; submitted_at: string | null; submission_reason: string; focus_violations: number; enrollment: { student: { registration_number: string; first_name: string; last_name: string } }; answers: { question_id: number; answer_text: string | null; question: { question_text: string; type: string }; option: { option_text: string } | null }[] };
-// SECTION FRANCAISE : type RankedAttempt — definit la structure TypeScript des informations utilisees dans cette partie.
 type RankedAttempt = { rank: number; score: number; submitted_at: string | null; focus_violations: number; student: { registration_number: string; first_name: string; last_name: string } };
 
-// SECTION FRANCAISE : fonction AttemptCard — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 function AttemptCard({ assessment, attempt }: { assessment: Assessment; attempt: Attempt }) {
     const form = useForm({ score: attempt.score ?? '' });
-    // SECTION FRANCAISE : action submit — gere un calcul, un envoi ou une mise a jour locale de l interface.
     const submit: FormEventHandler = event => { event.preventDefault(); form.post(route('teacher.assessments.correct', [assessment.id, attempt.id]), { preserveScroll: true }); };
     return <article className="space-y-4 border-t p-5">
         <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-semibold">{attempt.enrollment.student.registration_number} · {attempt.enrollment.student.first_name} {attempt.enrollment.student.last_name}</h3><span className="text-sm text-slate-600">{attempt.status === 'corrected' ? `Note : ${attempt.score} / 10` : attempt.status === 'submitted' && attempt.score !== null ? `Note automatique provisoire : ${attempt.score} / 10 · À confirmer` : attempt.status === 'submitted' ? 'À corriger' : 'En cours'}</span></div>
@@ -29,7 +20,6 @@ function AttemptCard({ assessment, attempt }: { assessment: Assessment; attempt:
     </article>;
 }
 
-// SECTION FRANCAISE : fonction Results — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function Results({ assessment, attempts, ranking, summary }: { assessment: Assessment; attempts: { data: Attempt[]; links: { url: string | null; label: string; active: boolean }[] }; ranking: RankedAttempt[]; summary: { total: number; submitted: number; corrected: number; in_progress: number; average: number; highest: number | null } }) {
     const { flash } = usePage().props as unknown as { flash: { success?: string } };
     return <AuthenticatedLayout header={<div><p className="text-xs font-semibold uppercase tracking-wider text-indigo-600">Copies d’évaluation</p><h1 className="mt-1 text-2xl font-semibold">{assessment.title}</h1><p className="mt-1 text-sm text-slate-600">{assessment.subject.code} · {assessment.subject.name}</p></div>}>

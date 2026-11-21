@@ -1,7 +1,3 @@
-/* FICHIER MAINTENABLE : resources/js/Pages/Admin/AcademicYears/Index.tsx */
-/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
-/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
-
 import React from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
 import { CalendarDays } from 'lucide-react';
@@ -9,7 +5,6 @@ import { useState } from 'react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import ConfirmDialog from '@/Components/ConfirmDialog';
 
-// SECTION FRANCAISE : type AcademicYear — definit la structure TypeScript des informations utilisees dans cette partie.
 interface AcademicYear {
     id: string;
     name: string;
@@ -19,12 +14,10 @@ interface AcademicYear {
     is_current: boolean;
 }
 
-// SECTION FRANCAISE : type Props — definit la structure TypeScript des informations utilisees dans cette partie.
 interface Props {
     academicYears: AcademicYear[];
 }
 
-// SECTION FRANCAISE : fonction Index — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function Index({ academicYears = [] }: Props) {
     const { data, setData, post, processing, errors, reset } = useForm({
         name: '',

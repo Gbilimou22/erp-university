@@ -1,7 +1,4 @@
 <?php
-// FICHIER MAINTENABLE : tests/Feature/Admin/GradeIntegrityTest.php
-// Rôle : implémenter une partie du backend ERP University avec une logique claire et vérifiable.
-// Maintenance : respecter les règles métier, les validations, les autorisations et les tests associés.
 
 namespace Tests\Feature\Admin;
 
@@ -20,12 +17,10 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-// SECTION FRANCAISE : classe GradeIntegrityTest — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class GradeIntegrityTest extends TestCase
 {
     use RefreshDatabase;
 
-    // SECTION FRANCAISE : test test_same_title_evaluations_and_manual_note_remain_distinct — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_same_title_evaluations_and_manual_note_remain_distinct(): void
     {
         $data = $this->createData();
@@ -101,7 +96,6 @@ class GradeIntegrityTest extends TestCase
         $this->assertDatabaseHas('grades', ['id' => $manual->id, 'score' => 6.5]);
     }
 
-    // SECTION FRANCAISE : test test_publishing_one_evaluation_does_not_publish_same_title_evaluation_or_manual_note — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_publishing_one_evaluation_does_not_publish_same_title_evaluation_or_manual_note(): void
     {
         $data = $this->createData();
@@ -170,7 +164,6 @@ class GradeIntegrityTest extends TestCase
         $this->assertDatabaseHas('grades', ['id' => $manual->id, 'status' => 'draft']);
     }
 
-    // SECTION FRANCAISE : methode createData — execute la logique metier puis controle, retourne ou persiste le resultat.
     private function createData(): array
     {
         $campus = Campus::create(['code' => 'CAMP-GRADE', 'name' => 'Campus grade']);

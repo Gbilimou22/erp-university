@@ -1,13 +1,7 @@
-/* FICHIER MAINTENABLE : resources/js/Components/Pagination.tsx */
-/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
-/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
-
 import { Link } from '@inertiajs/react';
 
-// SECTION FRANCAISE : type PaginationLink — definit la structure TypeScript des informations utilisees dans cette partie.
 type PaginationLink = { url: string | null; label: string; active: boolean };
 
-// SECTION FRANCAISE : type Props — definit la structure TypeScript des informations utilisees dans cette partie.
 type Props = {
     links: PaginationLink[];
     from: number | null;
@@ -16,7 +10,6 @@ type Props = {
     itemLabel: string;
 };
 
-// SECTION FRANCAISE : fonction Pagination — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function Pagination({ links, from, to, total, itemLabel }: Props) {
     if (total <= 20) return null;
 

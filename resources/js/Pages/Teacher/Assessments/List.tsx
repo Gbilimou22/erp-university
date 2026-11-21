@@ -1,20 +1,13 @@
-/* FICHIER MAINTENABLE : resources/js/Pages/Teacher/Assessments/List.tsx */
-/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
-/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
-
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import BackButton from '@/Components/BackButton';
 import { Head, Link, router } from '@inertiajs/react';
 import { ClipboardList } from 'lucide-react';
 
-// SECTION FRANCAISE : type Assessment — definit la structure TypeScript des informations utilisees dans cette partie.
 type Assessment = { id: number; title: string; type: string; status: string; starts_at: string; ends_at: string; subject: { code: string; name: string }; department: { name: string } | null; academic_year: { name: string } | null; attempts_count: number; corrected_attempts_count: number };
-// SECTION FRANCAISE : type PageLink — definit la structure TypeScript des informations utilisees dans cette partie.
 type PageLink = { url: string | null; label: string; active: boolean };
 
 const typeLabels: Record<string, string> = { qcm: 'QCM', direct: 'Questions directes', mixed: 'Mixte', other: 'Autre' };
 
-// SECTION FRANCAISE : fonction List — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function List({ title, description, assessments }: { title: string; description: string; assessments: { data: Assessment[]; links: PageLink[] } }) {
     return <AuthenticatedLayout header={<div><p className="text-xs font-semibold uppercase tracking-wider text-indigo-600">Espace enseignant</p><h1 className="mt-1 text-2xl font-semibold text-slate-900">{title}</h1><p className="mt-1 text-sm text-slate-500">{description}</p></div>}>
         <Head title={title} />

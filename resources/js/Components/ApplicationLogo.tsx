@@ -1,10 +1,5 @@
-/* FICHIER MAINTENABLE : resources/js/Components/ApplicationLogo.tsx */
-/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
-/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
-
 import { SVGAttributes } from 'react';
 
-// SECTION FRANCAISE : fonction ApplicationLogo — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function ApplicationLogo(props: SVGAttributes<SVGElement>) {
     return (
         <svg

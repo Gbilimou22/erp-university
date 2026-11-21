@@ -1,7 +1,4 @@
 <?php
-// FICHIER MAINTENABLE : app/Http/Controllers/Admin/GradePublicationController.php
-// Rôle : implémenter une partie du backend ERP University avec une logique claire et vérifiable.
-// Maintenance : respecter les règles métier, les validations, les autorisations et les tests associés.
 
 namespace App\Http\Controllers\Admin;
 
@@ -20,10 +17,8 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
-// SECTION FRANCAISE : classe GradePublicationController — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class GradePublicationController extends Controller
 {
-    // SECTION FRANCAISE : methode index — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function index(): Response
     {
         $assessments = Grade::query()
@@ -57,7 +52,6 @@ class GradePublicationController extends Controller
         ]);
     }
 
-    // SECTION FRANCAISE : methode publish — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function publish(Request $request): RedirectResponse
     {
         $data = $request->validate([

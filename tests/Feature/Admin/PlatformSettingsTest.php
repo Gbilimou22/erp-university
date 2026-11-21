@@ -1,7 +1,4 @@
 <?php
-// FICHIER MAINTENABLE : tests/Feature/Admin/PlatformSettingsTest.php
-// Rôle : implémenter une partie du backend ERP University avec une logique claire et vérifiable.
-// Maintenance : respecter les règles métier, les validations, les autorisations et les tests associés.
 
 namespace Tests\Feature\Admin;
 
@@ -18,12 +15,10 @@ use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
-// SECTION FRANCAISE : classe PlatformSettingsTest — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class PlatformSettingsTest extends TestCase
 {
     use RefreshDatabase;
 
-    // SECTION FRANCAISE : methode fakePng — execute la logique metier puis controle, retourne ou persiste le resultat.
     private function fakePng(string $name): UploadedFile
     {
         return UploadedFile::fake()->createWithContent(
@@ -32,14 +27,12 @@ class PlatformSettingsTest extends TestCase
         );
     }
 
-    // SECTION FRANCAISE : methode administrator — execute la logique metier puis controle, retourne ou persiste le resultat.
     private function administrator(): User
     {
         return User::factory()->create(['role' => 'admin', 'is_active' => true, 'must_change_password' => false]);
     }
 
     /** @return array{Department, AcademicYear} */
-    // SECTION FRANCAISE : methode departmentAndYear — execute la logique metier puis controle, retourne ou persiste le resultat.
     private function departmentAndYear(): array
     {
         $campus = Campus::create(['code' => 'CAMP-01', 'name' => 'Campus principal']);
@@ -56,7 +49,6 @@ class PlatformSettingsTest extends TestCase
         return [$department, $year];
     }
 
-    // SECTION FRANCAISE : test test_admin_can_manage_platform_information_and_department_fee_schedule — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_admin_can_manage_platform_information_and_department_fee_schedule(): void
     {
         $this->actingAs($this->administrator());
@@ -115,7 +107,6 @@ class PlatformSettingsTest extends TestCase
             ->where('platformSettings.website', 'https://example.test'));
     }
 
-    // SECTION FRANCAISE : test test_admin_can_upload_and_replace_university_logo_and_emblem — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_admin_can_upload_and_replace_university_logo_and_emblem(): void
     {
         Storage::fake('public');
@@ -172,7 +163,6 @@ class PlatformSettingsTest extends TestCase
         Storage::disk('public')->assertExists($emblemPath);
     }
 
-    // SECTION FRANCAISE : test test_department_fee_schedule_dates_must_be_inside_the_academic_year_and_in_order — verifie explicitement un comportement attendu sans masquer les erreurs.
     public function test_department_fee_schedule_dates_must_be_inside_the_academic_year_and_in_order(): void
     {
         $this->actingAs($this->administrator());

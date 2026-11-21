@@ -1,7 +1,4 @@
 <?php
-// FICHIER MAINTENABLE : app/Http/Controllers/Auth/AuthenticatedSessionController.php
-// Rôle : implémenter une partie du backend ERP University avec une logique claire et vérifiable.
-// Maintenance : respecter les règles métier, les validations, les autorisations et les tests associés.
 
 namespace App\Http\Controllers\Auth;
 
@@ -14,13 +11,11 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Inertia\Response;
 
-// SECTION FRANCAISE : classe AuthenticatedSessionController — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class AuthenticatedSessionController extends Controller
 {
     /**
      * Display the login view.
      */
-    // SECTION FRANCAISE : methode create — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function create(Request $request): Response
     {
         return Inertia::render('Auth/Login', [
@@ -33,7 +28,6 @@ class AuthenticatedSessionController extends Controller
     /**
      * Handle an incoming authentication request.
      */
-    // SECTION FRANCAISE : methode store — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function store(LoginRequest $request): RedirectResponse
     {
         $request->authenticate();
@@ -55,7 +49,6 @@ class AuthenticatedSessionController extends Controller
     /**
      * Destroy an authenticated session.
      */
-    // SECTION FRANCAISE : methode destroy — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function destroy(Request $request): RedirectResponse
     {
         Auth::guard('web')->logout();

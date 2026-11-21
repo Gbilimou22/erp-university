@@ -1,12 +1,7 @@
-/* FICHIER MAINTENABLE : resources/js/Components/ConfirmDialog.tsx */
-/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
-/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
-
 import { ReactNode } from 'react';
 import { AlertTriangle, X } from 'lucide-react';
 import Modal from '@/Components/Modal';
 
-// SECTION FRANCAISE : type Props — definit la structure TypeScript des informations utilisees dans cette partie.
 interface Props {
     show: boolean;
     title: string;
@@ -25,7 +20,6 @@ const tones = {
     primary: 'bg-blue-700 hover:bg-blue-800 focus:ring-blue-200',
 };
 
-// SECTION FRANCAISE : fonction ConfirmDialog — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function ConfirmDialog({
     show,
     title,

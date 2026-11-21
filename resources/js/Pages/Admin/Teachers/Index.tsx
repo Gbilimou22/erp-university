@@ -1,7 +1,3 @@
-/* FICHIER MAINTENABLE : resources/js/Pages/Admin/Teachers/Index.tsx */
-/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
-/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
-
 import React from 'react';
 import { Head, Link, usePage } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
@@ -9,14 +5,10 @@ import BackButton from '@/Components/BackButton';
 import Pagination from '@/Components/Pagination';
 import { BookOpen, CalendarDays, Copy, Eye, KeyRound, UserPlus, Users } from 'lucide-react';
 
-// SECTION FRANCAISE : type Teacher — definit la structure TypeScript des informations utilisees dans cette partie.
 type Teacher = { id: number; name: string; email: string; is_active: boolean; created_at: string; taught_subjects_count: number };
-// SECTION FRANCAISE : type Paginator — definit la structure TypeScript des informations utilisees dans cette partie.
 type Paginator<T> = { data: T[]; links: Array<{ url: string | null; label: string; active: boolean }>; from: number | null; to: number | null; total: number };
-// SECTION FRANCAISE : type FlashProps — definit la structure TypeScript des informations utilisees dans cette partie.
 type FlashProps = { flash?: { success?: string; temporaryCredentials?: { email: string; password: string } } };
 
-// SECTION FRANCAISE : fonction TeachersIndex — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function TeachersIndex({ teachers }: { teachers: Paginator<Teacher> }) {
     const { flash } = usePage().props as FlashProps;
     const [copied, setCopied] = React.useState(false);

@@ -1,7 +1,4 @@
 <?php
-// FICHIER MAINTENABLE : app/Http/Middleware/HandleInertiaRequests.php
-// Rôle : implémenter une partie du backend ERP University avec une logique claire et vérifiable.
-// Maintenance : respecter les règles métier, les validations, les autorisations et les tests associés.
 
 namespace App\Http\Middleware;
 
@@ -11,7 +8,6 @@ use Inertia\Middleware;
 use Tighten\Ziggy\Ziggy;
 use App\Models\PlatformSetting;
 
-// SECTION FRANCAISE : classe HandleInertiaRequests — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class HandleInertiaRequests extends Middleware
 {
     /**
@@ -24,7 +20,6 @@ class HandleInertiaRequests extends Middleware
     /**
      * Determine the current asset version.
      */
-    // SECTION FRANCAISE : methode version — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function version(Request $request): ?string
     {
         return parent::version($request);
@@ -35,7 +30,6 @@ class HandleInertiaRequests extends Middleware
      *
      * @return array<string, mixed>
      */
-    // SECTION FRANCAISE : methode share — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function share(Request $request): array
     {
         return array_merge(parent::share($request), [

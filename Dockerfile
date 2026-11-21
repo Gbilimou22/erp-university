@@ -1,8 +1,3 @@
-# FICHIER MAINTENABLE : Dockerfile
-# Rôle : construire l’image de production PHP, Apache, Laravel, React et SSR.
-# Maintenance : vérifier les dépendances, les permissions et les processus supervisés avant déploiement.
-
-
 # =========================================================
 # 1. Dependances PHP de production
 # =========================================================

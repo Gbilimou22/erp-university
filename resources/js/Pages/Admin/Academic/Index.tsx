@@ -1,14 +1,9 @@
-/* FICHIER MAINTENABLE : resources/js/Pages/Admin/Academic/Index.tsx */
-/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
-/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
-
 import React, { useState } from 'react';
 import { Head, Link, useForm, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import BackButton from '@/Components/BackButton';
 import { Building2, Landmark, Plus, Folder, X, Loader2, Edit2, Trash2, MapPin, Layers3 } from 'lucide-react';
 
-// SECTION FRANCAISE : type Department — definit la structure TypeScript des informations utilisees dans cette partie.
 interface Department {
     id: number | string;
     code: string;
@@ -17,7 +12,6 @@ interface Department {
     programs?: Program[];
 }
 
-// SECTION FRANCAISE : type Program — definit la structure TypeScript des informations utilisees dans cette partie.
 interface Program {
     id: string;
     code: string;
@@ -26,7 +20,6 @@ interface Program {
     duration_years: number;
 }
 
-// SECTION FRANCAISE : type Faculty — definit la structure TypeScript des informations utilisees dans cette partie.
 interface Faculty {
     id: number | string;
     code: string;
@@ -35,7 +28,6 @@ interface Faculty {
     departments?: Department[];
 }
 
-// SECTION FRANCAISE : type Campus — definit la structure TypeScript des informations utilisees dans cette partie.
 interface Campus {
     id: number | string;
     code: string;
@@ -44,12 +36,10 @@ interface Campus {
     faculties?: Faculty[];
 }
 
-// SECTION FRANCAISE : type Props — definit la structure TypeScript des informations utilisees dans cette partie.
 interface Props {
     campuses?: Campus[];
 }
 
-// SECTION FRANCAISE : fonction Index — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function Index({ campuses = [] }: Props) {
     // États pour l'ouverture des modales
     const [showCampusModal, setShowCampusModal] = useState(false);

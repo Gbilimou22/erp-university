@@ -1,7 +1,4 @@
 <?php
-// FICHIER MAINTENABLE : app/Http/Controllers/Teacher/WorkspaceController.php
-// Rôle : implémenter une partie du backend ERP University avec une logique claire et vérifiable.
-// Maintenance : respecter les règles métier, les validations, les autorisations et les tests associés.
 
 namespace App\Http\Controllers\Teacher;
 
@@ -14,10 +11,8 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
-// SECTION FRANCAISE : classe WorkspaceController — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class WorkspaceController extends Controller
 {
-    // SECTION FRANCAISE : methode subjects — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function subjects(Request $request): Response
     {
         $year = AcademicYear::where('is_current', true)->first();
@@ -33,7 +28,6 @@ class WorkspaceController extends Controller
         ]);
     }
 
-    // SECTION FRANCAISE : methode groups — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function groups(Request $request): Response
     {
         $year = AcademicYear::where('is_current', true)->first();

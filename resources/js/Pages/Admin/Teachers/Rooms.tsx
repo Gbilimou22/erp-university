@@ -1,22 +1,14 @@
-/* FICHIER MAINTENABLE : resources/js/Pages/Admin/Teachers/Rooms.tsx */
-/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
-/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
-
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import BackButton from '@/Components/BackButton';
 import Pagination from '@/Components/Pagination';
 import { Trash2 } from 'lucide-react';
 
-// SECTION FRANCAISE : type Room — definit la structure TypeScript des informations utilisees dans cette partie.
 type Room = { id: number; code: string; name: string; capacity: number; type: string; campus: { name: string }; timetable_entries_count: number };
-// SECTION FRANCAISE : type Paginator — definit la structure TypeScript des informations utilisees dans cette partie.
 type Paginator<T> = { data: T[]; links: Array<{ url: string | null; label: string; active: boolean }>; from: number | null; to: number | null; total: number };
-// SECTION FRANCAISE : type PageProps — definit la structure TypeScript des informations utilisees dans cette partie.
 type PageProps = { flash?: { success?: string } };
 const labels: Record<string, string> = { classroom: 'Salle de cours', amphitheatre: 'Amphithéâtre', laboratory: 'Laboratoire', other: 'Autre' };
 
-// SECTION FRANCAISE : fonction Rooms — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function Rooms({ rooms }: { rooms: Paginator<Room> }) {
     const { flash } = usePage().props as PageProps;
     return <AuthenticatedLayout header={<div><p className="text-xs font-semibold uppercase tracking-[0.14em] text-indigo-600">Administration · Pédagogie</p><h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">Salles enregistrées</h1><p className="mt-1 text-sm text-slate-500">Consultez les salles disponibles sur les différents campus.</p></div>}>

@@ -1,19 +1,13 @@
-/* FICHIER MAINTENABLE : resources/js/Layouts/GuestLayout.tsx */
-/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
-/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
-
 import { PropsWithChildren } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
 import UniversityLogo from '@/Components/UniversityLogo';
 
-// SECTION FRANCAISE : type GuestLayoutProps — definit la structure TypeScript des informations utilisees dans cette partie.
 interface GuestLayoutProps extends PropsWithChildren {
     title: string;
     description?: string;
 }
 
-// SECTION FRANCAISE : fonction GuestLayout — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function GuestLayout({ title, description, children }: GuestLayoutProps) {
     const platform = usePage().props.platformSettings;
     const platformName = platform?.platform_name || 'Université';

@@ -1,10 +1,5 @@
-/* FICHIER MAINTENABLE : resources/js/Pages/Welcome.tsx */
-/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
-/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
-
 import React from 'react';
 
-// SECTION FRANCAISE : type Enrollment — definit la structure TypeScript des informations utilisees dans cette partie.
 interface Enrollment {
   id: number;
   level: string;
@@ -18,7 +13,6 @@ interface Enrollment {
   };
 }
 
-// SECTION FRANCAISE : type Student — definit la structure TypeScript des informations utilisees dans cette partie.
 interface Student {
   id: number;
   registration_number: string;
@@ -29,12 +23,10 @@ interface Student {
   enrollments: Enrollment[];
 }
 
-// SECTION FRANCAISE : type Props — definit la structure TypeScript des informations utilisees dans cette partie.
 interface Props {
   students: Student[];
 }
 
-// SECTION FRANCAISE : fonction Welcome — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function Welcome({ students }: Props) {
   return (
     <div className="min-h-screen bg-gray-100 p-4 font-sans sm:p-8">

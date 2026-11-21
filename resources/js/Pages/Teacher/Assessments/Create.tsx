@@ -1,7 +1,3 @@
-/* FICHIER MAINTENABLE : resources/js/Pages/Teacher/Assessments/Create.tsx */
-/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
-/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
-
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import BackButton from '@/Components/BackButton';
 import { Head, useForm, usePage } from '@inertiajs/react';
@@ -9,23 +5,16 @@ import { FormEventHandler } from 'react';
 import { ClipboardList } from 'lucide-react';
 
 
-// SECTION FRANCAISE : type OptionInput — definit la structure TypeScript des informations utilisees dans cette partie.
 type OptionInput = { text: string; is_correct: boolean };
-// SECTION FRANCAISE : type QuestionInput — definit la structure TypeScript des informations utilisees dans cette partie.
 type QuestionInput = { text: string; type: 'qcm' | 'direct'; points: string; options: OptionInput[] };
-// SECTION FRANCAISE : type AssessmentType — definit la structure TypeScript des informations utilisees dans cette partie.
 type AssessmentType = 'qcm' | 'direct' | 'mixed' | 'other';
-// SECTION FRANCAISE : type Department — definit la structure TypeScript des informations utilisees dans cette partie.
 type Department = { id: number; code: string; name: string };
-// SECTION FRANCAISE : type Subject — definit la structure TypeScript des informations utilisees dans cette partie.
 type Subject = { id: number; code: string; name: string; departments: Department[] };
 const typeLabels: Record<string, string> = { qcm: 'QCM', direct: 'Questions directes', mixed: 'Mixte', other: 'Autre' };
 
-// SECTION FRANCAISE : fonction Create — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function Create({ subjects, academicYear }: { subjects: Subject[]; academicYear: { id: number; name: string } | null }) {
     const { flash } = usePage().props as unknown as { flash: { success?: string } };
     const form = useForm<{ subject_id: string; department_id: string; title: string; instructions: string; type: AssessmentType; starts_at: string; ends_at: string; duration_minutes: string; anti_cheat_enabled: boolean; questions: QuestionInput[] }>({ subject_id: '', department_id: '', title: '', instructions: '', type: 'qcm', starts_at: '', ends_at: '', duration_minutes: '', anti_cheat_enabled: false, questions: [{ text: '', type: 'qcm', points: '1', options: [{ text: '', is_correct: true }, { text: '', is_correct: false }] }] });
-    // SECTION FRANCAISE : action submit — gere un calcul, un envoi ou une mise a jour locale de l interface.
     const submit: FormEventHandler = (event) => { event.preventDefault(); form.post(route('teacher.assessments.store'), { preserveScroll: true, onSuccess: () => form.reset() }); };
     const updateQuestion = (index: number, field: keyof QuestionInput, value: unknown) => form.setData('questions', form.data.questions.map((question, i) => i === index ? { ...question, [field]: value } : question));
     const mixedIsComplete = form.data.type !== 'mixed'

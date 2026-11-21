@@ -1,7 +1,4 @@
 <?php
-// FICHIER MAINTENABLE : app/Http/Controllers/Admin/SettingsController.php
-// Rôle : implémenter une partie du backend ERP University avec une logique claire et vérifiable.
-// Maintenance : respecter les règles métier, les validations, les autorisations et les tests associés.
 
 namespace App\Http\Controllers\Admin;
 
@@ -20,10 +17,8 @@ use Inertia\Inertia;
 use Inertia\Response;
 use Throwable;
 
-// SECTION FRANCAISE : classe SettingsController — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class SettingsController extends Controller
 {
-    // SECTION FRANCAISE : methode index — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function index(): Response
     {
         $platformSettings = PlatformSetting::query()->pluck('value', 'key')->all();
@@ -47,7 +42,6 @@ class SettingsController extends Controller
         ]);
     }
 
-    // SECTION FRANCAISE : methode updatePlatform — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function updatePlatform(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -107,7 +101,6 @@ class SettingsController extends Controller
         return back()->with('success', 'Informations de la plateforme mises à jour.');
     }
 
-    // SECTION FRANCAISE : methode saveDepartmentFeeSchedule — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function saveDepartmentFeeSchedule(Request $request, Department $department): RedirectResponse
     {
         $validated = $request->validate([

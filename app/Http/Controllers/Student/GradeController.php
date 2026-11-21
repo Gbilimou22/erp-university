@@ -1,7 +1,4 @@
 <?php
-// FICHIER MAINTENABLE : app/Http/Controllers/Student/GradeController.php
-// Rôle : implémenter une partie du backend ERP University avec une logique claire et vérifiable.
-// Maintenance : respecter les règles métier, les validations, les autorisations et les tests associés.
 
 namespace App\Http\Controllers\Student;
 
@@ -10,10 +7,8 @@ use App\Models\Grade;
 use Inertia\Inertia;
 use Inertia\Response;
 
-// SECTION FRANCAISE : classe GradeController — centralise les responsabilites, les relations et le traitement de cette partie du ERP.
 class GradeController extends Controller
 {
-    // SECTION FRANCAISE : methode index — execute la logique metier puis controle, retourne ou persiste le resultat.
     public function index(): Response
     {
         $student = request()->user()->student()->first();

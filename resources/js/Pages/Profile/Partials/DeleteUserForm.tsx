@@ -1,7 +1,3 @@
-/* FICHIER MAINTENABLE : resources/js/Pages/Profile/Partials/DeleteUserForm.tsx */
-/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
-/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
-
 import DangerButton from '@/Components/DangerButton';
 import InputError from '@/Components/InputError';
 import InputLabel from '@/Components/InputLabel';
@@ -11,7 +7,6 @@ import TextInput from '@/Components/TextInput';
 import { useForm } from '@inertiajs/react';
 import { FormEventHandler, useRef, useState } from 'react';
 
-// SECTION FRANCAISE : fonction DeleteUserForm — prepare les donnees ou gere une interaction utilisateur de cet ecran.
 export default function DeleteUserForm({
     className = '',
 }: {
