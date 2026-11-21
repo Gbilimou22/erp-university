@@ -1,3 +1,7 @@
+/* FICHIER MAINTENABLE : resources/js/Pages/Admin/Teachers/Rooms.tsx */
+/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
+/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
+
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import BackButton from '@/Components/BackButton';

@@ -1,3 +1,7 @@
+/* FICHIER MAINTENABLE : resources/js/Components/BackButton.tsx */
+/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
+/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
+
 import React, { useEffect, useState } from 'react';
 import { Link } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';

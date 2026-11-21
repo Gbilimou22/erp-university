@@ -1,3 +1,7 @@
+/* FICHIER MAINTENABLE : resources/js/Layouts/GuestLayout.tsx */
+/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
+/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
+
 import { PropsWithChildren } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';

@@ -1,3 +1,7 @@
+/* FICHIER MAINTENABLE : resources/js/Components/UniversityLogo.tsx */
+/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
+/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
+
 import { Building2 } from 'lucide-react';
 import { usePage } from '@inertiajs/react';
 

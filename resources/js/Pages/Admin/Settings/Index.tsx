@@ -1,3 +1,7 @@
+/* FICHIER MAINTENABLE : resources/js/Pages/Admin/Settings/Index.tsx */
+/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
+/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
+
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, useForm } from '@inertiajs/react';
 import { FormEvent, useEffect, useState } from 'react';

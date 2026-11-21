@@ -1,3 +1,7 @@
+/* FICHIER MAINTENABLE : resources/js/Pages/Auth/Login.tsx */
+/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
+/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
+
 import { FormEvent, useState } from 'react';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import UniversityLogo from '@/Components/UniversityLogo';

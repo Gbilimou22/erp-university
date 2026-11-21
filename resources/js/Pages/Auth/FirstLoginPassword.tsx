@@ -1,3 +1,7 @@
+/* FICHIER MAINTENABLE : resources/js/Pages/Auth/FirstLoginPassword.tsx */
+/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
+/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
+
 import React from 'react';
 import { Head, useForm } from '@inertiajs/react';
 import { KeyRound, ShieldCheck } from 'lucide-react';

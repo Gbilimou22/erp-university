@@ -1,4 +1,7 @@
 <?php
+// FICHIER MAINTENABLE : routes/api.php
+// Rôle : implémenter une partie du backend ERP University avec une logique claire et vérifiable.
+// Maintenance : respecter les règles métier, les validations, les autorisations et les tests associés.
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;

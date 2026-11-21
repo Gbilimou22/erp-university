@@ -1,3 +1,7 @@
+/* FICHIER MAINTENABLE : resources/js/Pages/Parent/Feature.tsx */
+/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
+/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
+
 import { Head } from '@inertiajs/react';
 import { BellRing, FileText, ShieldCheck } from 'lucide-react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';

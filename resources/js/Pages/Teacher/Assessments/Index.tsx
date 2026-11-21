@@ -1,3 +1,7 @@
+/* FICHIER MAINTENABLE : resources/js/Pages/Teacher/Assessments/Index.tsx */
+/* Rôle : fournir une interface ou une logique frontend liée au ERP University. */
+/* Maintenance : conserver les types, les états Inertia et les interactions accessibles. */
+
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link } from '@inertiajs/react';
 import { ArrowRight, BarChart3, ClipboardCheck, ClipboardList, Clock3, GraduationCap, PlayCircle, Plus, UsersRound } from 'lucide-react';

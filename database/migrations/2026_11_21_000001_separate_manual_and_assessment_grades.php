@@ -1,4 +1,7 @@
 <?php
+// FICHIER MAINTENABLE : database/migrations/2026_11_21_000001_separate_manual_and_assessment_grades.php
+// Rôle : implémenter une partie du backend ERP University avec une logique claire et vérifiable.
+// Maintenance : respecter les règles métier, les validations, les autorisations et les tests associés.
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
