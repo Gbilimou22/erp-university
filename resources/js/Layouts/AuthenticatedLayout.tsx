@@ -1,3 +1,5 @@
+/* Rôle du fichier : resources/js/Layouts/AuthenticatedLayout.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
+/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import UniversityLogo from '@/Components/UniversityLogo';
 import BackButton from '@/Components/BackButton';
 import { Link, usePage } from '@inertiajs/react';
@@ -10,8 +12,10 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
+// Contrat TypeScript : NavItem — décrire uniquement les champs réellement exploités par cet écran.
 type NavItem = { label: string; href: string; active: boolean; icon: LucideIcon };
 
+// Rôle du composant : Authenticated — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function Authenticated({ header, children }: PropsWithChildren<{ header?: ReactNode }>) {
     const page = usePage();
     const user = page.props.auth.user;
@@ -78,7 +82,9 @@ export default function Authenticated({ header, children }: PropsWithChildren<{ 
     const [expandedGroup, setExpandedGroup] = useState(activeGroup);
     const [teacherAssessmentsOpen, setTeacherAssessmentsOpen] = useState(route().current('teacher.assessments.*'));
     const [mobileNavOpen, setMobileNavOpen] = useState(false);
+    // Effet React : synchroniser l’état de l’écran avec ses dépendances et nettoyer les ressources temporaires.
     useEffect(() => setExpandedGroup(activeGroup), [activeGroup]);
+    // Effet React : synchroniser l’état de l’écran avec ses dépendances et nettoyer les ressources temporaires.
     useEffect(() => { if (route().current('teacher.assessments.*')) setTeacherAssessmentsOpen(true); }, [route().current('teacher.assessments.*')]);
 
     const hasContextualBack = [

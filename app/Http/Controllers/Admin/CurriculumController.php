@@ -1,4 +1,5 @@
 <?php
+// Rôle du fichier : app/Http/Controllers/Admin/CurriculumController.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Http\Controllers\Admin;
 
@@ -16,8 +17,10 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
+// Rôle de la classe : CurriculumController — encapsuler uniquement les responsabilités propres à ce domaine.
 class CurriculumController extends Controller
 {
+    // Rôle de la méthode : index — charge les données nécessaires à la vue avec les filtres et la pagination attendus.
     public function index(): Response
     {
         return Inertia::render('Admin/Curricula/Index', [
@@ -33,6 +36,7 @@ class CurriculumController extends Controller
         ]);
     }
 
+    // Rôle de la méthode : store — valide puis enregistre une nouvelle ressource.
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([
@@ -62,6 +66,7 @@ class CurriculumController extends Controller
         return redirect()->route('admin.curricula.index')->with('success', 'Maquette pédagogique créée.');
     }
 
+    // Rôle de la méthode : storeSemester — valide et crée la ressource demandée.
     public function storeSemester(Request $request, Curriculum $curriculum): RedirectResponse
     {
         $data = $request->validate([
@@ -76,6 +81,7 @@ class CurriculumController extends Controller
         return redirect()->route('admin.curricula.index')->with('success', 'Semestre ajouté à la maquette.');
     }
 
+    // Rôle de la méthode : destroy — archive ou supprime la ressource selon les protections métier.
     public function destroy(Curriculum $curriculum): RedirectResponse
     {
         if ($curriculum->semesters()->exists()) {
@@ -87,6 +93,7 @@ class CurriculumController extends Controller
         return redirect()->route('admin.curricula.index')->with('success', 'Maquette pédagogique supprimée.');
     }
 
+    // Rôle de la méthode : destroySemester — protège les données historiques puis applique l’archivage autorisé.
     public function destroySemester(CurriculumSemester $semester): RedirectResponse
     {
         if ($semester->courseUnits()->exists()) {
@@ -98,6 +105,7 @@ class CurriculumController extends Controller
         return redirect()->route('admin.curricula.index')->with('success', 'Période supprimée de la maquette.');
     }
 
+    // Rôle de la méthode : attachCourseUnit — effectue le traitement métier propre à attachCourseUnit.
     public function attachCourseUnit(Request $request, CurriculumSemester $semester): RedirectResponse
     {
         $data = $request->validate([
@@ -128,6 +136,7 @@ class CurriculumController extends Controller
         return redirect()->route('admin.curricula.index')->with('success', 'UE ajoutée au semestre.');
     }
 
+    // Rôle de la méthode : detachCourseUnit — effectue le traitement métier propre à detachCourseUnit.
     public function detachCourseUnit(CurriculumSemester $semester, CourseUnit $courseUnit): RedirectResponse
     {
         $semester->courseUnits()->detach($courseUnit->id);

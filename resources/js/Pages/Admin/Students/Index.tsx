@@ -1,8 +1,11 @@
+/* Rôle du fichier : resources/js/Pages/Admin/Students/Index.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
+/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import React from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import { Search, UserPlus, Pencil, Archive, Eye } from 'lucide-react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 
+// Contrat TypeScript : Student — décrire uniquement les champs réellement exploités par cet écran.
 interface Student {
     id: number;
     first_name: string;
@@ -13,8 +16,11 @@ interface Student {
     department?: { name: string; faculty?: { name: string } };
     enrollments?: Array<{ academic_year?: { name: string }; program?: { name: string } }>;
 }
+// Contrat TypeScript : Option — décrire uniquement les champs réellement exploités par cet écran.
 interface Option { id: number | string; name: string; faculty_id?: number; department_id?: number }
+// Contrat TypeScript : Paginator — décrire uniquement les champs réellement exploités par cet écran.
 interface Paginator<T> { data: T[]; links: Array<{ url: string | null; label: string; active: boolean }> }
+// Contrat TypeScript : Props — décrire uniquement les champs réellement exploités par cet écran.
 interface Props {
     students: Paginator<Student>;
     faculties: Option[];
@@ -24,6 +30,7 @@ interface Props {
     filters: Record<string, string | undefined>;
 }
 
+// Rôle du composant : StudentsIndex — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function StudentsIndex({ students, faculties, departments, programs, academicYears, filters }: Props) {
     const [search, setSearch] = React.useState(filters.search ?? '');
     const applyFilter = (key: string, value: string) => {

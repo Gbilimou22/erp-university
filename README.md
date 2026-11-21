@@ -1,3 +1,6 @@
+<!-- Rôle de la documentation : README.md — expliquer clairement une partie du projet ERP University aux développeurs et exploitants. -->
+<!-- Maintenance : mettre ce document à jour lors d’un changement d’architecture, de procédure ou de comportement métier. -->
+
 # University ERP
 
 ERP universitaire développé avec Laravel, React, Inertia et TypeScript. Le dépôt fournit un prototype de travail, pas encore un logiciel prêt pour une exploitation réelle.

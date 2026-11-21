@@ -1,4 +1,5 @@
 <?php
+// Rôle du fichier : app/Http/Controllers/Admin/StudentController.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Http\Controllers\Admin;
 
@@ -25,8 +26,10 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
+// Rôle de la classe : StudentController — encapsuler uniquement les responsabilités propres à ce domaine.
 class StudentController extends Controller
 {
+    // Rôle de la méthode : index — charge les données nécessaires à la vue avec les filtres et la pagination attendus.
     public function index(Request $request): Response
     {
         $this->authorize('viewAny', Student::class);
@@ -90,6 +93,7 @@ class StudentController extends Controller
         ]);
     }
 
+    // Rôle de la méthode : create — autorise la création d’une ressource selon les rôles et permissions.
     public function create(Request $request): Response
     {
         $this->authorize('create', Student::class);
@@ -117,6 +121,7 @@ class StudentController extends Controller
         ]);
     }
 
+    // Rôle de la méthode : store — valide puis enregistre une nouvelle ressource.
     public function store(Request $request): RedirectResponse
     {
         $this->authorize('create', Student::class);
@@ -284,6 +289,7 @@ class StudentController extends Controller
             ]);
     }
 
+    // Rôle de la méthode : show — charge une ressource précise avec ses relations utiles.
     public function show(Student $student): Response
     {
         $this->authorize('view', $student);
@@ -302,6 +308,7 @@ class StudentController extends Controller
         return Inertia::render('Admin/Students/Show', ['student' => $student]);
     }
 
+    // Rôle de la méthode : edit — prépare une ressource existante pour sa modification.
     public function edit(Student $student): Response
     {
         $this->authorize('update', $student);
@@ -316,6 +323,7 @@ class StudentController extends Controller
         ]);
     }
 
+    // Rôle de la méthode : update — autorise une modification selon le périmètre de la donnée.
     public function update(Request $request, Student $student): RedirectResponse
     {
         $this->authorize('update', $student);
@@ -393,6 +401,7 @@ class StudentController extends Controller
         return redirect()->route('admin.students.show', $student)->with('success', 'Dossier étudiant modifié.');
     }
 
+    // Rôle de la méthode : destroy — archive ou supprime la ressource selon les protections métier.
     public function destroy(Student $student): RedirectResponse
     {
         $this->authorize('delete', $student);

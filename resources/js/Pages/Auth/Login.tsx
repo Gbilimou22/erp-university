@@ -1,3 +1,5 @@
+/* Rôle du fichier : resources/js/Pages/Auth/Login.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
+/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import { FormEvent, useState } from 'react';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import UniversityLogo from '@/Components/UniversityLogo';
@@ -19,8 +21,10 @@ const portals = [
     { id: 'admin', label: 'Administration', icon: ShieldCheck },
 ] as const;
 
+// Contrat TypeScript : PortalId — décrire uniquement les champs réellement exploités par cet écran.
 type PortalId = (typeof portals)[number]['id'];
 
+// Rôle du composant : Login — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function Login({
     status,
     canResetPassword,

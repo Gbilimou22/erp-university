@@ -1,4 +1,5 @@
 <?php
+// Rôle du fichier : app/Services/AssessmentSubmissionService.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Services;
 
@@ -10,9 +11,10 @@ use App\Models\Grade;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
+// Rôle de la classe : AssessmentSubmissionService — encapsuler uniquement les responsabilités propres à ce domaine.
 class AssessmentSubmissionService
 {
-    /** @param array<int, array{question_id: int|string, option_id?: int|string|null, answer_text?: string|null}> $answers */
+    // Rôle de la méthode : submit — traite la remise des données et applique la transition métier correspondante.
     public function submit(
         AssessmentAttempt $attempt,
         Assessment $assessment,
@@ -98,6 +100,7 @@ class AssessmentSubmissionService
         });
     }
 
+    // Rôle de la méthode : deadlineFor — effectue le traitement métier propre à deadlineFor.
     public function deadlineFor(AssessmentAttempt $attempt, Assessment $assessment): Carbon
     {
         return $assessment->duration_minutes
@@ -106,6 +109,7 @@ class AssessmentSubmissionService
     }
 
     /** @return array<int, array{question_id: int, option_id: int|null, answer_text: string|null}> */
+    // Rôle de la méthode : savedAnswers — sauvegarde les informations validées liées à cette opération.
     public function savedAnswers(AssessmentAttempt $attempt): array
     {
         return $attempt->answers()->get(['question_id', 'option_id', 'answer_text'])->map(fn (AssessmentAnswer $answer) => [
@@ -115,7 +119,7 @@ class AssessmentSubmissionService
         ])->all();
     }
 
-    /** @param array<int, array{question_id: int|string, option_id?: int|string|null, answer_text?: string|null}> $answers */
+    // Rôle de la méthode : persistAnswers — effectue le traitement métier propre à persistAnswers.
     private function persistAnswers(AssessmentAttempt $attempt, array $answers): void
     {
         foreach ($answers as $answer) {

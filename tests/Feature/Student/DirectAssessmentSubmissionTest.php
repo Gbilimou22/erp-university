@@ -1,4 +1,5 @@
 <?php
+// Rôle du fichier : tests/Feature/Student/DirectAssessmentSubmissionTest.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace Tests\Feature\Student;
 
@@ -19,10 +20,12 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+// Rôle de la classe : DirectAssessmentSubmissionTest — encapsuler uniquement les responsabilités propres à ce domaine.
 class DirectAssessmentSubmissionTest extends TestCase
 {
     use RefreshDatabase;
 
+    // Rôle de la méthode : test_qcm_submission_automatically_creates_grade — vérifie un comportement métier précis sans masquer les erreurs.
     public function test_qcm_submission_automatically_creates_grade(): void
     {
         $campus = Campus::create(['code' => 'CAMP-QCM', 'name' => 'Campus QCM']);
@@ -92,6 +95,7 @@ class DirectAssessmentSubmissionTest extends TestCase
         $this->assertSame(1, (int) $attempt->focus_violations);
     }
 
+    // Rôle de la méthode : test_student_can_submit_written_answer_to_direct_question — vérifie un comportement métier précis sans masquer les erreurs.
     public function test_student_can_submit_written_answer_to_direct_question(): void
     {
         $campus = Campus::create(['code' => 'CAMP-DIRECT', 'name' => 'Campus direct']);

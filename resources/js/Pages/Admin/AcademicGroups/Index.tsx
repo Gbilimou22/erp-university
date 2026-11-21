@@ -1,3 +1,5 @@
+/* Rôle du fichier : resources/js/Pages/Admin/AcademicGroups/Index.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
+/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import React from 'react';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import { Eye, Plus, Trash2, UsersRound } from 'lucide-react';
@@ -5,17 +7,22 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import BackButton from '@/Components/BackButton';
 import Pagination from '@/Components/Pagination';
 
-// Contrats des données reçues depuis Laravel. Les identifiants restent suffisamment
 // génériques pour gérer simultanément les clés numériques et UUID du projet.
+// Contrat TypeScript : Program — décrire uniquement les champs réellement exploités par cet écran.
 type Program = { id: string; code: string; name: string; degree_level: string; duration_years: number };
+// Contrat TypeScript : AcademicYear — décrire uniquement les champs réellement exploités par cet écran.
 type AcademicYear = { id: number; name: string; is_current: boolean };
+// Contrat TypeScript : Group — décrire uniquement les champs réellement exploités par cet écran.
 type Group = { id: string; program_id: string; academic_year_id: number; level_code: string; code: string; name: string; capacity: number; enrollments_count: number; program: Program; academic_year: AcademicYear };
+// Contrat TypeScript : GroupPaginator — décrire uniquement les champs réellement exploités par cet écran.
 type GroupPaginator = { data: Group[]; links: Array<{ url: string | null; label: string; active: boolean }>; from: number | null; to: number | null; total: number };
+// Contrat TypeScript : PageProps — décrire uniquement les champs réellement exploités par cet écran.
 type PageProps = { flash?: { success?: string }; errors?: Record<string, string> };
 
 // Conversion institutionnelle du niveau d’étude : licence, master, doctorat ou DUT.
 const levelPrefix: Record<string, string> = { LICENCE: 'L', MASTER: 'M', DOCTORAT: 'D', DUT: 'L' };
 
+// Rôle du composant : AcademicGroupsIndex — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function AcademicGroupsIndex({ programs, academicYears, groups }: { programs: Program[]; academicYears: AcademicYear[]; groups: GroupPaginator }) {
     const { flash, errors } = usePage().props as PageProps;
     const form = useForm({ program_id: '', academic_year_id: '', level_code: '', code: '', name: '', capacity: 60 });

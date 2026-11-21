@@ -1,3 +1,6 @@
+# Rôle : construire l’image PHP, Apache, Laravel, React et SSR.
+# Maintenance : vérifier les extensions, permissions et processus avant toute mise en production.
+
 # =========================================================
 # 1. Dependances PHP de production
 # =========================================================

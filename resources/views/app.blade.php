@@ -13,11 +13,15 @@
 
         <!-- Scripts -->
         @routes
+        {{-- Charge les ressources frontend compilées et conserve le mode de développement. --}}
         @viteReactRefresh
+        {{-- Charge les ressources frontend compilées et conserve le mode de développement. --}}
         @vite(['resources/js/app.tsx', "resources/js/Pages/{$page['component']}.tsx"])
+        {{-- Ce point reçoit le rendu React/Inertia produit par Laravel. --}}
         @inertiaHead
     </head>
     <body class="font-sans antialiased">
+        {{-- Ce point reçoit le rendu React/Inertia produit par Laravel. --}}
         @inertia
     </body>
 </html>

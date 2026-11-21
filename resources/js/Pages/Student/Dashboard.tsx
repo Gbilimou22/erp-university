@@ -1,7 +1,10 @@
+/* Rôle du fichier : resources/js/Pages/Student/Dashboard.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
+/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link } from '@inertiajs/react';
 import { ArrowRight, BookOpen, CalendarDays, ClipboardList, GraduationCap, UsersRound, CreditCard } from 'lucide-react';
 
+// Contrat TypeScript : Student — décrire uniquement les champs réellement exploités par cet écran.
 type Student = {
     first_name: string;
     last_name: string;
@@ -9,6 +12,7 @@ type Student = {
     status: string;
     department?: { name: string; faculty?: { name: string } };
 };
+// Contrat TypeScript : Enrollment — décrire uniquement les champs réellement exploités par cet écran.
 type Enrollment = {
     level: string;
     academic_year?: { name: string };
@@ -24,6 +28,7 @@ const services = [
     { title: 'Frais et paiements', description: 'Consultez les frais dus, votre solde et vos règlements.', href: 'student.finance.index', icon: CreditCard, action: 'Voir ma situation' },
 ];
 
+// Rôle du composant : StudentDashboard — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function StudentDashboard({ student, enrollment, currentAcademicYear, publishedGradesCount = 0, pendingFinancialEnrollment = false }: {
     student: Student | null;
     enrollment: Enrollment;

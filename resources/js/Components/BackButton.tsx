@@ -1,17 +1,22 @@
+/* Rôle du fichier : resources/js/Components/BackButton.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
+/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import React, { useEffect, useState } from 'react';
 import { Link } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
 import { createPortal } from 'react-dom';
 
+// Contrat TypeScript : BackButtonProps — décrire uniquement les champs réellement exploités par cet écran.
 interface BackButtonProps {
     href: string;
     label?: string;
     className?: string;
 }
 
+// Rôle du composant : BackButton — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function BackButton({ href, label = 'Retour', className = '' }: BackButtonProps) {
     const [headerSlot, setHeaderSlot] = useState<HTMLElement | null>(null);
 
+    // Effet React : synchroniser l’état de l’écran avec ses dépendances et nettoyer les ressources temporaires.
     useEffect(() => {
         setHeaderSlot(document.getElementById('page-back-button'));
     }, []);

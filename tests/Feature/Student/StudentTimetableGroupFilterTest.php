@@ -1,4 +1,5 @@
 <?php
+// Rôle du fichier : tests/Feature/Student/StudentTimetableGroupFilterTest.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace Tests\Feature\Student;
 
@@ -20,10 +21,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
+// Rôle de la classe : StudentTimetableGroupFilterTest — encapsuler uniquement les responsabilités propres à ce domaine.
 class StudentTimetableGroupFilterTest extends TestCase
 {
     use RefreshDatabase;
 
+    // Rôle de la méthode : test_student_sees_shared_entries_and_only_entries_for_their_group — vérifie un comportement métier précis sans masquer les erreurs.
     public function test_student_sees_shared_entries_and_only_entries_for_their_group(): void
     {
         $campus = Campus::create(['code' => 'CAMP-01', 'name' => 'Campus principal']);

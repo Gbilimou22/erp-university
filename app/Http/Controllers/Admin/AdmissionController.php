@@ -1,4 +1,5 @@
 <?php
+// Rôle du fichier : app/Http/Controllers/Admin/AdmissionController.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Http\Controllers\Admin;
 
@@ -15,8 +16,10 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
+// Rôle de la classe : AdmissionController — encapsuler uniquement les responsabilités propres à ce domaine.
 class AdmissionController extends Controller
 {
+    // Rôle de la méthode : index — charge les données nécessaires à la vue avec les filtres et la pagination attendus.
     public function index(Request $request): Response
     {
         $query = Admission::query()->with(['program:id,name,code', 'documents', 'student:id,registration_number']);
@@ -41,6 +44,7 @@ class AdmissionController extends Controller
         ]);
     }
 
+    // Rôle de la méthode : store — valide puis enregistre une nouvelle ressource.
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -112,6 +116,7 @@ class AdmissionController extends Controller
         return back()->with('success', 'Candidature enregistrée.');
     }
 
+    // Rôle de la méthode : decide — enregistre une décision, son auteur, sa date et son motif.
     public function decide(Request $request, Admission $admission): RedirectResponse
     {
         $validated = $request->validate([
@@ -152,6 +157,7 @@ class AdmissionController extends Controller
         return back()->with('success', 'Décision enregistrée.');
     }
 
+    // Rôle de la méthode : verifyDocument — vérifie une pièce et conserve les informations de validation.
     public function verifyDocument(Request $request, AdmissionDocument $document): RedirectResponse
     {
         $validated = $request->validate([

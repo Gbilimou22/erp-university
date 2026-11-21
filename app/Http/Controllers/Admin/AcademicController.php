@@ -1,4 +1,5 @@
 <?php
+// Rôle du fichier : app/Http/Controllers/Admin/AcademicController.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Http\Controllers\Admin;
 
@@ -10,8 +11,10 @@ use Inertia\Response;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Str;
 
+// Rôle de la classe : AcademicController — encapsuler uniquement les responsabilités propres à ce domaine.
 class AcademicController extends Controller
 {
+    // Rôle de la méthode : index — charge les données nécessaires à la vue avec les filtres et la pagination attendus.
     public function index(): Response
     {
         $campuses = DB::table('campuses')->orderBy('name')->get();
@@ -41,6 +44,7 @@ class AcademicController extends Controller
         ]);
     }
 
+    // Rôle de la méthode : storeCampus — valide et crée la ressource demandée.
     public function storeCampus(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -63,6 +67,7 @@ class AcademicController extends Controller
         return redirect()->back()->with('success', 'Campus créé avec succès.');
     }
 
+    // Rôle de la méthode : storeFaculty — valide et crée la ressource demandée.
     public function storeFaculty(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -83,6 +88,7 @@ class AcademicController extends Controller
         return redirect()->back()->with('success', 'Faculté créée avec succès.');
     }
 
+    // Rôle de la méthode : storeDepartment — valide et crée la ressource demandée.
     public function storeDepartment(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -103,6 +109,7 @@ class AcademicController extends Controller
         return redirect()->back()->with('success', 'Département créé avec succès.');
     }
 
+    // Rôle de la méthode : storeProgram — valide et crée la ressource demandée.
     public function storeProgram(Request $request): RedirectResponse
     {
         $validated = $request->validate([

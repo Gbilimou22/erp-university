@@ -1,4 +1,5 @@
 <?php
+// Rôle du fichier : app/Models/Admission.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Models;
 
@@ -8,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Models\AdmissionDocument;
 
+// Rôle de la classe : Admission — encapsuler uniquement les responsabilités propres à ce domaine.
 class Admission extends Model
 {
     use HasFactory;
@@ -18,26 +20,31 @@ class Admission extends Model
         'status', 'decision', 'decision_reason', 'decided_by', 'decided_at', 'student_id',
     ];
 
+    // Rôle de la méthode : casts — effectue le traitement métier propre à casts.
     protected function casts(): array
     {
         return ['birth_date' => 'date', 'decided_at' => 'datetime'];
     }
 
+    // Rôle de la méthode : program — effectue le traitement métier propre à program.
     public function program(): BelongsTo
     {
         return $this->belongsTo(Program::class, 'desired_program_id');
     }
 
+    // Rôle de la méthode : decidedBy — effectue le traitement métier propre à decidedBy.
     public function decidedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'decided_by');
     }
 
+    // Rôle de la méthode : student — effectue le traitement métier propre à student.
     public function student(): BelongsTo
     {
         return $this->belongsTo(Student::class);
     }
 
+    // Rôle de la méthode : documents — effectue le traitement métier propre à documents.
     public function documents(): HasMany
     {
         return $this->hasMany(AdmissionDocument::class);

@@ -1,4 +1,5 @@
 <?php
+// Rôle du fichier : bootstrap/app.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;

@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Rôle : définir l’environnement isolé des tests PHPUnit. -->
+<!-- Maintenance : utiliser une base de test PostgreSQL distincte et ne jamais pointer vers la production. -->
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
          bootstrap="vendor/autoload.php"

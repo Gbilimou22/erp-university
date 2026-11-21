@@ -1,3 +1,6 @@
+<!-- Rôle de la documentation : docs/INSTALLATION_LOCALE.md — expliquer clairement une partie du ERP University aux développeurs et exploitants. -->
+<!-- Maintenance : mettre à jour ce document lors de tout changement d’architecture, de procédure ou de règle métier. -->
+
 # Installation locale sous Windows
 
 Ce guide prépare un environnement de développement. Il ne configure pas un serveur de production.

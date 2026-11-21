@@ -1,4 +1,5 @@
 <?php
+// Rôle du fichier : routes/console.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;

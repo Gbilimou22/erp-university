@@ -1,4 +1,5 @@
 <?php
+// Rôle du fichier : app/Http/Controllers/Admin/TeacherController.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Http\Controllers\Admin;
 
@@ -11,13 +12,16 @@ use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
+// Rôle de la classe : TeacherController — encapsuler uniquement les responsabilités propres à ce domaine.
 class TeacherController extends Controller
 {
+    // Rôle de la méthode : create — autorise la création d’une ressource selon les rôles et permissions.
     public function create(): Response
     {
         return Inertia::render('Admin/Teachers/Create');
     }
 
+    // Rôle de la méthode : show — charge une ressource précise avec ses relations utiles.
     public function show(User $teacher): Response
     {
         abort_unless($teacher->role === 'teacher', 404);
@@ -29,6 +33,7 @@ class TeacherController extends Controller
         ]);
     }
 
+    // Rôle de la méthode : index — charge les données nécessaires à la vue avec les filtres et la pagination attendus.
     public function index(): Response
     {
         return Inertia::render('Admin/Teachers/Index', [
@@ -37,6 +42,7 @@ class TeacherController extends Controller
         ]);
     }
 
+    // Rôle de la méthode : store — valide puis enregistre une nouvelle ressource.
     public function store(Request $request): RedirectResponse
     {
         $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);

@@ -1,4 +1,5 @@
 <?php
+// Rôle du fichier : tests/Feature/Teacher/TeachingProgressTest.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace Tests\Feature\Teacher;
 
@@ -13,11 +14,13 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
+// Rôle de la classe : TeachingProgressTest — encapsuler uniquement les responsabilités propres à ce domaine.
 class TeachingProgressTest extends TestCase
 {
     use RefreshDatabase;
 
     /** @return array{User, SubjectTeacherAssignment} */
+    // Rôle de la méthode : assignmentFor — associe les entités concernées après vérification de leur compatibilité.
     private function assignmentFor(User $teacher): array
     {
         $campus = Campus::create(['code' => 'CAMP-01', 'name' => 'Campus principal']);
@@ -40,6 +43,7 @@ class TeachingProgressTest extends TestCase
         return [$teacher, $assignment];
     }
 
+    // Rôle de la méthode : test_teacher_can_record_a_session_and_see_updated_dashboard_progress — vérifie un comportement métier précis sans masquer les erreurs.
     public function test_teacher_can_record_a_session_and_see_updated_dashboard_progress(): void
     {
         $teacher = User::factory()->create([
@@ -78,6 +82,7 @@ class TeachingProgressTest extends TestCase
             ->where('subjects.0.completed_hours', 2.5));
     }
 
+    // Rôle de la méthode : test_teacher_cannot_record_sessions_for_another_teachers_assignment — vérifie un comportement métier précis sans masquer les erreurs.
     public function test_teacher_cannot_record_sessions_for_another_teachers_assignment(): void
     {
         $owner = User::factory()->create(['role' => 'teacher']);
@@ -97,6 +102,7 @@ class TeachingProgressTest extends TestCase
         $this->assertDatabaseCount('teaching_sessions', 0);
     }
 
+    // Rôle de la méthode : test_a_session_cannot_exceed_the_planned_course_hours — vérifie un comportement métier précis sans masquer les erreurs.
     public function test_a_session_cannot_exceed_the_planned_course_hours(): void
     {
         $teacher = User::factory()->create(['role' => 'teacher']);

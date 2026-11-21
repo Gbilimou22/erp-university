@@ -1,3 +1,5 @@
+/* Rôle du fichier : resources/js/Pages/Admin/Teaching/Assignments.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
+/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import React from 'react';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
@@ -5,12 +7,18 @@ import BackButton from '@/Components/BackButton';
 import Pagination from '@/Components/Pagination';
 import { BookOpen, CalendarDays, UserRound, UserPlus, Trash2 } from 'lucide-react';
 
+// Contrat TypeScript : Year — décrire uniquement les champs réellement exploités par cet écran.
 type Year = { id: number; name: string; is_current: boolean };
+// Contrat TypeScript : Teacher — décrire uniquement les champs réellement exploités par cet écran.
 type Teacher = { id: number; name: string; email: string };
+// Contrat TypeScript : Subject — décrire uniquement les champs réellement exploités par cet écran.
 type Subject = { id: number; code: string; name: string; course_unit: { code: string; name: string }; teachers: Array<Teacher & { pivot: { academic_year_id: number } }> };
+// Contrat TypeScript : SubjectOption — décrire uniquement les champs réellement exploités par cet écran.
 type SubjectOption = Pick<Subject, 'id' | 'code' | 'name'>;
+// Contrat TypeScript : Paginator — décrire uniquement les champs réellement exploités par cet écran.
 type Paginator<T> = { data: T[]; links: Array<{ url: string | null; label: string; active: boolean }>; from: number | null; to: number | null; total: number };
 
+// Rôle du composant : Assignments — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function Assignments({ academicYears, currentYearId, teachers, subjectOptions, subjects }: { academicYears: Year[]; currentYearId?: number; teachers: Teacher[]; subjectOptions: SubjectOption[]; subjects: Paginator<Subject> }) {
     const [yearId, setYearId] = React.useState(String(currentYearId ?? academicYears[0]?.id ?? ''));
     const form = useForm({ subject_id: '', teacher_id: '', academic_year_id: String(currentYearId ?? academicYears[0]?.id ?? '') });

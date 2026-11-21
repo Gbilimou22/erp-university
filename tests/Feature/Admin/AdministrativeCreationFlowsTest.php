@@ -1,4 +1,5 @@
 <?php
+// Rôle du fichier : tests/Feature/Admin/AdministrativeCreationFlowsTest.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace Tests\Feature\Admin;
 
@@ -15,10 +16,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
+// Rôle de la classe : AdministrativeCreationFlowsTest — encapsuler uniquement les responsabilités propres à ce domaine.
 class AdministrativeCreationFlowsTest extends TestCase
 {
     use RefreshDatabase;
 
+    // Rôle de la méthode : administrator — effectue le traitement métier propre à administrator.
     private function administrator(): User
     {
         return User::factory()->create([
@@ -28,6 +31,7 @@ class AdministrativeCreationFlowsTest extends TestCase
         ]);
     }
 
+    // Rôle de la méthode : test_creating_a_subject_redirects_to_its_dedicated_list — vérifie un comportement métier précis sans masquer les erreurs.
     public function test_creating_a_subject_redirects_to_its_dedicated_list(): void
     {
         $this->actingAs($this->administrator());
@@ -52,6 +56,7 @@ class AdministrativeCreationFlowsTest extends TestCase
             ->where('subjects.data.0.name', 'Algorithmique'));
     }
 
+    // Rôle de la méthode : test_creating_a_room_redirects_to_the_dedicated_room_list — vérifie un comportement métier précis sans masquer les erreurs.
     public function test_creating_a_room_redirects_to_the_dedicated_room_list(): void
     {
         $this->actingAs($this->administrator());
@@ -73,6 +78,7 @@ class AdministrativeCreationFlowsTest extends TestCase
             ->where('rooms.data.0.name', 'Amphithéâtre A'));
     }
 
+    // Rôle de la méthode : test_adding_a_timetable_entry_redirects_to_the_dedicated_timetable_list — vérifie un comportement métier précis sans masquer les erreurs.
     public function test_adding_a_timetable_entry_redirects_to_the_dedicated_timetable_list(): void
     {
         $this->actingAs($this->administrator());
@@ -105,6 +111,7 @@ class AdministrativeCreationFlowsTest extends TestCase
             ->where('entries.0.assignment.subject.name', 'Algorithmique'));
     }
 
+    // Rôle de la méthode : test_creating_a_teacher_redirects_to_the_teacher_list_with_temporary_credentials — vérifie un comportement métier précis sans masquer les erreurs.
     public function test_creating_a_teacher_redirects_to_the_teacher_list_with_temporary_credentials(): void
     {
         $this->actingAs($this->administrator());
@@ -123,6 +130,7 @@ class AdministrativeCreationFlowsTest extends TestCase
             ->where('teachers.data.0.email', 'aminata@example.test'));
     }
 
+    // Rôle de la méthode : test_admin_lists_are_paginated_twenty_items_per_page — vérifie un comportement métier précis sans masquer les erreurs.
     public function test_admin_lists_are_paginated_twenty_items_per_page(): void
     {
         $this->actingAs($this->administrator());

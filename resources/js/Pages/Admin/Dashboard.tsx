@@ -1,3 +1,5 @@
+/* Rôle du fichier : resources/js/Pages/Admin/Dashboard.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
+/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import { Head, Link } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import {
@@ -33,26 +35,31 @@ ChartJS.register(
 );
 
 // Interfaces de typage
+// Contrat TypeScript : FacultyStat — décrire uniquement les champs réellement exploités par cet écran.
 interface FacultyStat {
     name: string;
     count: number;
 }
 
+// Contrat TypeScript : MonthlyStat — décrire uniquement les champs réellement exploités par cet écran.
 interface MonthlyStat {
     month: string;
     count: number;
 }
 
+// Contrat TypeScript : StudentUser — décrire uniquement les champs réellement exploités par cet écran.
 interface StudentUser {
     name?: string;
 }
 
+// Contrat TypeScript : StudentEnrollment — décrire uniquement les champs réellement exploités par cet écran.
 interface StudentEnrollment {
     faculty?: {
         name: string;
     };
 }
 
+// Contrat TypeScript : Student — décrire uniquement les champs réellement exploités par cet écran.
 interface Student {
     id: string | number;
     first_name?: string;
@@ -63,6 +70,7 @@ interface Student {
     enrollments?: StudentEnrollment[];
 }
 
+// Contrat TypeScript : StatsData — décrire uniquement les champs réellement exploités par cet écran.
 interface StatsData {
     total_students?: number;
     active_students?: number;
@@ -71,6 +79,7 @@ interface StatsData {
     total_departments?: number;
 }
 
+// Contrat TypeScript : DashboardProps — décrire uniquement les champs réellement exploités par cet écran.
 interface DashboardProps {
     stats?: StatsData;
     studentsByFaculty?: FacultyStat[];
@@ -78,6 +87,7 @@ interface DashboardProps {
     recentStudents?: Student[];
 }
 
+// Rôle du composant : Dashboard — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function Dashboard({
     stats = {},
     studentsByFaculty = [],
