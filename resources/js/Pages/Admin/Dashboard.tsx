@@ -7,7 +7,6 @@ import {
     CalendarDays,
     Folder,
     GraduationCap,
-    Search,
     Users,
     UserRound,
 } from 'lucide-react';
@@ -256,29 +255,6 @@ export default function Dashboard({
                                 <CalendarDays className="h-4 w-4" aria-hidden="true" />
                                 <time>{today}</time>
                             </p>
-                            <form
-                                action={route('admin.students.index')}
-                                method="get"
-                                role="search"
-                                className="flex min-w-[14rem] flex-1 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-1.5 focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-100 sm:flex-none"
-                            >
-                                <label className="sr-only" htmlFor="dashboard-student-search">Rechercher un étudiant</label>
-                                <Search className="ml-2 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
-                                <input
-                                    id="dashboard-student-search"
-                                    name="search"
-                                    type="search"
-                                    placeholder="Nom ou matricule"
-                                    className="min-w-0 flex-1 border-0 bg-transparent px-1 py-2 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-0"
-                                />
-                                <button
-                                    type="submit"
-                                    aria-label="Lancer la recherche"
-                                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-slate-600 shadow-sm transition hover:text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                >
-                                    <Search className="h-4 w-4" aria-hidden="true" />
-                                </button>
-                            </form>
                             <Link
                                 href={route('profile.edit')}
                                 aria-label="Ouvrir mon profil"
@@ -286,13 +262,6 @@ export default function Dashboard({
                                 className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-sm font-semibold text-slate-700 shadow-sm transition hover:border-blue-200 hover:text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
                             >
                                 {userInitial}
-                            </Link>
-                            <Link
-                                href={route('admin.academic.index')}
-                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-100"
-                            >
-                                <Building2 className="h-4 w-4" aria-hidden="true" />
-                                Structure académique
                             </Link>
                         </div>
                     </div>
