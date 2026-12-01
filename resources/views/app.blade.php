@@ -7,6 +7,16 @@
 
         <title inertia>{{ config('app.name', 'Laravel') }}</title>
 
+        <script>
+            try {
+                if (localStorage.getItem('university-erp-theme') === 'dark') {
+                    document.documentElement.dataset.theme = 'dark';
+                }
+            } catch (error) {
+                console.warn('La préférence de thème enregistrée ne peut pas être chargée.', error);
+            }
+        </script>
+
         <!-- Polices partagées avec Tailwind/DaisyUI -->
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />

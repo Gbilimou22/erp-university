@@ -14,6 +14,7 @@ import {
   Sparkles
 } from 'lucide-react';
 import FlashNotifications from '@/Components/FlashNotifications';
+import ThemeToggle from '@/Components/ThemeToggle';
 
 // Contrat TypeScript : Stats — décrire uniquement les champs réellement exploités par cet écran.
 interface Stats {
@@ -93,6 +94,7 @@ export default function PortalIndex({ stats }: Props) {
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                 Année Académique : {stats.academic_year}
               </span>
+              <ThemeToggle compact />
               <Link
                 href="/login"
                 className="inline-flex min-h-10 shrink-0 items-center rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:text-indigo-600 sm:px-4"
