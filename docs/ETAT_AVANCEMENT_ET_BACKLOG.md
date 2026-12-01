@@ -3,7 +3,7 @@
 
 # État d’avancement et backlog — University ERP
 
-**Date de l’audit :** 19 novembre 2026
+**Date de l’audit :** 1er décembre 2026
 
 **Statut général :** démonstrateur fonctionnel avancé, pas encore un ERP prêt pour une exploitation institutionnelle en production.
 
@@ -132,6 +132,10 @@ Contrôleurs principaux :
 - Historique des inscriptions
 - Statuts administratif et pédagogique
 - Relation candidature-admission-inscription
+- Réinscription annuelle avec génération des frais de réinscription et des trois tranches
+- Changement de filière et transfert interne avec contrôle du groupe
+- Suspension, abandon, exclusion et réactivation du dossier
+- Historique immuable des décisions de parcours : auteur, motif, date, ancienne et nouvelle valeur
 
 Fichiers principaux :
 
@@ -621,11 +625,9 @@ Terminer :
 - création effective d’étudiant depuis l’admission
 - matricule stable
 - réinscription annuelle
-- changement de parcours
-- transfert
-- suspension
-- abandon
-- exclusion
+- changement de parcours : interface et historique disponibles ; règles de validation académique à préciser
+- transfert : transfert interne disponible ; transfert vers un autre établissement à définir avec la direction
+- suspension, abandon et exclusion : disponibles avec motif et journal immuable
 - historique scolaire
 - parents/tuteurs
 - pièces privées

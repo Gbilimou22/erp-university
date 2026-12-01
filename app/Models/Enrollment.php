@@ -24,6 +24,8 @@ class Enrollment extends Model
         'administrative_status',
         'pedagogical_status',
         'admission_id',
+        'cancellation_reason',
+        'cancelled_at',
     ];
 
     /**
@@ -81,5 +83,10 @@ class Enrollment extends Model
     public function fees(): HasMany
     {
         return $this->hasMany(StudentFee::class);
+    }
+
+    public function statusEvents(): HasMany
+    {
+        return $this->hasMany(StudentStatusEvent::class);
     }
 }

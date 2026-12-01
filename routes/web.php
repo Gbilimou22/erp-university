@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\FinanceController as AdminFinanceController;
 use App\Http\Controllers\Admin\GradePublicationController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\StudentController;
+use App\Http\Controllers\Admin\StudentLifecycleController;
 use App\Http\Controllers\Admin\TeacherController;
 use App\Http\Controllers\Admin\TeachingController;
 use App\Http\Controllers\Admin\TimetableController;
@@ -197,6 +198,9 @@ Route::middleware(['auth', 'active', 'verified', RequirePasswordChange::class])-
 
         // RESOURCE : cette déclaration relie une URL HTTP à son autorisation et à son traitement Laravel.
         Route::resource('students', StudentController::class)->only(['index', 'create', 'store', 'show', 'edit', 'update', 'destroy'])->middleware('permission:students.view');
+        Route::post('students/{student}/re-enroll', [StudentLifecycleController::class, 'reEnroll'])->name('students.re-enroll')->middleware('permission:students.manage');
+        Route::post('students/{student}/change-program', [StudentLifecycleController::class, 'changeProgram'])->name('students.change-program')->middleware('permission:students.manage');
+        Route::post('students/{student}/change-status', [StudentLifecycleController::class, 'changeStatus'])->name('students.change-status')->middleware('permission:students.manage');
 
         // Années Académiques
         // PREFIX : cette déclaration relie une URL HTTP à son autorisation et à son traitement Laravel. Nom prévu : 'academic-years.'.
