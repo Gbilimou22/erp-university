@@ -5,6 +5,7 @@ import { Link, usePage } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
 import UniversityLogo from '@/Components/UniversityLogo';
 import FlashNotifications from '@/Components/FlashNotifications';
+import ThemeToggle from '@/Components/ThemeToggle';
 
 // Contrat TypeScript : GuestLayoutProps — décrire uniquement les champs réellement exploités par cet écran.
 interface GuestLayoutProps extends PropsWithChildren {
@@ -22,9 +23,12 @@ export default function GuestLayout({ title, description, children }: GuestLayou
         <FlashNotifications />
         <main className="min-h-screen bg-slate-100 px-4 py-8 sm:px-6 sm:py-12">
             <div className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-md flex-col justify-center">
-                <Link href="/" className="mb-7 inline-flex w-fit items-center gap-3 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
-                    <UniversityLogo />
-                </Link>
+                <div className="mb-7 flex items-center justify-between gap-3">
+                    <Link href="/" className="inline-flex min-w-0 items-center gap-3 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                        <UniversityLogo />
+                    </Link>
+                    <ThemeToggle compact />
+                </div>
 
                 <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                     <header className="border-b border-slate-100 px-6 py-5 sm:px-8">

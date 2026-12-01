@@ -5,7 +5,7 @@
 
 **Date de l’audit :** 1er décembre 2026
 
-**Dernière évolution — 1er décembre 2026 :** les comptes étudiants et enseignants reçoivent un lien individuel pour définir leur mot de passe ; la récupération par e-mail est activée et confirme l’adresse lors de la réinitialisation. La livraison réelle des e-mails nécessite un transport SMTP configuré hors du dépôt. Le portail parent reste une maquette sans création de compte.
+**Dernière évolution — 1er décembre 2026 :** ajout d’un bouton de thème clair/sombre persistant dans le portail, l’authentification et l’espace connecté ; création du lien public `storage` pour afficher les images de marque. Les comptes étudiants et enseignants reçoivent un lien individuel pour définir leur mot de passe ; la récupération par e-mail confirme l’adresse lors de la réinitialisation. La livraison réelle des e-mails nécessite un transport SMTP configuré hors du dépôt. Le portail parent reste une maquette sans création de compte.
 
 **Évolution précédente — 1er décembre 2026 :** remplacement du socle Bootstrap résiduel par Tailwind CSS/DaisyUI ; aucune dépendance Bootstrap ni feuille de style Bootstrap n’est chargée, et l’initialisation JavaScript historique `bootstrap.ts` est remplacée par la configuration Axios dédiée.
 

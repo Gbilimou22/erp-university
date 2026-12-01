@@ -14,6 +14,7 @@ import {
     UsersRound,
 } from 'lucide-react';
 import FlashNotifications from '@/Components/FlashNotifications';
+import ThemeToggle from '@/Components/ThemeToggle';
 
 const portals = [
     { id: 'student', label: 'Étudiant', icon: GraduationCap },
@@ -64,10 +65,13 @@ export default function Login({
                         <Link href="/" className="inline-flex items-center gap-3 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
                             <UniversityLogo />
                         </Link>
-                        <Link href="/" className="inline-flex items-center gap-2 text-sm text-slate-500 transition hover:text-slate-900">
-                            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                            <span className="hidden sm:inline">Retour au portail</span>
-                        </Link>
+                        <div className="flex items-center gap-2 sm:gap-3">
+                            <ThemeToggle compact />
+                            <Link href="/" className="inline-flex items-center gap-2 text-sm text-slate-500 transition hover:text-slate-900">
+                                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                                <span className="hidden sm:inline">Retour au portail</span>
+                            </Link>
+                        </div>
                     </header>
 
                     <div className="my-auto w-full py-8">
