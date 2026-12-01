@@ -22,6 +22,12 @@ interface Props {
     academicYears: AcademicYear[];
 }
 
+const formatAcademicDate = (value: string): string => {
+    const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
+
+    return match ? `${match[3]}/${match[2]}/${match[1]}` : value;
+};
+
 // Rôle du composant : Index — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function Index({ academicYears = [] }: Props) {
     const { data, setData, post, processing, errors, reset } = useForm({
@@ -67,7 +73,7 @@ export default function Index({ academicYears = [] }: Props) {
                 <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                     <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 px-5 py-4"><div><h2 className="font-bold text-slate-900">Années enregistrées</h2><p className="mt-1 text-sm text-slate-500">{academicYears.length} période{academicYears.length === 1 ? '' : 's'} universitaire{academicYears.length === 1 ? '' : 's'}</p></div><span className="rounded-xl bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-800">{currentCount} active{currentCount === 1 ? '' : 's'}</span></div>
                     <div className="overflow-x-auto"><table className="w-full text-left text-sm text-slate-600"><thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3">Libellé</th><th className="px-4 py-3">Code</th><th className="px-4 py-3">Période</th><th className="px-4 py-3">Statut</th><th className="px-4 py-3 text-right">Actions</th></tr></thead><tbody className="divide-y divide-slate-100">
-                        {academicYears.length === 0 ? <tr><td colSpan={5} className="p-8 text-center text-sm text-slate-500">Aucune année universitaire enregistrée.</td></tr> : academicYears.map(year => <tr key={year.id} className="transition hover:bg-slate-50/80"><td className="px-4 py-3 font-semibold text-slate-900">{year.name}</td><td className="px-4 py-3 font-mono text-xs">{year.code}</td><td className="whitespace-nowrap px-4 py-3">{year.start_date} à {year.end_date}</td><td className="px-4 py-3">{year.is_current ? <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800">Courante</span> : <button onClick={() => handleSetCurrent(year.id)} className="rounded-lg border border-blue-200 px-3 py-1.5 text-xs font-semibold text-blue-700 transition hover:bg-blue-50">Activer</button>}</td><td className="px-4 py-3 text-right"><button onClick={() => setDeleteTarget(year)} className="rounded-lg px-3 py-1.5 text-xs font-semibold text-red-700 transition hover:bg-red-50">Supprimer</button></td></tr>)}
+                        {academicYears.length === 0 ? <tr><td colSpan={5} className="p-8 text-center text-sm text-slate-500">Aucune année universitaire enregistrée.</td></tr> : academicYears.map(year => <tr key={year.id} className="transition hover:bg-slate-50/80"><td className="px-4 py-3 font-semibold text-slate-900">{year.name}</td><td className="px-4 py-3 font-mono text-xs">{year.code}</td><td className="whitespace-nowrap px-4 py-3"><time dateTime={year.start_date}>{formatAcademicDate(year.start_date)}</time> à <time dateTime={year.end_date}>{formatAcademicDate(year.end_date)}</time></td><td className="px-4 py-3">{year.is_current ? <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800">Courante</span> : <button onClick={() => handleSetCurrent(year.id)} className="rounded-lg border border-blue-200 px-3 py-1.5 text-xs font-semibold text-blue-700 transition hover:bg-blue-50">Activer</button>}</td><td className="px-4 py-3 text-right"><button onClick={() => setDeleteTarget(year)} className="rounded-lg px-3 py-1.5 text-xs font-semibold text-red-700 transition hover:bg-red-50">Supprimer</button></td></tr>)}
                     </tbody></table></div>
                 </section>
             </section>
