@@ -123,6 +123,7 @@ Contrôleurs principaux :
 - Liste paginée
 - Recherche et filtres
 - Création avec matricule
+- Matricule automatique au format `initiales + mois de naissance + année de naissance + année d’inscription + abréviation du département` ; suffixe de sécurité en cas d’homonymie
 - Modification
 - Consultation
 - Archivage
