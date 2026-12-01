@@ -17,9 +17,25 @@ html[data-theme="dark"] {
     background-color: #0b1220;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+    html.theme-transitioning,
+    html.theme-transitioning body,
+    html.theme-transitioning body *,
+    html.theme-transitioning body *::before,
+    html.theme-transitioning body *::after {
+        transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, box-shadow, transform, opacity;
+        transition-duration: 180ms;
+        transition-timing-function: ease-in-out;
+    }
+}
+
 html[data-theme="dark"] body {
     background-color: #0b1220;
     color: #e2e8f0;
+}
+
+html[data-theme="dark"] .login-brand-panel {
+    background-color: #172033;
 }
 
 html[data-theme="dark"] [class~="bg-white"] {
