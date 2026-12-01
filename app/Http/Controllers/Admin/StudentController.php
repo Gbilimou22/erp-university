@@ -1,4 +1,5 @@
 <?php
+
 // Rôle du fichier : app/Http/Controllers/Admin/StudentController.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Http\Controllers\Admin;
@@ -16,6 +17,7 @@ use App\Models\Program;
 use App\Models\Student;
 use App\Models\StudentFee;
 use App\Models\User;
+use App\Services\RegistrationNumberGenerator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -166,8 +168,9 @@ class StudentController extends Controller
         }
 
         $temporaryPassword = Str::password(16, true, true, false);
+        $academicYear = AcademicYear::query()->findOrFail($validated['academic_year_id']);
 
-        $student = DB::transaction(function () use ($validated, $department, $feeSchedule, $temporaryPassword) {
+        $student = DB::transaction(function () use ($validated, $department, $feeSchedule, $temporaryPassword, $academicYear) {
             if (! empty($validated['admission_id'])) {
                 $sourceAdmission = Admission::query()
                     ->whereKey($validated['admission_id'])
@@ -204,17 +207,16 @@ class StudentController extends Controller
                 'must_change_password' => true,
             ]);
 
-            $year = now()->year;
-            $lastNumber = Student::where('registration_number', 'like', "UNIV-{$year}-%")
-                ->lockForUpdate()
-                ->orderByDesc('registration_number')
-                ->value('registration_number');
-            $sequence = $lastNumber ? ((int) substr($lastNumber, -6)) + 1 : 1;
-
             $student = Student::create([
                 'user_id' => $user->id,
                 'department_id' => $department->id,
-                'registration_number' => sprintf('UNIV-%d-%06d', $year, $sequence),
+                'registration_number' => app(RegistrationNumberGenerator::class)->generate(
+                    $validated['first_name'],
+                    $validated['last_name'],
+                    $validated['birth_date'],
+                    $department,
+                    $academicYear->start_date,
+                ),
                 'first_name' => $validated['first_name'],
                 'last_name' => $validated['last_name'],
                 'email' => $validated['email'],
