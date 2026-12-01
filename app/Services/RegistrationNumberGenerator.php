@@ -13,8 +13,8 @@ class RegistrationNumberGenerator
 {
     /**
      * Format : initiales des prénoms et du nom + mois de naissance + année de naissance
-     * + deux chiffres de l'année d'inscription + code de département sur trois caractères.
-     * Exemple : Mariam Fatou Diallo, née en janvier 2004, inscrite en 2026 en INFO : MFD010426INF.
+     * + deux chiffres de l'année d'inscription + code de département sur quatre caractères.
+     * Exemple : Mariam Fatou Diallo, née en janvier 2004, inscrite en 2026 en INFO : MFD010426INFO.
      */
     public function generate(string $firstNames, string $lastName, CarbonInterface|string $birthDate, Department $department, ?CarbonInterface $enrolledAt = null): string
     {
@@ -30,10 +30,10 @@ class RegistrationNumberGenerator
 
         // Le code officiel du département est privilégié; le nom est utilisé uniquement en secours.
         $departmentCode = preg_replace('/[^A-Za-z0-9]/', '', Str::ascii((string) $department->code));
-        if (strlen($departmentCode) < 3) {
+        if (strlen($departmentCode) < 4) {
             $departmentCode = preg_replace('/[^A-Za-z0-9]/', '', Str::ascii((string) $department->name));
         }
-        $suffix = Str::upper(Str::substr(str_pad($departmentCode, 3, 'X'), 0, 3));
+        $suffix = Str::upper(Str::substr(str_pad($departmentCode, 4, 'X'), 0, 4));
         $base = "{$initials}{$birth->format('m')}{$birth->format('y')}{$enrollmentDate->format('y')}{$suffix}";
 
         // Le compteur porte sur la base matricule complète et est verrouillé pour éviter

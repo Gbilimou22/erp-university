@@ -85,7 +85,7 @@ class EnrollmentIntegrityTest extends TestCase
         ]);
 
         $this->assertSame(
-            'MFD010426INF',
+            'MFD010426INFO',
             $g->generate(
                 'Mariam Fatou',
                 'Diallo',
@@ -106,7 +106,7 @@ class EnrollmentIntegrityTest extends TestCase
             'code' => 'INF',
             'name' => 'Informatique',
         ]);
-        $base = 'MFD010426INF';
+        $base = 'MFD010426INFO';
         $user = User::factory()->create(['role' => 'student', 'is_active' => true]);
         Student::create([
             'user_id' => $user->id,
