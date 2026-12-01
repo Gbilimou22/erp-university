@@ -91,7 +91,7 @@ export default function Authenticated({ header, children }: PropsWithChildren<{ 
 
     const hasContextualBack = [
         'admin.academic.index', 'admin.academic-groups.index', 'admin.academic-groups.show', 'admin.curricula.index',
-        'admin.students.create', 'admin.students.show', 'admin.students.edit', 'admin.teachers.index', 'admin.teachers.create',
+        'admin.students.create', 'admin.students.show', 'admin.students.edit', 'admin.teachers.index', 'admin.teachers.create', 'admin.teachers.show',
         'admin.teaching.index', 'admin.teaching.subjects.index', 'admin.teaching.assignments', 'admin.timetable.index',
         'admin.timetable.rooms.index', 'admin.timetable.entries.index', 'student.group', 'student.timetable',
         'parent.tracking', 'parent.documents', 'teacher.assessments.create', 'teacher.assessments.to-launch', 'teacher.assessments.active',
