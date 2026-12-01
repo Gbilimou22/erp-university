@@ -11,7 +11,9 @@ use App\Models\Faculty;
 use App\Models\Program;
 use App\Models\Student;
 use App\Models\User;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 // Rôle de la classe : StudentCrudTest — encapsuler uniquement les responsabilités propres à ce domaine.
@@ -62,6 +64,7 @@ class StudentCrudTest extends TestCase
     // Rôle de la méthode : test_admin_can_update_student_and_current_enrollment — vérifie un comportement métier précis sans masquer les erreurs.
     public function test_admin_can_update_student_and_current_enrollment(): void
     {
+        Notification::fake();
         $this->actingAs($this->administrator());
         [$student, $enrollment] = $this->enrolledStudent();
         $enrollment->update([
@@ -86,6 +89,8 @@ class StudentCrudTest extends TestCase
 
         $this->assertDatabaseHas('students', ['id' => $student->id, 'first_name' => 'Aminata Mariama', 'email' => 'aminata.mariama@example.test']);
         $this->assertDatabaseHas('users', ['id' => $student->user_id, 'name' => 'Aminata Mariama Diallo', 'email' => 'aminata.mariama@example.test']);
+        $this->assertNull($student->user->fresh()->email_verified_at);
+        Notification::assertSentTo($student->user->fresh(), VerifyEmail::class);
         $this->assertDatabaseHas('enrollments', ['id' => $enrollment->id, 'level' => 'L2']);
         $this->assertDatabaseHas('enrollments', [
             'id' => $enrollment->id,

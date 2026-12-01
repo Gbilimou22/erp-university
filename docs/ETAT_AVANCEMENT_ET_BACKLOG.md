@@ -5,7 +5,9 @@
 
 **Date de l’audit :** 1er décembre 2026
 
-**Dernière évolution — 1er décembre 2026 :** remplacement du socle Bootstrap résiduel par Tailwind CSS/DaisyUI ; aucune dépendance Bootstrap ni feuille de style Bootstrap n’est chargée, et l’initialisation JavaScript historique `bootstrap.ts` est remplacée par la configuration Axios dédiée.
+**Dernière évolution — 1er décembre 2026 :** les comptes étudiants et enseignants reçoivent un lien individuel pour définir leur mot de passe ; la récupération par e-mail est activée et confirme l’adresse lors de la réinitialisation. La livraison réelle des e-mails nécessite un transport SMTP configuré hors du dépôt. Le portail parent reste une maquette sans création de compte.
+
+**Évolution précédente — 1er décembre 2026 :** remplacement du socle Bootstrap résiduel par Tailwind CSS/DaisyUI ; aucune dépendance Bootstrap ni feuille de style Bootstrap n’est chargée, et l’initialisation JavaScript historique `bootstrap.ts` est remplacée par la configuration Axios dédiée.
 
 **Statut général :** démonstrateur fonctionnel avancé, pas encore un ERP prêt pour une exploitation institutionnelle en production.
 
@@ -85,6 +87,8 @@
 - Vérification d’e-mail
 - Mot de passe temporaire imposé à la première connexion
 - Récupération administrative du compte
+- Définition initiale du mot de passe et réinitialisation autonome par lien e-mail à usage unique pour étudiants et enseignants
+- Vérification de l’adresse e-mail lors de la définition/réinitialisation du mot de passe
 - Compte actif/inactif
 - Middleware de rôle
 - Inscription publique désactivée ; les comptes sont provisionnés par l’administration

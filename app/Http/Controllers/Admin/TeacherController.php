@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -59,12 +60,11 @@ class TeacherController extends Controller
             'role' => 'teacher',
             'is_active' => true,
             'must_change_password' => true,
-            // The administrator provisions this account and delivers its credentials directly.
-            'email_verified_at' => now(),
         ]));
 
+        $teacher->sendPasswordResetNotification(Password::broker()->createToken($teacher));
+
         return redirect()->route('admin.teachers.index')
-            ->with('success', 'Compte enseignant créé. Remettez les identifiants temporaires à son titulaire.')
-            ->with('temporaryCredentials', ['email' => $teacher->email, 'password' => $temporaryPassword]);
+            ->with('success', "Compte enseignant créé. Un lien pour définir son mot de passe a été envoyé à {$teacher->email}.");
     }
 }
