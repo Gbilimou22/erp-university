@@ -129,7 +129,7 @@ Contrôleurs principaux :
 - Liste paginée
 - Recherche et filtres
 - Création avec matricule
-- Matricule automatique au format `initiales + mois de naissance + année de naissance + année d’inscription + abréviation du département` ; suffixe de sécurité en cas d’homonymie
+- Matricule automatique au format `initiales des prénoms et du nom + mois de naissance (MM) + année de naissance (AA) + année d’inscription (AA) + code du département sur 4 caractères` ; suffixe de sécurité en cas d’homonymie
 - Modification
 - Consultation
 - Archivage
