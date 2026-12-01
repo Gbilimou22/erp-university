@@ -13,6 +13,7 @@ import {
     ShieldCheck,
     UsersRound,
 } from 'lucide-react';
+import FlashNotifications from '@/Components/FlashNotifications';
 
 const portals = [
     { id: 'student', label: 'Étudiant', icon: GraduationCap },
@@ -55,6 +56,7 @@ export default function Login({
 
     return (
         <>
+            <FlashNotifications />
             <Head title={`Connexion · ${activePortal.label}`} />
             <main className="min-h-screen bg-slate-100 px-4 py-6 sm:px-8 sm:py-10">
                 <div className="mx-auto flex min-h-[calc(100vh-3rem)] max-w-5xl flex-col">
