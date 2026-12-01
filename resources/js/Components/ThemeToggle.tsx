@@ -17,7 +17,7 @@ export default function ThemeToggle({ compact = false }: { compact?: boolean }) 
             className={`inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 ${compact ? 'shrink-0' : 'w-full'}`}
         >
             <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{ready ? label : 'Thème'}</span>
+            <span className={compact ? 'hidden sm:inline' : ''}>{ready ? label : 'Thème'}</span>
         </button>
     );
 }

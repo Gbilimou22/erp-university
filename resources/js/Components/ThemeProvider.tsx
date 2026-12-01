@@ -1,4 +1,4 @@
-import { createContext, PropsWithChildren, useContext, useEffect, useState } from 'react';
+import { createContext, PropsWithChildren, useContext, useEffect, useRef, useState } from 'react';
 
 type Theme = 'light' | 'dark';
 
@@ -14,6 +14,7 @@ const storageKey = 'university-erp-theme';
 export function ThemeProvider({ children }: PropsWithChildren) {
     const [theme, setTheme] = useState<Theme>('light');
     const [ready, setReady] = useState(false);
+    const transitionTimeout = useRef<number | null>(null);
 
     useEffect(() => {
         try {
@@ -41,7 +42,28 @@ export function ThemeProvider({ children }: PropsWithChildren) {
         }
     }, [ready, theme]);
 
-    const toggleTheme = () => setTheme((currentTheme) => currentTheme === 'dark' ? 'light' : 'dark');
+    useEffect(() => () => {
+        if (transitionTimeout.current !== null) {
+            window.clearTimeout(transitionTimeout.current);
+        }
+        document.documentElement.classList.remove('theme-transitioning');
+    }, []);
+
+    const toggleTheme = () => {
+        const root = document.documentElement;
+        root.classList.add('theme-transitioning');
+
+        if (transitionTimeout.current !== null) {
+            window.clearTimeout(transitionTimeout.current);
+        }
+
+        transitionTimeout.current = window.setTimeout(() => {
+            root.classList.remove('theme-transitioning');
+            transitionTimeout.current = null;
+        }, 220);
+
+        setTheme((currentTheme) => currentTheme === 'dark' ? 'light' : 'dark');
+    };
 
     return (
         <ThemeContext.Provider value={{ theme, ready, toggleTheme }}>
