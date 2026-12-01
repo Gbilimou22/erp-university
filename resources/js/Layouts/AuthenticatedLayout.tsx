@@ -11,6 +11,7 @@ import {
     X,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import FlashNotifications from '@/Components/FlashNotifications';
 
 // Contrat TypeScript : NavItem — décrire uniquement les champs réellement exploités par cet écran.
 type NavItem = { label: string; href: string; active: boolean; icon: LucideIcon };
@@ -106,7 +107,9 @@ export default function Authenticated({ header, children }: PropsWithChildren<{ 
     const sidebarColor = isTeacher ? 'from-slate-950 via-indigo-950 to-slate-950' : isStudent ? 'from-slate-950 via-emerald-950 to-slate-950' : isParent ? 'from-slate-950 via-violet-950 to-slate-950' : 'from-slate-950 via-blue-950 to-slate-950';
     const portalLabel = isAdmin ? 'Administration' : isTeacher ? 'Espace pédagogique' : isStudent ? 'Espace étudiant' : 'Espace parent';
 
-    return <div className="min-h-screen min-w-0 max-w-full overflow-x-clip bg-slate-100 lg:flex">
+    return <>
+        <FlashNotifications />
+        <div className="min-h-screen min-w-0 max-w-full overflow-x-clip bg-slate-100 lg:flex">
         <aside className={`sticky top-0 z-30 w-full bg-gradient-to-b ${sidebarColor} text-slate-100 lg:sticky lg:h-screen lg:w-72 lg:shrink-0 lg:overflow-y-auto`}>
             <div className="flex items-center justify-between border-b border-white/10 px-4 py-3 sm:py-4 lg:block">
                 <Link href={route('dashboard')} className="flex min-w-0 items-center gap-3">
@@ -137,5 +140,6 @@ export default function Authenticated({ header, children }: PropsWithChildren<{ 
 
         <div className="flex min-w-0 flex-1 flex-col">{header && <header className={`min-w-0 border-b border-slate-200 bg-white ${isAdmin ? 'border-t-4 border-t-blue-700' : ''}`}><div className="mx-auto flex min-w-0 max-w-7xl flex-col gap-4 px-4 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8"><div className="min-w-0 flex-1">{header}</div>{!route().current('admin.dashboard') && !route().current('student.dashboard') && !route().current('teacher.dashboard') && !route().current('parent.dashboard') && !route().current('student.assessments.show') && <div id="page-back-button" className="flex shrink-0 self-start sm:self-center">{!hasContextualBack && <Link href={route(isAdmin ? 'admin.dashboard' : isTeacher ? 'teacher.dashboard' : isStudent ? 'student.dashboard' : 'parent.dashboard')} className="group inline-flex items-center gap-2 rounded-xl border border-indigo-100 bg-white px-3.5 py-2 text-sm font-semibold text-slate-600 shadow-sm transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-100"><span aria-hidden="true">←</span><span>Retour au tableau de bord</span></Link>}</div>}</div></header>}{children}
         </div>
-    </div>;
+        </div>
+    </>;
 }

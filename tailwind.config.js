@@ -3,6 +3,7 @@
 /* MAINTENANCE : conserver la compatibilit? navigateur, les types import?s et les erreurs r?seau explicites. */
 import defaultTheme from 'tailwindcss/defaultTheme';
 import forms from '@tailwindcss/forms';
+import daisyui from 'daisyui';
 
 /** @type {import('tailwindcss').Config} */
 export default {
@@ -21,5 +22,37 @@ export default {
         },
     },
 
-    plugins: [forms],
+    plugins: [forms, daisyui],
+    daisyui: {
+        themes: [
+            {
+                erp: {
+                    primary: '#2563eb',
+                    'primary-content': '#ffffff',
+                    secondary: '#4f46e5',
+                    'secondary-content': '#ffffff',
+                    accent: '#059669',
+                    'accent-content': '#ffffff',
+                    neutral: '#0f172a',
+                    'neutral-content': '#ffffff',
+                    'base-100': '#ffffff',
+                    'base-200': '#f8fafc',
+                    'base-300': '#e2e8f0',
+                    info: '#0284c7',
+                    'info-content': '#ffffff',
+                    success: '#059669',
+                    'success-content': '#ffffff',
+                    warning: '#d97706',
+                    'warning-content': '#ffffff',
+                    error: '#dc2626',
+                    'error-content': '#ffffff',
+                },
+            },
+        ],
+        darkTheme: 'erp',
+        base: true,
+        styled: true,
+        utils: true,
+        logs: false,
+    },
 };

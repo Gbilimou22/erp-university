@@ -13,6 +13,7 @@ import {
   ArrowRight,
   Sparkles
 } from 'lucide-react';
+import FlashNotifications from '@/Components/FlashNotifications';
 
 // Contrat TypeScript : Stats — décrire uniquement les champs réellement exploités par cet écran.
 interface Stats {
@@ -72,6 +73,7 @@ export default function PortalIndex({ stats }: Props) {
 
   return (
     <>
+      <FlashNotifications />
       <Head title="Portail Universitaire Unifié" />
       
       <div className="min-h-screen bg-slate-50 flex flex-col justify-between font-sans">

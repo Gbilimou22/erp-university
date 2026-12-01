@@ -6,6 +6,8 @@ import './bootstrap';
 import { createInertiaApp } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createRoot, hydrateRoot } from 'react-dom/client';
+import { Toaster } from 'react-hot-toast';
+import ConfirmProvider from '@/Components/ConfirmProvider';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
@@ -106,11 +108,11 @@ createInertiaApp({
         }
 
         if (import.meta.env.SSR) {
-            hydrateRoot(el, <App {...props} />);
+            hydrateRoot(el, <ConfirmProvider><Toaster position="top-right" toastOptions={{ duration: 4500 }} /><App {...props} /></ConfirmProvider>);
             return;
         }
 
-        createRoot(el).render(<App {...props} />);
+        createRoot(el).render(<ConfirmProvider><Toaster position="top-right" toastOptions={{ duration: 4500, style: { borderRadius: '12px', fontSize: '14px' } }} /><App {...props} /></ConfirmProvider>);
     },
     progress: {
         color: '#4B5563',
