@@ -3,6 +3,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Notifications\AccountPasswordResetNotification;
 use App\Models\AcademicYear;
 use App\Models\Campus;
 use App\Models\CourseUnit;
@@ -13,6 +14,7 @@ use App\Models\Subject;
 use App\Models\SubjectTeacherAssignment;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -111,23 +113,44 @@ class AdministrativeCreationFlowsTest extends TestCase
             ->where('entries.0.assignment.subject.name', 'Algorithmique'));
     }
 
-    // Rôle de la méthode : test_creating_a_teacher_redirects_to_the_teacher_list_with_temporary_credentials — vérifie un comportement métier précis sans masquer les erreurs.
-    public function test_creating_a_teacher_redirects_to_the_teacher_list_with_temporary_credentials(): void
+    // Rôle de la méthode : test_creating_a_teacher_sends_a_password_setup_link — vérifie un comportement métier précis sans masquer les erreurs.
+    public function test_creating_a_teacher_sends_a_password_setup_link(): void
     {
+        Notification::fake();
         $this->actingAs($this->administrator());
 
         $response = $this->post(route('admin.teachers.store'), [
             'name' => 'Aminata Diallo',
-            'email' => 'aminata@example.test',
+            'email' => ' Aminata@Example.Test ',
         ]);
 
         $response->assertRedirect(route('admin.teachers.index'));
-        $response->assertSessionHas('temporaryCredentials.email', 'aminata@example.test');
-        $this->assertDatabaseHas('users', ['email' => 'aminata@example.test', 'role' => 'teacher', 'is_active' => true]);
+        $response->assertSessionMissing('temporaryCredentials');
+        $this->assertDatabaseHas('users', [
+            'email' => 'aminata@example.test',
+            'role' => 'teacher',
+            'is_active' => true,
+            'email_verified_at' => null,
+        ]);
+        Notification::assertSentTo(User::where('email', 'aminata@example.test')->firstOrFail(), AccountPasswordResetNotification::class);
         $this->get(route('admin.teachers.index'))->assertInertia(fn (Assert $page) => $page
             ->component('Admin/Teachers/Index')
             ->has('teachers.data', 1)
             ->where('teachers.data.0.email', 'aminata@example.test'));
+    }
+
+    public function test_teacher_creation_rejects_an_invalid_email_address(): void
+    {
+        Notification::fake();
+        $this->actingAs($this->administrator())
+            ->post(route('admin.teachers.store'), [
+                'name' => 'Aminata Diallo',
+                'email' => 'not-an-email',
+            ])
+            ->assertSessionHasErrors('email');
+
+        $this->assertDatabaseMissing('users', ['name' => 'Aminata Diallo']);
+        Notification::assertNothingSent();
     }
 
     // Rôle de la méthode : test_admin_lists_are_paginated_twenty_items_per_page — vérifie un comportement métier précis sans masquer les erreurs.

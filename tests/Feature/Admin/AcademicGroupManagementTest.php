@@ -3,6 +3,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Notifications\AccountPasswordResetNotification;
 use App\Models\AcademicYear;
 use App\Models\Campus;
 use App\Models\ClassGroup;
@@ -14,6 +15,7 @@ use App\Models\Program;
 use App\Models\Student;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -149,6 +151,7 @@ class AcademicGroupManagementTest extends TestCase
     // Rôle de la méthode : test_student_enrollment_can_be_attached_to_a_matching_group_and_full_group_is_rejected — vérifie un comportement métier précis sans masquer les erreurs.
     public function test_student_enrollment_can_be_attached_to_a_matching_group_and_full_group_is_rejected(): void
     {
+        Notification::fake();
         $admin = $this->administrator();
         [$program, $year] = $this->programAndYear();
         $department = Department::findOrFail($program->department_id);
@@ -165,7 +168,7 @@ class AcademicGroupManagementTest extends TestCase
         $this->actingAs($admin)->post(route('admin.students.store'), [
             'first_name' => 'Aminata',
             'last_name' => 'Diallo',
-            'email' => 'aminata@example.test',
+            'email' => ' Aminata@Example.Test ',
             'birth_date' => '2005-04-10',
             'gender' => 'F',
             'department_id' => $department->id,
@@ -175,6 +178,9 @@ class AcademicGroupManagementTest extends TestCase
             'class_id' => $group->id,
         ])->assertRedirect();
 
+        $studentUser = User::where('email', 'aminata@example.test')->firstOrFail();
+        $this->assertNull($studentUser->email_verified_at);
+        Notification::assertSentTo($studentUser, AccountPasswordResetNotification::class);
         $this->assertDatabaseHas('enrollments', [
             'program_id' => $program->id,
             'academic_year_id' => $year->id,

@@ -22,6 +22,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -127,6 +128,7 @@ class StudentController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $this->authorize('create', Student::class);
+        $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);
 
         $currentYearId = AcademicYear::where('is_current', true)->value('id');
         if (! $request->filled('academic_year_id') && $currentYearId) {
@@ -283,12 +285,11 @@ class StudentController extends Controller
             return $student;
         });
 
+        $user = $student->user;
+        $user->sendPasswordResetNotification(Password::broker()->createToken($user));
+
         return redirect()->route('admin.students.show', $student)
-            ->with('success', "Étudiant inscrit. Matricule : {$student->registration_number}")
-            ->with('temporaryCredentials', [
-                'email' => $student->email,
-                'password' => $temporaryPassword,
-            ]);
+            ->with('success', "Étudiant inscrit. Matricule : {$student->registration_number}. Un lien pour définir son mot de passe a été envoyé à {$student->email}.");
     }
 
     // Rôle de la méthode : show — charge une ressource précise avec ses relations utiles.
@@ -337,6 +338,7 @@ class StudentController extends Controller
     public function update(Request $request, Student $student): RedirectResponse
     {
         $this->authorize('update', $student);
+        $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);
         $enrollment = $student->enrollments()->latest('id')->firstOrFail();
 
         $validated = $request->validate([
@@ -355,11 +357,12 @@ class StudentController extends Controller
             'level' => ['required', 'regex:/^(L[1-7]|M[1-2]|D[1-3])$/'],
             'class_id' => ['nullable', 'exists:classes,id'],
         ]);
+        $emailChanged = $student->user?->email !== $validated['email'];
 
         $department = Department::with('faculty')->findOrFail($validated['department_id']);
         $program = Program::whereKey($validated['program_id'])->where('department_id', $department->id)->firstOrFail();
 
-        DB::transaction(function () use ($validated, $student, $enrollment, $department, $program): void {
+        DB::transaction(function () use ($validated, $student, $enrollment, $department, $program, $emailChanged): void {
             $classGroup = null;
             if (! empty($validated['class_id'])) {
                 $classGroup = ClassGroup::query()->lockForUpdate()->findOrFail($validated['class_id']);
@@ -387,7 +390,14 @@ class StudentController extends Controller
                 'gender' => $validated['gender'],
                 'department_id' => $department->id,
             ]);
-            $student->user?->update(['name' => trim($validated['first_name'].' '.$validated['last_name']), 'email' => $validated['email']]);
+            if ($student->user) {
+                $student->user->name = trim($validated['first_name'].' '.$validated['last_name']);
+                $student->user->email = $validated['email'];
+                if ($emailChanged) {
+                    $student->user->email_verified_at = null;
+                }
+                $student->user->save();
+            }
             $enrollment->update([
                 'faculty_id' => $department->faculty_id,
                 'program_id' => $program->id,
@@ -407,6 +417,10 @@ class StudentController extends Controller
                 'user_agent' => request()->userAgent(),
             ]);
         });
+
+        if ($emailChanged && $student->user) {
+            $student->user->sendEmailVerificationNotification();
+        }
 
         return redirect()->route('admin.students.show', $student)->with('success', 'Dossier étudiant modifié.');
     }
