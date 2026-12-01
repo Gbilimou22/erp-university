@@ -297,15 +297,23 @@ class StudentController extends Controller
         $student->load([
             'user',
             'department.faculty',
-            'enrollments.academicYear',
-            'enrollments.program',
+            'enrollments' => fn ($query) => $query
+                ->with(['academicYear', 'program', 'classGroup'])
+                ->orderByDesc('academic_year_id')
+                ->orderByDesc('id'),
             'documents.verifier',
             'sanctions.recorder',
             'certificates.issuer',
             'admissions.program',
+            'statusEvents.actor:id,name',
         ]);
 
-        return Inertia::render('Admin/Students/Show', ['student' => $student]);
+        return Inertia::render('Admin/Students/Show', [
+            'student' => $student,
+            'academicYears' => AcademicYear::query()->orderByDesc('start_date')->get(['id', 'name', 'is_current']),
+            'programs' => Program::query()->with('department:id,name,faculty_id')->orderBy('name')->get(['id', 'department_id', 'name', 'code']),
+            'groups' => ClassGroup::query()->orderBy('code')->get(['id', 'program_id', 'academic_year_id', 'level_code', 'code', 'name', 'capacity']),
+        ]);
     }
 
     // Rôle de la méthode : edit — prépare une ressource existante pour sa modification.

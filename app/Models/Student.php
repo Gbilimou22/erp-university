@@ -84,4 +84,9 @@ class Student extends Model
     {
         return $this->hasMany(StudentCertificate::class);
     }
+
+    public function statusEvents(): HasMany
+    {
+        return $this->hasMany(StudentStatusEvent::class)->orderByDesc('effective_at');
+    }
 }
