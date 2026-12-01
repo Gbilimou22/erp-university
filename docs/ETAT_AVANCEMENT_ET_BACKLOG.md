@@ -5,6 +5,8 @@
 
 **Date de l’audit :** 1er décembre 2026
 
+**Dernière évolution — 1er décembre 2026 :** remplacement du socle Bootstrap résiduel par Tailwind CSS/DaisyUI ; aucune dépendance Bootstrap ni feuille de style Bootstrap n’est chargée, et l’initialisation JavaScript historique `bootstrap.ts` est remplacée par la configuration Axios dédiée.
+
 **Statut général :** démonstrateur fonctionnel avancé, pas encore un ERP prêt pour une exploitation institutionnelle en production.
 
 **Estimation générale :** 45 à 50 % du cahier des charges fonctionnel global.
