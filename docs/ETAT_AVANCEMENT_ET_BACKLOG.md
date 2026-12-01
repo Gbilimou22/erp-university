@@ -5,7 +5,9 @@
 
 **Date de l’audit :** 1er décembre 2026
 
-**Dernière évolution — 1er décembre 2026 :** les dates de début et de fin des années universitaires s’affichent désormais au format lisible `JJ/MM/AAAA`, tout en conservant la sérialisation ISO dans les données.
+**Dernière évolution — 1er décembre 2026 :** la marque universitaire compacte du shell et du portail est légèrement agrandie (48 px) afin de mieux équilibrer le logo et le nom de l’établissement.
+
+**Évolution précédente — 1er décembre 2026 :** les dates de début et de fin des années universitaires s’affichent désormais au format lisible `JJ/MM/AAAA`, tout en conservant la sérialisation ISO dans les données.
 
 **Évolution précédente — 1er décembre 2026 :** le Dashboard administratif adopte une présentation SaaS claire et responsive, avec un shell partagé plus sobre, un en-tête limité à la date et à l’accès au profil, et des indicateurs alimentés par les données académiques existantes. La tendance mensuelle est explicitement intitulée « nouveaux dossiers étudiants » ; aucune dépense ni réussite n’est affichée sans source/règle métier fiable. Le mode clair/sombre reste pris en charge. Les URL du disque public local sont relatives afin que le logo et les fichiers utilisent l’hôte et le port réellement ouverts.
 
