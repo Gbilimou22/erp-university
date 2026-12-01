@@ -57,10 +57,14 @@ class AssessmentSubmissionService
 
             // En cas d'expiration, les questions écrites non corrigées comptent provisoirement pour zéro.
             // L'enseignant conserve ensuite la main pour attribuer la note finale d'une copie écrite ou mixte.
-            $score = (($submissionReason === 'timeout' || ! $hasWrittenQuestions) && $maximum > 0)
-                ? round(($earned / $maximum) * 10, 2)
-                : null;
-            $status = ! $hasWrittenQuestions ? 'corrected' : 'submitted';
+            // Une violation anti-triche confirmée annule la copie, y compris si elle contient
+            // des questions écrites. Dans les autres cas, les questions écrites restent à corriger.
+            $score = $isAntiCheatViolation
+                ? 0.0
+                : ((($submissionReason === 'timeout' || ! $hasWrittenQuestions) && $maximum > 0)
+                    ? round(($earned / $maximum) * 10, 2)
+                    : null);
+            $status = ($isAntiCheatViolation || ! $hasWrittenQuestions) ? 'corrected' : 'submitted';
 
             $lockedAttempt->forceFill([
                 'submitted_at' => now(),

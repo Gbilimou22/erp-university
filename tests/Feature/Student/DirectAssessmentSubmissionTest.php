@@ -91,7 +91,7 @@ class DirectAssessmentSubmissionTest extends TestCase
 
         $attempt->refresh();
         $this->assertSame('corrected', $attempt->status);
-        $this->assertSame('10.00', (string) $attempt->score);
+        $this->assertSame('0.00', (string) $attempt->score);
         $this->assertSame(1, (int) $attempt->focus_violations);
     }
 
