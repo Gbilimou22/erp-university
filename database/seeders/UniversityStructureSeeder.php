@@ -38,11 +38,21 @@ class UniversityStructureSeeder extends Seeder
                 ->where('is_current', true)
                 ->first() ?? AcademicYear::query()->orderByDesc('start_date')->first();
 
+            // Sur une base neuve, aucune année n'existe : on crée une année courante par défaut.
             if (! $year) {
-                throw new RuntimeException('Crée d’abord une année universitaire.');
+                $year = AcademicYear::query()->create([
+                    'name' => '2026-2027',
+                    'code' => 'AY-2026-2027',
+                    'start_date' => '2026-10-01',
+                    'end_date' => '2027-07-31',
+                    'is_current' => true,
+                ]);
             }
 
             $campusSpecs = [
+                ['code' => 'CAMP-01', 'name' => 'Campus 01', 'address' => 'Adresse à renseigner'],
+                ['code' => 'CAMP-02', 'name' => 'Campus 02', 'address' => 'Adresse à renseigner'],
+                ['code' => 'CAMP-03', 'name' => 'Campus 03', 'address' => 'Adresse à renseigner'],
                 ['code' => 'CAMP-04', 'name' => 'Campus de Labé', 'address' => 'Labé, Guinée'],
             ];
 
@@ -53,6 +63,10 @@ class UniversityStructureSeeder extends Seeder
             $campuses = Campus::query()->get()->keyBy('code');
 
             $facultySpecs = [
+                // Noms et campus provisoires : à remplacer par les valeurs réelles.
+                ['code' => 'FST', 'name' => 'Faculté des sciences et technologies', 'campus' => 'CAMP-01'],
+                ['code' => 'FSTA', 'name' => 'Faculté des sciences et technologies appliquées', 'campus' => 'CAMP-01'],
+                ['code' => 'FSTA 2', 'name' => 'Faculté des sciences et technologies appliquées 2', 'campus' => 'CAMP-02'],
                 ['code' => 'FSEG', 'name' => 'Faculté des sciences économiques et de gestion', 'campus' => 'CAMP-01'],
                 ['code' => 'FDJ', 'name' => 'Faculté de droit et des sciences juridiques', 'campus' => 'CAMP-01'],
                 ['code' => 'FMED', 'name' => 'Faculté des sciences de la santé', 'campus' => 'CAMP-02'],
