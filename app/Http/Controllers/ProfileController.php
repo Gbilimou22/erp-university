@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -55,6 +56,11 @@ class ProfileController extends Controller
         ]);
 
         $user = $request->user();
+        if ($user->student()->exists()) {
+            throw ValidationException::withMessages([
+                'account' => 'Ce compte est lié à un dossier étudiant et ne peut pas être supprimé. Contactez l’administration pour demander sa désactivation.',
+            ]);
+        }
 
         Auth::logout();
 

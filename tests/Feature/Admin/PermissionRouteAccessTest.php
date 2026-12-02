@@ -62,4 +62,27 @@ class PermissionRouteAccessTest extends TestCase
             ->get(route('admin.admissions.index'))
             ->assertOk();
     }
+
+    public function test_authenticated_user_permissions_are_shared_for_sidebar_filtering(): void
+    {
+        $role = Role::create(['name' => 'department_head', 'label' => 'Responsable de département']);
+        $role->permissions()->attach(collect([
+            ['name' => 'admissions.review', 'label' => 'Examiner les admissions'],
+            ['name' => 'admissions.view', 'label' => 'Voir les admissions'],
+        ])->map(fn (array $attributes) => Permission::firstOrCreate(
+            ['name' => $attributes['name']],
+            ['label' => $attributes['label']],
+        )->id));
+        $head = User::factory()->create([
+            'role' => 'department_head',
+            'is_active' => true,
+            'must_change_password' => false,
+        ]);
+        $head->roles()->attach($role);
+
+        $this->actingAs($head)
+            ->get(route('admin.admissions.index'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('auth.permissions', ['admissions.review', 'admissions.view']));
+    }
 }

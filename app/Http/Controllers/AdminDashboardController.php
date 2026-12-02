@@ -11,24 +11,51 @@ use App\Models\Student;
 use App\Models\User;
 use App\Models\Faculty;
 use App\Models\Department;
+use App\Services\AcademicScope;
 
 // Rôle de la classe : AdminDashboardController — encapsuler uniquement les responsabilités propres à ce domaine.
 class AdminDashboardController extends Controller
 {
+    public function __construct(private AcademicScope $academicScope)
+    {
+    }
+
     // Rôle de la méthode : index — charge les données nécessaires à la vue avec les filtres et la pagination attendus.
     public function index(): Response
     {
+        $user = request()->user();
+        $departmentIds = $this->academicScope->departmentIds($user);
+        $students = $this->academicScope->applyToDepartmentColumn(Student::query(), $user);
+        $programs = $this->academicScope->applyToDepartmentColumn(Program::query(), $user);
+        $enrollments = $this->academicScope->applyToDepartmentRelation(Enrollment::query(), $user, 'program.department');
+        $faculties = $this->academicScope->applyToFacultyColumn(Faculty::query(), $user);
+        $departments = $this->academicScope->applyToDepartmentColumn(Department::query(), $user, 'id');
+        $teachers = User::query()->where('role', 'teacher');
+
+        if ($this->academicScope->isRestricted($user)) {
+            $teachers->whereHas(
+                'taughtSubjectAssignments.subject',
+                fn ($subjects) => $subjects->whereIn('department_id', $departmentIds)
+            );
+        }
+
         $stats = [
-            'total_students'    => Student::count(),
-            'active_students'   => Student::where('status', 'active')->count(),
-            'total_teachers'    => User::where('role', 'teacher')->count(),
-            'total_programs'    => Program::count(),
-            'total_enrollments' => Enrollment::count(),
-            'total_faculties'   => Faculty::count(),
-            'total_departments' => Department::count(),
+            'total_students'    => (clone $students)->count(),
+            'active_students'   => (clone $students)->where('status', 'active')->count(),
+            'total_teachers'    => $teachers->count(),
+            'total_programs'    => $programs->count(),
+            'total_enrollments' => $enrollments->count(),
+            'total_faculties'   => $faculties->count(),
+            'total_departments' => $departments->count(),
         ];
 
-        $enrollmentsByFaculty = Faculty::withCount('enrollments')
+        $enrollmentsByFaculty = $faculties->withCount([
+            'enrollments' => fn ($facultyEnrollments) => $this->academicScope->applyToDepartmentRelation(
+                $facultyEnrollments,
+                $user,
+                'program.department'
+            ),
+        ])
             ->orderBy('name')
             ->get()
             ->map(fn($faculty) => [
@@ -37,12 +64,12 @@ class AdminDashboardController extends Controller
             ]);
 
         $monthlyNewStudents = collect(range(5, 0))
-            ->map(function (int $monthsAgo) {
+            ->map(function (int $monthsAgo) use ($students) {
                 $monthStart = now()->startOfMonth()->subMonths($monthsAgo);
 
                 return [
                     'month' => $monthStart->copy()->locale('fr')->translatedFormat('M Y'),
-                    'count' => Student::query()
+                    'count' => (clone $students)
                         ->where('created_at', '>=', $monthStart)
                         ->where('created_at', '<', $monthStart->copy()->addMonth())
                         ->count(),
@@ -50,7 +77,7 @@ class AdminDashboardController extends Controller
             })
             ->values();
 
-        $recentStudents = Student::with(['user', 'department.faculty', 'enrollments.faculty'])
+        $recentStudents = $students->with(['user', 'department.faculty', 'enrollments.faculty'])
             ->orderBy('created_at', 'desc')
             ->take(5)
             ->get();

@@ -3,7 +3,7 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, useForm } from '@inertiajs/react';
 import { FormEvent, useEffect, useState } from 'react';
-import { Building2, Save, Wallet } from 'lucide-react';
+import { Building2, FileCheck2, Plus, Save, Trash2, Wallet } from 'lucide-react';
 
 // Contrat TypeScript : AcademicYear — décrire uniquement les champs réellement exploités par cet écran.
 type AcademicYear = {
@@ -47,6 +47,7 @@ type PlatformSettings = {
     platform_tagline?: string;
     logo_url?: string | null;
     emblem_url?: string | null;
+    admission_required_documents?: string[];
 };
 
 // Contrat TypeScript : Props — décrire uniquement les champs réellement exploités par cet écran.
@@ -177,6 +178,9 @@ export default function SettingsIndex({ platformSettings = {}, departments = [],
         remove_logo: false,
         remove_emblem: false,
     });
+    const admissionRequirementsForm = useForm({
+        admission_required_documents: platformSettings.admission_required_documents ?? [],
+    });
 
     // Effet React : synchroniser l’état de l’écran avec ses dépendances et nettoyer les ressources temporaires.
     useEffect(() => {
@@ -194,6 +198,13 @@ export default function SettingsIndex({ platformSettings = {}, departments = [],
         });
     }, [platformSettings]);
 
+    useEffect(() => {
+        admissionRequirementsForm.setData(
+            'admission_required_documents',
+            platformSettings.admission_required_documents ?? [],
+        );
+    }, [platformSettings.admission_required_documents]);
+
     const selectedDepartment = departments.find(department => String(department.id) === departmentId);
     const selectedYear = academicYears.find(year => String(year.id) === academicYearId);
     const selectedSchedule = selectedDepartment?.fee_schedules.find(schedule => String(schedule.academic_year_id) === academicYearId);
@@ -201,6 +212,17 @@ export default function SettingsIndex({ platformSettings = {}, departments = [],
     const savePlatform = (event: FormEvent) => {
         event.preventDefault();
         post(route('admin.settings.platform.update'), { preserveScroll: true, forceFormData: true });
+    };
+
+    const saveAdmissionRequirements = (event: FormEvent) => {
+        event.preventDefault();
+        admissionRequirementsForm.put(route('admin.settings.admissions.documents.update'), { preserveScroll: true });
+    };
+
+    const admissionRequirementError = (index?: number): string | undefined => {
+        const key = index === undefined ? 'admission_required_documents' : `admission_required_documents.${index}`;
+        const message = Object.entries(admissionRequirementsForm.errors).find(([errorKey]) => errorKey === key)?.[1];
+        return typeof message === 'string' ? message : undefined;
     };
 
     return (
@@ -247,6 +269,69 @@ export default function SettingsIndex({ platformSettings = {}, departments = [],
                                 </label>
                             </div>
                             <div className="sm:col-span-2"><button disabled={processing} className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-800 disabled:opacity-50 sm:w-auto"><Save className="h-4 w-4" />Enregistrer les informations</button></div>
+                        </form>
+                    </section>
+
+                    <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+                        <div className="mb-5 flex items-start gap-3 sm:items-center">
+                            <span className="rounded-xl bg-blue-50 p-2.5 text-blue-700"><FileCheck2 className="h-5 w-5" /></span>
+                            <div className="min-w-0">
+                                <h2 className="break-words font-bold text-slate-900">Pièces obligatoires pour les admissions</h2>
+                                <p className="break-words text-sm text-slate-500">Ces pièces s’appliquent à toutes les filières. Une candidature peut être enregistrée incomplète, mais elle ne pourra pas être acceptée avant le dépôt et la vérification de chaque pièce.</p>
+                            </div>
+                        </div>
+                        <form onSubmit={saveAdmissionRequirements} className="space-y-4">
+                            <div className="space-y-3">
+                                {admissionRequirementsForm.data.admission_required_documents.map((document, index) => (
+                                    <div key={index} className="flex items-start gap-2">
+                                        <div className="min-w-0 flex-1">
+                                            <input
+                                                required
+                                                minLength={2}
+                                                maxLength={100}
+                                                value={document}
+                                                onChange={event => admissionRequirementsForm.setData(
+                                                    'admission_required_documents',
+                                                    admissionRequirementsForm.data.admission_required_documents.map((item, itemIndex) => itemIndex === index ? event.target.value : item),
+                                                )}
+                                                className={fieldClass}
+                                                aria-label={`Pièce obligatoire ${index + 1}`}
+                                            />
+                                            {admissionRequirementError(index) && <span className="mt-1 block text-xs text-red-600">{admissionRequirementError(index)}</span>}
+                                        </div>
+                                        <button
+                                            type="button"
+                                            disabled={admissionRequirementsForm.data.admission_required_documents.length <= 1}
+                                            onClick={() => admissionRequirementsForm.setData(
+                                                'admission_required_documents',
+                                                admissionRequirementsForm.data.admission_required_documents.filter((_, itemIndex) => itemIndex !== index),
+                                            )}
+                                            className="mt-1 rounded-lg border border-slate-200 p-2 text-slate-500 hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-40"
+                                            aria-label={`Retirer ${document}`}
+                                        >
+                                            <Trash2 className="h-4 w-4" />
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+                            {admissionRequirementError() && <p className="text-sm text-red-600">{admissionRequirementError()}</p>}
+                            <div className="flex flex-wrap gap-2">
+                                <button
+                                    type="button"
+                                    disabled={admissionRequirementsForm.data.admission_required_documents.length >= 20}
+                                    onClick={() => admissionRequirementsForm.setData(
+                                        'admission_required_documents',
+                                        [...admissionRequirementsForm.data.admission_required_documents, ''],
+                                    )}
+                                    className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+                                >
+                                    <Plus className="h-4 w-4" /> Ajouter une pièce
+                                </button>
+                                <button disabled={admissionRequirementsForm.processing} className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+                                    <Save className="h-4 w-4" />
+                                    {admissionRequirementsForm.processing ? 'Enregistrement…' : 'Enregistrer les pièces'}
+                                </button>
+                            </div>
                         </form>
                     </section>
 

@@ -5,7 +5,17 @@
 
 **Date de l’audit :** 2 décembre 2026
 
-**Dernière évolution — 1er décembre 2026 :** la marque universitaire compacte du shell et du portail est légèrement agrandie (48 px) afin de mieux équilibrer le logo et le nom de l’établissement.
+**Dernière évolution — 2 décembre 2026 :** les admins peuvent créer un responsable de département directement dans « Périmètres académiques » en saisissant son nom, son e-mail et son département. Le compte actif reçoit le rôle et les permissions de revue des admissions, son scope est affecté immédiatement, et l’admin reçoit un mot de passe temporaire à transmettre par un canal sécurisé. Le compte exige la vérification de l’adresse e-mail et le changement du mot de passe à la première connexion ; la livraison du lien nécessite un transport e-mail configuré.
+
+**Dernière évolution — 2 décembre 2026 :** la sidebar filtre ses liens selon les permissions effectives du compte. Les responsables ne voient plus les entrées administratives menant à des pages auxquelles leur rôle n’a pas accès.
+
+**Dernière évolution — 2 décembre 2026 :** les périmètres des responsables de faculté/département sont désormais appliqués aux dossiers étudiants, aux groupes, maquettes, enseignements, enseignants, notes et au tableau de bord. Une page réservée aux admins permet d’attribuer ces périmètres ; les modifications sont journalisées et, sans affectation, les responsables concernés n’obtiennent aucune donnée dans ces modules. Admin et scolarité conservent l’accès global.
+
+**Contrôle complémentaire — 2 décembre 2026 :** les 84 routes admin possèdent un contrôle de rôle, puis une permission ou une restriction explicite de rôle. L’audit a aussi corrigé l’absence du trait Sanctum sur le modèle utilisateur : les jetons personnels fonctionnent maintenant, tandis que les routes API étudiantes restent réservées à l’admin. L’endpoint de profil API ne renvoie que l’utilisateur authentifié ; des tests couvrent les jetons admin et le refus d’un étudiant.
+
+**Intégrité admission/inscription — 2 décembre 2026 :** un étudiant ne peut plus supprimer lui-même son compte et effacer en cascade son dossier et ses inscriptions. Le contrôle applicatif explique le refus ; la clé étrangère PostgreSQL interdit aussi la suppression du compte lié. L’archivage administratif conserve l’historique.
+
+**Évolution précédente — 2 décembre 2026 :** l’emblème de la marque universitaire est agrandi à 64 px dans la sidebar ; sa taille sur le portail reste inchangée.
 
 **Évolution précédente — 1er décembre 2026 :** les dates de début et de fin des années universitaires s’affichent désormais au format lisible `JJ/MM/AAAA`, tout en conservant la sérialisation ISO dans les données.
 
@@ -19,11 +29,11 @@
 
 **Estimation générale :** 45 à 50 % du cahier des charges fonctionnel global.
 
-**Dernière validation — 2 décembre 2026 :** suite complète réussie : 88 tests et 833 assertions ; `npm run build` réussi (TypeScript, client Vite et SSR).
+**Dernières validations — 2 décembre 2026 :** 57 migrations appliquées sur PostgreSQL ; suite complète : 108 tests et 1 164 assertions. `npm run build` réussi (TypeScript, client Vite et SSR).
 
-**Socle des permissions :** migrations rôles/permissions/scopes appliquées, seeder disponible, middleware de permission actif, policy étudiant limitée par département/faculté/campus et tests verticaux/horizontaux ajoutés.
+**Socle des permissions :** migrations rôles/permissions/scopes appliquées, seeder et middleware actifs. Les responsables académiques sont limités à leurs facultés/départements ; les responsables de département voient et examinent seulement les admissions de leur périmètre. La scolarité et les comptes admin conservent l’accès global. Les autres rôles restent contrôlés par leurs permissions métier. Les fichiers privés Laravel exigent une signature.
 
-**Base locale vérifiée :** PostgreSQL, 55 migrations appliquées jusqu’à `2026_12_01_000004_add_identity_fields_to_admissions` ; `php artisan migrate` confirme qu’il n’y a rien à migrer.
+**Base locale vérifiée :** PostgreSQL, 57 migrations appliquées jusqu’à `2026_12_02_000002_add_department_review_to_admissions` ; les admissions déjà finales sont conservées comme historiques.
 
 ## 1. Synthèse technique
 
@@ -45,17 +55,18 @@
 ### Inventaire du dépôt
 
 - 34 modèles Eloquent
-- 40 contrôleurs
-- 56 pages React
-- 55 migrations
-- 31 fichiers de tests
-- 93 routes déclarées lors du dernier inventaire global
+- 43 contrôleurs
+- 58 pages React
+- 57 migrations
+- 35 fichiers de tests
+- 144 routes (dont 84 routes admin, protégées par permission ou rôle explicite)
 
 ### Validation actuelle
 
-- Suite complète : 88 tests réussis, 833 assertions (2 décembre 2026)
+- PostgreSQL 18.6 de test : 57 migrations exécutées
+- Suite complète sur PostgreSQL de test : 108 tests réussis, 1 164 assertions (2 décembre 2026)
 - Build TypeScript, Vite client et SSR réussis
-- 55 migrations locales appliquées ; `php artisan migrate` indique qu’il n’y a rien à migrer
+- 57 migrations locales appliquées ; `php artisan migrate` indique qu’il n’y a rien à migrer
 
 ## 2. État d’avancement estimé
 
@@ -91,6 +102,7 @@
 - Confirmation de mot de passe
 - Vérification d’e-mail
 - Mot de passe temporaire imposé à la première connexion
+- Création admin des responsables de département avec affectation du scope, permissions d’admission et vérification d’e-mail
 - Récupération administrative du compte
 - Définition initiale du mot de passe et réinitialisation autonome par lien e-mail à usage unique pour étudiants et enseignants
 - Vérification de l’adresse e-mail lors de la définition/réinitialisation du mot de passe
@@ -161,8 +173,16 @@ Fichiers principaux :
 - Enregistrement d’une candidature
 - Information générale du candidat
 - Filière et niveau souhaités
+- Filière exigée pour orienter une nouvelle candidature vers le département concerné
 - Téléversement des pièces
 - Statut de vérification des pièces
+- Exigences globales configurables par l’administration (par défaut : diplôme/relevé et acte de naissance)
+- Candidature enregistrable incomplète ; acceptation et conversion bloquées jusqu’au dépôt et à la vérification des pièces requises
+- Changements d’exigences appliqués aux admissions existantes non converties
+- Fichiers conservés en stockage privé, avec liens temporaires signés
+- Examen du responsable de département, limité à ses affectations, avant la décision finale de la scolarité
+- Refus définitif à chaque niveau, avec motif obligatoire et journal d’audit
+- Admissions déjà finales conservées sans réexamen lors du déploiement du circuit
 - Décision acceptée/refusée/en étude/pièces complémentaires
 - Motif et auteur de décision
 - Conversion unique candidature admise vers étudiant
@@ -271,21 +291,23 @@ Présent :
 - Rôle simple
 - Compte actif
 - Changement obligatoire du mot de passe
-- Policy étudiant limitée
+- Permissions fines et policies
+- Périmètres faculté/département appliqués aux modules académiques et étudiants
+- Attribution des périmètres réservée aux admins
+- Tableau de bord filtré pour les responsables académiques
+- Routes API étudiantes réservées au rôle admin
 - Middleware de rôle
 
 Absent ou incomplet :
 
-- Permissions fines
 - Rôles multiples
-- Périmètres campus/faculté/département
-- Règles sur les dossiers sensibles
-- Tests d’accès horizontal/vertical
+- Scopes de jetons API Sanctum (les routes API étudiantes actuelles restent réservées à l’admin)
+- Règles spécifiques aux futurs modules RH, bibliothèque et audit
+- Vérification complète des parcours d’administration et des opérations sensibles restantes
 - MFA
 - Limitation avancée des tentatives
 - Rotation de secrets
 - Gestion des sessions privilégiées
-- Scopes API Sanctum
 
 ### 4.2 Données institutionnelles
 
@@ -525,17 +547,19 @@ Risque : incohérence des clés étrangères, erreurs de migration, difficulté 
 
 Action : choisir une convention unique avant les nouveaux modules majeurs.
 
+Recommandation provisoire : ne pas convertir les clés existantes en bloc. Conserver leurs types actuels, utiliser `$table->id()` pour les nouvelles tables par défaut et ajouter un UUID public distinct seulement si une API doit exposer un identifiant opaque. La stratégie reste à valider avant une migration générale.
+
 ### R2 — Permissions insuffisantes
 
-Le rôle seul ne tient pas compte du campus, de la faculté, du département, de l’étudiant ou de l’état du processus.
+Les permissions et les périmètres faculté/département sont maintenant appliqués aux principaux écrans académiques et étudiants. Les autres domaines restent contrôlés par leurs permissions ; ils devront recevoir des périmètres propres si les règles métier l’exigent.
 
-Action : mettre en place permissions, scopes et policies Laravel testées.
+Action : poursuivre l’audit des domaines non couverts, des API et des opérations d’administration restantes.
 
 ### R3 — Fichiers sensibles
 
 Les pièces de dossier ne sont pas encore sécurisées de bout en bout.
 
-Action : stockage privé, checksum, taille/type, antivirus, URL temporaires, rétention et audit.
+Action : les pièces d’admission bénéficient maintenant du stockage privé, d’un checksum, de contrôles de taille/type, de liens signés temporaires et d’audit ; antivirus et politique de rétention restent à définir.
 
 ### R4 — Audit incomplet
 
@@ -551,7 +575,7 @@ Action : états, événements, allocations, refunds, rectifications motivées.
 
 ### R6 — Couverture des tests à consolider
 
-La suite complète a réussi le 2 décembre 2026 : 88 tests et 833 assertions, sans échec. Ce résultat valide les scénarios présents dans la suite, mais ne garantit pas une couverture exhaustive des parcours métier.
+La suite complète sur PostgreSQL a réussi le 2 décembre 2026 : 108 tests et 1 164 assertions. Ces résultats valident les scénarios présents dans la suite, mais ne garantissent pas une couverture exhaustive des parcours métier.
 
 Action : conserver les tests de régression et compléter la couverture des règles métier et des cas d’accès limites.
 
@@ -567,23 +591,26 @@ Absence de CI/CD, restauration, supervision, objectifs de disponibilité, charge
 - pagination administrative validée
 - relation groupe étudiant chargée dans le dashboard
 - test étudiant/groupe validé
-- suite complète validée : 88 tests, 833 assertions (2 décembre 2026)
+- suite complète validée : 108 tests, 1 164 assertions (2 décembre 2026)
 - migration RBAC appliquée
-- permissions et périmètres étudiants testés
+- permissions, périmètres étudiants/académiques et affectations de scope testés
 
 
 ## Priorité 2 — Vérifier la fiabilité des migrations et des accès (en cours)
 
-- Exécuter toutes les migrations de bout en bout sur une base PostgreSQL vierge.
-- Vérifier les contraintes, suppressions et historiques sur cette base.
-- Auditer les écarts éventuels entre migrations, modèles et écrans.
-- Vérifier les routes et les périmètres d’accès par rôle, campus, faculté et département.
-- Décider d’une convention UUID/entiers avant toute extension majeure.
+- [x] Exécuter les migrations sur PostgreSQL : 57 migrations appliquées (2 décembre 2026).
+- [x] Exécuter la suite complète : 108 tests et 1 164 assertions, dont les tests d’accès, de périmètre, d’intégrité d’inscription, du circuit d’admission et de création des responsables départementaux (2 décembre 2026).
+- [x] Vérifier la suppression d’un compte étudiant : refus applicatif et contrainte FK testée ; l’archivage administratif conserve l’historique.
+- [ ] Vérifier plus largement les contraintes, suppressions et historiques métier sur PostgreSQL.
+- [ ] Auditer les écarts éventuels entre migrations, modèles et écrans.
+- [x] Auditer les routes et appliquer les périmètres faculté/département aux principales données académiques et étudiantes ; 144 routes recensées, 84 routes admin protégées par permission ou rôle.
+- [x] Vérifier les gardes des routes admin et API : aucun accès admin sans contrôle explicite ; API étudiants admin uniquement, profil limité à l’utilisateur connecté.
+- [ ] Décider d’une convention UUID/entiers avant toute extension majeure.
 
 Critères de sortie :
 
-- suite complète verte (état vérifié : 88 tests, 833 assertions, le 2 décembre 2026)
-- aucune migration manquante sur une base neuve
+- suite complète verte (108 tests, 1 164 assertions sur PostgreSQL le 2 décembre 2026)
+- aucune migration manquante sur la base de développement (57/57 validées le 2 décembre 2026)
 - aucune erreur de relation Eloquent
 - aucun accès interdit qui contredit les rôles
 
@@ -601,9 +628,9 @@ La vérification exhaustive de la couverture des routes et des périmètres rest
 Terminer :
 
 - préinscription
-- pièces obligatoires configurables
+- pièces obligatoires configurables — liste globale administrable, avec contrôle d’acceptation/conversion et application aux admissions existantes non converties (livré le 2 décembre 2026)
 - vérification des dossiers
-- décisions multi-niveaux
+- décisions multi-niveaux — responsable de département puis décision finale de la scolarité ; les refus sont définitifs et motivés (livré le 2 décembre 2026)
 - création effective d’étudiant depuis l’admission
 - matricule stable
 - réinscription annuelle
