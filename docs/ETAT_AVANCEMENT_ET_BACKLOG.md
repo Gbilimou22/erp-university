@@ -3,7 +3,7 @@
 
 # État d’avancement et backlog — University ERP
 
-**Date de l’audit :** 1er décembre 2026
+**Date de l’audit :** 2 décembre 2026
 
 **Dernière évolution — 1er décembre 2026 :** la marque universitaire compacte du shell et du portail est légèrement agrandie (48 px) afin de mieux équilibrer le logo et le nom de l’établissement.
 
@@ -19,11 +19,11 @@
 
 **Estimation générale :** 45 à 50 % du cahier des charges fonctionnel global.
 
-**Dernière validation :** 62 tests réussis sur 62, avec 615 assertions ; build TypeScript/Vite client et SSR réussi.
+**Dernière validation — 2 décembre 2026 :** suite complète réussie : 88 tests et 833 assertions ; `npm run build` réussi (TypeScript, client Vite et SSR).
 
-**Priorité 2 — Permissions et périmètres :** migrations rôles/permissions/scopes appliquées, seeder disponible, middleware de permission actif, policy étudiant limitée par département/faculté/campus et tests verticaux/horizontaux ajoutés.
+**Socle des permissions :** migrations rôles/permissions/scopes appliquées, seeder disponible, middleware de permission actif, policy étudiant limitée par département/faculté/campus et tests verticaux/horizontaux ajoutés.
 
-**Base locale vérifiée :** PostgreSQL, 48 migrations locales appliquées jusqu’à la migration `2026_11_18_000002_link_enrollment_to_admission`.
+**Base locale vérifiée :** PostgreSQL, 55 migrations appliquées jusqu’à `2026_12_01_000004_add_identity_fields_to_admissions` ; `php artisan migrate` confirme qu’il n’y a rien à migrer.
 
 ## 1. Synthèse technique
 
@@ -47,16 +47,15 @@
 - 34 modèles Eloquent
 - 40 contrôleurs
 - 56 pages React
-- 48 migrations
-- 20 fichiers de tests
+- 55 migrations
+- 31 fichiers de tests
 - 93 routes déclarées lors du dernier inventaire global
 
 ### Validation actuelle
 
-- Build TypeScript/Vite client réussi
-- Build SSR réussi
-- Migrations locales appliquées
-- Suite complète : 54 tests réussis, 2 tests en échec, 488 assertions
+- Suite complète : 88 tests réussis, 833 assertions (2 décembre 2026)
+- Build TypeScript, Vite client et SSR réussis
+- 55 migrations locales appliquées ; `php artisan migrate` indique qu’il n’y a rien à migrer
 
 ## 2. État d’avancement estimé
 
@@ -550,16 +549,11 @@ Les notes, frais et paiements sont liés, mais les règles de correction, annula
 
 Action : états, événements, allocations, refunds, rectifications motivées.
 
-### R6 — Tests insuffisants
+### R6 — Couverture des tests à consolider
 
-Résultat actuel : 54 réussis sur 56.
+La suite complète a réussi le 2 décembre 2026 : 88 tests et 833 assertions, sans échec. Ce résultat valide les scénarios présents dans la suite, mais ne garantit pas une couverture exhaustive des parcours métier.
 
-Échecs connus :
-
-1. pagination des matières : 15 éléments reçus au lieu de 20 attendus
-2. relation `class_group.code` absente dans le tableau étudiant testé
-
-Action : corriger le chargement des relations, vérifier les paginations et augmenter la couverture.
+Action : conserver les tests de régression et compléter la couverture des règles métier et des cas d’accès limites.
 
 ### R7 — Production non prête
 
@@ -573,59 +567,34 @@ Absence de CI/CD, restauration, supervision, objectifs de disponibilité, charge
 - pagination administrative validée
 - relation groupe étudiant chargée dans le dashboard
 - test étudiant/groupe validé
-- suite complète validée : 62 tests, 615 assertions
+- suite complète validée : 88 tests, 833 assertions (2 décembre 2026)
 - migration RBAC appliquée
 - permissions et périmètres étudiants testés
 
 
-## Priorité 2 — Fiabiliser les rôles et permissions
+## Priorité 2 — Vérifier la fiabilité des migrations et des accès (en cours)
 
-- Corriger les deux tests rouges
-- Corriger la pagination matières
-- Charger les relations de groupe dans les dashboards étudiant
-- Vérifier toutes les routes avec une base PostgreSQL neuve
-- Exécuter les migrations de bout en bout sur une base vierge
-- Vérifier les contraintes, suppressions et historiques
-- Corriger les écarts entre migrations, modèles et écrans
-- Unifier UUID/entiers avant toute extension
+- Exécuter toutes les migrations de bout en bout sur une base PostgreSQL vierge.
+- Vérifier les contraintes, suppressions et historiques sur cette base.
+- Auditer les écarts éventuels entre migrations, modèles et écrans.
+- Vérifier les routes et les périmètres d’accès par rôle, campus, faculté et département.
+- Décider d’une convention UUID/entiers avant toute extension majeure.
 
 Critères de sortie :
 
-- 100 % des tests principaux verts
+- suite complète verte (état vérifié : 88 tests, 833 assertions, le 2 décembre 2026)
 - aucune migration manquante sur une base neuve
 - aucune erreur de relation Eloquent
 - aucun accès interdit qui contredit les rôles
 
-### Priorité 2 — Rôles et permissions — terminée sur le socle
+### Socle rôles et permissions — déjà livré
 
-Créer :
+- Rôles et permissions Laravel avec seeder.
+- Middleware de permission actif.
+- Scopes campus/faculté/département et policy étudiant.
+- Tests d’accès verticaux et horizontaux.
 
-- administrateur système
-- direction/scolarité
-- responsable faculté
-- responsable département
-- enseignant
-- finance/comptabilité
-- bibliothécaire
-- étudiant
-- parent/tuteur
-- auditeur
-- RH/personnel
-
-Implémenter :
-
-- permissions Laravel
-- politiques métier
-- scopes campus/faculté/département
-- filtres serveur obligatoires
-- tests d’accès horizontal
-- tests d’accès vertical
-
-Critères de sortie :
-
-- aucun contrôle reposant uniquement sur le champ role
-- chaque lecture/écriture passe une policy
-- les données hors périmètre retournent 403
+La vérification exhaustive de la couverture des routes et des périmètres reste incluse dans la priorité 2 ci-dessus.
 
 ## Priorité 3 — Admission jusqu’à l’inscription
 
