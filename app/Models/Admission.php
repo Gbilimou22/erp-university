@@ -18,12 +18,17 @@ class Admission extends Model
         'candidate_first_name', 'candidate_last_name', 'email', 'phone',
         'birth_date', 'birth_place', 'desired_program_id', 'desired_level',
         'status', 'decision', 'decision_reason', 'decided_by', 'decided_at', 'student_id',
+        'department_review_status', 'department_review_reason', 'department_reviewed_by', 'department_reviewed_at',
     ];
 
     // Rôle de la méthode : casts — effectue le traitement métier propre à casts.
     protected function casts(): array
     {
-        return ['birth_date' => 'date', 'decided_at' => 'datetime'];
+        return [
+            'birth_date' => 'date',
+            'decided_at' => 'datetime',
+            'department_reviewed_at' => 'datetime',
+        ];
     }
 
     // Rôle de la méthode : program — effectue le traitement métier propre à program.
@@ -36,6 +41,11 @@ class Admission extends Model
     public function decidedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'decided_by');
+    }
+
+    public function departmentReviewedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'department_reviewed_by');
     }
 
     // Rôle de la méthode : student — effectue le traitement métier propre à student.

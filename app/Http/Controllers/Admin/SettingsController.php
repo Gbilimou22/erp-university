@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AcademicYear;
 use App\Models\Department;
 use App\Models\PlatformSetting;
+use App\Services\AdmissionDocumentRequirements;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -22,9 +23,10 @@ use Throwable;
 class SettingsController extends Controller
 {
     // Rôle de la méthode : index — charge les données nécessaires à la vue avec les filtres et la pagination attendus.
-    public function index(): Response
+    public function index(AdmissionDocumentRequirements $documentRequirements): Response
     {
         $platformSettings = PlatformSetting::query()->pluck('value', 'key')->all();
+        $platformSettings[AdmissionDocumentRequirements::SETTING_KEY] = $documentRequirements->all();
         $platformSettings['logo_url'] = !empty($platformSettings['logo_path'])
             ? Storage::disk('public')->url($platformSettings['logo_path'])
             : null;
@@ -103,6 +105,30 @@ class SettingsController extends Controller
         }
 
         return back()->with('success', 'Informations de la plateforme mises à jour.');
+    }
+
+    public function updateAdmissionDocumentRequirements(
+        Request $request,
+        AdmissionDocumentRequirements $documentRequirements,
+    ): RedirectResponse {
+        $documents = $request->input(AdmissionDocumentRequirements::SETTING_KEY);
+        if (is_array($documents)) {
+            $request->merge([
+                AdmissionDocumentRequirements::SETTING_KEY => array_map(
+                    fn ($document) => is_string($document) ? trim($document) : $document,
+                    $documents,
+                ),
+            ]);
+        }
+
+        $validated = $request->validate([
+            AdmissionDocumentRequirements::SETTING_KEY => ['required', 'array', 'min:1', 'max:20'],
+            AdmissionDocumentRequirements::SETTING_KEY.'.*' => ['required', 'string', 'min:2', 'max:100', 'distinct:ignore_case'],
+        ]);
+
+        $documentRequirements->save($validated[AdmissionDocumentRequirements::SETTING_KEY]);
+
+        return back()->with('success', 'Pièces obligatoires d’admission enregistrées.');
     }
 
     // Rôle de la méthode : saveDepartmentFeeSchedule — sauvegarde les informations validées liées à cette opération.

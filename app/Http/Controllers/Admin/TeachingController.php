@@ -11,6 +11,7 @@ use App\Models\Faculty;
 use App\Models\Subject;
 use App\Models\User;
 use App\Models\SubjectTeacherAssignment;
+use App\Services\AcademicScope;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -20,15 +21,32 @@ use Inertia\Response;
 // Rôle de la classe : TeachingController — encapsuler uniquement les responsabilités propres à ce domaine.
 class TeachingController extends Controller
 {
+    public function __construct(private AcademicScope $academicScope)
+    {
+    }
+
     // Rôle de la méthode : index — charge les données nécessaires à la vue avec les filtres et la pagination attendus.
     public function index(): Response
     {
+        $user = request()->user();
+        $courseUnits = $this->academicScope->applyToCourseUnits(CourseUnit::query(), $user);
+        if ($this->academicScope->isRestricted($user)) {
+            $courseUnits->withCount([
+                'subjects' => fn ($subjects) => $subjects->whereIn('department_id', $this->academicScope->departmentIds($user)),
+            ]);
+        } else {
+            $courseUnits->withCount('subjects');
+        }
+
         return Inertia::render('Admin/Teaching/Index', [
-            'faculties' => Faculty::query()->orderBy('name')->get(['id', 'name', 'code']),
-            'departments' => Department::query()->orderBy('name')->get(['id', 'faculty_id', 'name', 'code']),
-            'courseUnits' => CourseUnit::query()->with('faculty:id,name,code')->withCount('subjects')
+            'faculties' => $this->academicScope->applyToFacultyColumn(Faculty::query(), $user)
+                ->orderBy('name')->get(['id', 'name', 'code']),
+            'departments' => $this->academicScope->applyToDepartmentColumn(Department::query(), $user, 'id')
+                ->orderBy('name')->get(['id', 'faculty_id', 'name', 'code']),
+            'courseUnits' => $courseUnits->with('faculty:id,name,code')
                 ->orderBy('name')->paginate(20)->withQueryString(),
-            'courseUnitOptions' => CourseUnit::query()->orderBy('name')->get(['id', 'faculty_id', 'code', 'name']),
+            'courseUnitOptions' => $this->academicScope->applyToCourseUnits(CourseUnit::query(), $user)
+                ->orderBy('name')->get(['id', 'faculty_id', 'code', 'name']),
         ]);
     }
 
@@ -36,9 +54,11 @@ class TeachingController extends Controller
     public function subjects(): Response
     {
         return Inertia::render('Admin/Teaching/Subjects', [
-            'departments' => Department::query()->orderBy('name')->get(['id', 'faculty_id', 'name', 'code']),
-            'courseUnits' => CourseUnit::query()->orderBy('name')->get(['id', 'faculty_id', 'code', 'name', 'credits']),
-            'subjects' => Subject::query()->with([
+            'departments' => $this->academicScope->applyToDepartmentColumn(Department::query(), request()->user(), 'id')
+                ->orderBy('name')->get(['id', 'faculty_id', 'name', 'code']),
+            'courseUnits' => $this->academicScope->applyToCourseUnits(CourseUnit::query(), request()->user())
+                ->orderBy('name')->get(['id', 'faculty_id', 'code', 'name', 'credits']),
+            'subjects' => $this->academicScope->applyToDepartmentColumn(Subject::query(), request()->user())->with([
                 'courseUnit:id,faculty_id,code,name,credits',
                 'courseUnit.faculty:id,name,code',
                 'department:id,name,code',
@@ -50,13 +70,27 @@ class TeachingController extends Controller
     public function assignments(): Response
     {
         $years = AcademicYear::query()->orderByDesc('start_date')->get(['id', 'name', 'is_current']);
+        $user = request()->user();
+        $teachers = User::query()->where('role', 'teacher');
+        if ($this->academicScope->isRestricted($user)) {
+            $departmentIds = $this->academicScope->departmentIds($user);
+            if ($departmentIds->isEmpty()) {
+                $teachers->whereRaw('1 = 0');
+            } else {
+                $teachers->whereDoesntHave(
+                    'taughtSubjectAssignments.subject',
+                    fn ($query) => $query->whereNotIn('department_id', $departmentIds)
+                );
+            }
+        }
 
         return Inertia::render('Admin/Teaching/Assignments', [
             'academicYears' => $years,
             'currentYearId' => $years->firstWhere('is_current', true)?->id ?? $years->first()?->id,
-            'teachers' => User::query()->where('role', 'teacher')->where('is_active', true)->orderBy('name')->get(['id', 'name', 'email']),
-            'subjectOptions' => Subject::query()->orderBy('name')->get(['id', 'code', 'name']),
-            'subjects' => Subject::query()->with(['courseUnit:id,code,name', 'teachers:id,name,email'])
+            'teachers' => $teachers->where('is_active', true)->orderBy('name')->get(['id', 'name', 'email']),
+            'subjectOptions' => $this->academicScope->applyToDepartmentColumn(Subject::query(), $user)->orderBy('name')->get(['id', 'code', 'name']),
+            'subjects' => $this->academicScope->applyToDepartmentColumn(Subject::query(), $user)
+                ->with(['courseUnit:id,code,name', 'teachers:id,name,email'])
                 ->orderBy('name')->paginate(20)->withQueryString(),
         ]);
     }
@@ -75,6 +109,19 @@ class TeachingController extends Controller
             ],
             'academic_year_id' => ['required', 'exists:academic_years,id'],
         ]);
+        $subject = Subject::query()->findOrFail($data['subject_id']);
+        abort_unless($this->academicScope->allowsDepartment($request->user(), $subject->department_id), 404);
+        $teacher = User::query()->findOrFail($data['teacher_id']);
+        if ($this->academicScope->isRestricted($request->user())) {
+            $departmentIds = $this->academicScope->departmentIds($request->user());
+            abort_unless(
+                $departmentIds->isNotEmpty()
+                    && ! $teacher->taughtSubjectAssignments()
+                        ->whereHas('subject', fn ($subjects) => $subjects->whereNotIn('department_id', $departmentIds))
+                        ->exists(),
+                404
+            );
+        }
         SubjectTeacherAssignment::create($data);
 
         return back()->with('success', 'Enseignant affecté à cette matière pour l’année sélectionnée.');
@@ -83,6 +130,8 @@ class TeachingController extends Controller
     // Rôle de la méthode : destroyAssignment — protège les données historiques puis applique l’archivage autorisé.
     public function destroyAssignment(Request $request, Subject $subject, User $teacher): RedirectResponse
     {
+        abort_unless($this->academicScope->allowsDepartment($request->user(), $subject->department_id), 404);
+
         $data = $request->validate(['academic_year_id' => ['required', 'exists:academic_years,id']]);
         $assignment = SubjectTeacherAssignment::query()
             ->where('subject_id', $subject->id)
@@ -110,6 +159,7 @@ class TeachingController extends Controller
             'name' => ['required', 'string', 'max:150'],
             'credits' => ['required', 'integer', 'min:1', 'max:60'],
         ]);
+        abort_unless($this->academicScope->allowsFaculty($request->user(), $data['faculty_id']), 404);
         CourseUnit::create([...$data, 'code' => strtoupper($data['code'])]);
 
         return back()->with('success', 'Unité d’enseignement créée.');
@@ -118,12 +168,15 @@ class TeachingController extends Controller
     // Rôle de la méthode : updateCourseUnit — applique une modification validée tout en préservant les données reliées.
     public function updateCourseUnit(Request $request, CourseUnit $courseUnit): RedirectResponse
     {
+        abort_unless($this->academicScope->allowsFaculty($request->user(), $courseUnit->faculty_id), 404);
+
         $data = $request->validate([
             'faculty_id' => ['required', 'exists:faculties,id'],
             'code' => ['required', 'string', 'max:30', 'alpha_dash', Rule::unique('course_units', 'code')->ignore($courseUnit->id)],
             'name' => ['required', 'string', 'max:150'],
             'credits' => ['required', 'integer', 'min:1', 'max:60'],
         ]);
+        abort_unless($this->academicScope->allowsFaculty($request->user(), $data['faculty_id']), 404);
 
         if ($courseUnit->curriculumSemesters()->whereHas('curriculum.program.department', fn ($query) => $query->where('faculty_id', '!=', $data['faculty_id']))->exists()) {
             return back()->withErrors(['faculty_id' => 'Retirez d’abord cette UE des maquettes rattachées à sa faculté actuelle.']);
@@ -136,6 +189,8 @@ class TeachingController extends Controller
     // Rôle de la méthode : destroyCourseUnit — protège les données historiques puis applique l’archivage autorisé.
     public function destroyCourseUnit(CourseUnit $courseUnit): RedirectResponse
     {
+        abort_unless($this->academicScope->allowsFaculty(request()->user(), $courseUnit->faculty_id), 404);
+
         if ($courseUnit->curriculumSemesters()->exists()) {
             return back()->withErrors(['courseUnit' => 'Retirez d’abord cette UE des maquettes pédagogiques.']);
         }
@@ -157,6 +212,7 @@ class TeachingController extends Controller
             'name' => ['required', 'string', 'max:150'],
             'coefficient' => ['required', 'numeric', 'gt:0', 'max:99.99'],
         ]);
+        abort_unless($this->academicScope->allowsDepartment($request->user(), $data['department_id']), 404);
         $this->ensureDepartmentMatchesCourseUnit((int) $data['department_id'], (int) $data['course_unit_id']);
         Subject::create([...$data, 'code' => strtoupper($data['code'])]);
 
@@ -166,6 +222,8 @@ class TeachingController extends Controller
     // Rôle de la méthode : updateSubject — applique une modification validée tout en préservant les données reliées.
     public function updateSubject(Request $request, Subject $subject): RedirectResponse
     {
+        $this->ensureSubjectAccess($subject);
+
         $data = $request->validate([
             'course_unit_id' => ['required', 'exists:course_units,id'],
             'department_id' => ['required', 'exists:departments,id'],
@@ -173,6 +231,7 @@ class TeachingController extends Controller
             'name' => ['required', 'string', 'max:150'],
             'coefficient' => ['required', 'numeric', 'gt:0', 'max:99.99'],
         ]);
+        abort_unless($this->academicScope->allowsDepartment($request->user(), $data['department_id']), 404);
         $this->ensureDepartmentMatchesCourseUnit((int) $data['department_id'], (int) $data['course_unit_id']);
         $subject->update([...$data, 'code' => strtoupper($data['code'])]);
 
@@ -194,11 +253,18 @@ class TeachingController extends Controller
     // Rôle de la méthode : destroySubject — protège les données historiques puis applique l’archivage autorisé.
     public function destroySubject(Subject $subject): RedirectResponse
     {
+        $this->ensureSubjectAccess($subject);
+
         if ($subject->grades()->exists()) {
             return back()->withErrors(['subject' => 'Cette matière contient des notes et ne peut pas être supprimée.']);
         }
         $subject->delete();
 
         return back()->with('success', 'Matière supprimée.');
+    }
+
+    private function ensureSubjectAccess(Subject $subject): void
+    {
+        abort_unless($this->academicScope->allowsDepartment(request()->user(), $subject->department_id), 404);
     }
 }

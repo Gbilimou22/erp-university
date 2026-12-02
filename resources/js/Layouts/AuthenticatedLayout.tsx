@@ -15,7 +15,7 @@ import FlashNotifications from '@/Components/FlashNotifications';
 import ThemeToggle from '@/Components/ThemeToggle';
 
 // Contrat TypeScript : NavItem — décrire uniquement les champs réellement exploités par cet écran.
-type NavItem = { label: string; href: string; active: boolean; icon: LucideIcon };
+type NavItem = { label: string; href: string; active: boolean; icon: LucideIcon; permission?: string };
 
 // Rôle du composant : Authenticated — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function Authenticated({ header, children }: PropsWithChildren<{ header?: ReactNode }>) {
@@ -24,31 +24,35 @@ export default function Authenticated({ header, children }: PropsWithChildren<{ 
     const platformName = page.props.platformSettings?.platform_name || 'Université';
     const role = (user.role ?? 'admin').toLowerCase();
     const isAdmin = ['admin', 'registrar', 'faculty_head', 'department_head', 'finance', 'hr', 'librarian', 'auditor'].includes(role);
+    const canViewAdminDashboard = ['admin', 'registrar', 'faculty_head', 'department_head'].includes(role);
+    const permissions = page.props.auth.permissions ?? [];
+    const canView = (permission: string) => role === 'admin' || permissions.includes(permission);
     const isStudent = role === 'student';
     const isTeacher = role === 'teacher';
     const isParent = role === 'parent';
 
     const navItems: NavItem[] = [
         ...(isAdmin ? [
-            { label: 'Tableau de bord', href: route('admin.dashboard'), active: route().current('admin.dashboard'), icon: LayoutDashboard },
-            { label: 'Structure académique', href: route('admin.academic.index'), active: route().current('admin.academic.*'), icon: Building2 },
-            { label: 'Années universitaires', href: route('admin.academic-years.index'), active: route().current('admin.academic-years.*'), icon: CalendarDays },
-            { label: 'Programmes et maquettes', href: route('admin.curricula.index'), active: route().current('admin.curricula.*'), icon: BookMarked },
-            { label: 'Groupes pédagogiques', href: route('admin.academic-groups.index'), active: route().current('admin.academic-groups.*'), icon: School },
-            { label: 'Admissions', href: route('admin.admissions.index'), active: route().current('admin.admissions.*'), icon: ClipboardCheck },
-            { label: 'Étudiants', href: route('admin.students.index'), active: route().current('admin.students.*'), icon: Users },
-            { label: 'Service scolarité', href: route('admin.finance.index'), active: route().current('admin.finance.*'), icon: CreditCard },
-            { label: 'Enseignants', href: route('admin.teachers.index'), active: route().current('admin.teachers.*'), icon: GraduationCap },
-            { label: 'Unités d’enseignement', href: route('admin.teaching.index'), active: route().current('admin.teaching.index'), icon: BookMarked },
-            { label: 'Matières', href: route('admin.teaching.subjects.index'), active: route().current('admin.teaching.subjects.index'), icon: BookOpen },
-            { label: 'Affectations enseignants', href: route('admin.teaching.assignments'), active: route().current('admin.teaching.assignments'), icon: GraduationCap },
-            { label: 'Emploi du temps', href: route('admin.timetable.index'), active: route().current('admin.timetable.index'), icon: CalendarDays },
-            { label: 'Salles', href: route('admin.timetable.rooms.index'), active: route().current('admin.timetable.rooms.*'), icon: DoorOpen },
-            { label: 'Séances planifiées', href: route('admin.timetable.entries.index'), active: route().current('admin.timetable.entries.*'), icon: ClipboardList },
-            { label: 'Publication des notes', href: route('admin.grades.index'), active: route().current('admin.grades.*'), icon: ClipboardList },
-            { label: 'Paramètres', href: route('admin.settings.index'), active: route().current('admin.settings.*'), icon: Settings },
-            { label: 'Récupération des comptes', href: route('admin.account-recovery.index'), active: route().current('admin.account-recovery.*'), icon: ShieldCheck },
-        ] : []),
+            ...(canViewAdminDashboard ? [{ label: 'Tableau de bord', href: route('admin.dashboard'), active: route().current('admin.dashboard'), icon: LayoutDashboard }] : []),
+            { label: 'Structure académique', href: route('admin.academic.index'), active: route().current('admin.academic.*'), icon: Building2, permission: 'institution.manage' },
+            { label: 'Années universitaires', href: route('admin.academic-years.index'), active: route().current('admin.academic-years.*'), icon: CalendarDays, permission: 'institution.manage' },
+            { label: 'Programmes et maquettes', href: route('admin.curricula.index'), active: route().current('admin.curricula.*'), icon: BookMarked, permission: 'academic.manage' },
+            { label: 'Groupes pédagogiques', href: route('admin.academic-groups.index'), active: route().current('admin.academic-groups.*'), icon: School, permission: 'academic.manage' },
+            { label: 'Admissions', href: route('admin.admissions.index'), active: route().current('admin.admissions.*'), icon: ClipboardCheck, permission: 'admissions.view' },
+            { label: 'Étudiants', href: route('admin.students.index'), active: route().current('admin.students.*'), icon: Users, permission: 'students.view' },
+            { label: 'Service scolarité', href: route('admin.finance.index'), active: route().current('admin.finance.*'), icon: CreditCard, permission: 'finance.view' },
+            { label: 'Enseignants', href: route('admin.teachers.index'), active: route().current('admin.teachers.*'), icon: GraduationCap, permission: 'teachers.view' },
+            { label: 'Unités d’enseignement', href: route('admin.teaching.index'), active: route().current('admin.teaching.index'), icon: BookMarked, permission: 'academic.manage' },
+            { label: 'Matières', href: route('admin.teaching.subjects.index'), active: route().current('admin.teaching.subjects.index'), icon: BookOpen, permission: 'academic.manage' },
+            { label: 'Affectations enseignants', href: route('admin.teaching.assignments'), active: route().current('admin.teaching.assignments'), icon: GraduationCap, permission: 'academic.manage' },
+            { label: 'Emploi du temps', href: route('admin.timetable.index'), active: route().current('admin.timetable.index'), icon: CalendarDays, permission: 'scheduling.manage' },
+            { label: 'Salles', href: route('admin.timetable.rooms.index'), active: route().current('admin.timetable.rooms.*'), icon: DoorOpen, permission: 'scheduling.manage' },
+            { label: 'Séances planifiées', href: route('admin.timetable.entries.index'), active: route().current('admin.timetable.entries.*'), icon: ClipboardList, permission: 'scheduling.manage' },
+            { label: 'Publication des notes', href: route('admin.grades.index'), active: route().current('admin.grades.*'), icon: ClipboardList, permission: 'grades.view' },
+            { label: 'Paramètres', href: route('admin.settings.index'), active: route().current('admin.settings.*'), icon: Settings, permission: 'settings.manage' },
+            ...(role === 'admin' ? [{ label: 'Périmètres académiques', href: route('admin.scopes.index'), active: route().current('admin.scopes.*'), icon: ShieldCheck }] : []),
+            { label: 'Récupération des comptes', href: route('admin.account-recovery.index'), active: route().current('admin.account-recovery.*'), icon: ShieldCheck, permission: 'settings.manage' },
+        ].filter(item => !item.permission || canView(item.permission)) : []),
         ...(isStudent ? [
             { label: 'Tableau de bord', href: route('student.dashboard'), active: route().current('student.dashboard'), icon: LayoutDashboard },
             { label: 'Mon groupe', href: route('student.group'), active: route().current('student.group'), icon: UsersRound },
@@ -78,8 +82,9 @@ export default function Authenticated({ header, children }: PropsWithChildren<{ 
         { title: 'Enseignements', labels: ['Enseignants', 'Unités d’enseignement', 'Matières', 'Affectations enseignants'] },
         { title: 'Planning', labels: ['Emploi du temps', 'Salles', 'Séances planifiées'] },
         { title: 'Évaluations et résultats', labels: ['Publication des notes'] },
-        { title: 'Administration', labels: ['Paramètres', 'Récupération des comptes'] },
-    ].map(group => ({ ...group, items: navItems.filter(item => group.labels.includes(item.label)) }));
+        { title: 'Administration', labels: ['Paramètres', 'Périmètres académiques', 'Récupération des comptes'] },
+    ].map(group => ({ ...group, items: navItems.filter(item => group.labels.includes(item.label)) }))
+        .filter(group => group.items.length > 0);
     const activeGroup = adminGroups.find(group => group.items.some(item => item.active))?.title ?? 'Vue générale';
     const [expandedGroup, setExpandedGroup] = useState(activeGroup);
     const [teacherAssessmentsOpen, setTeacherAssessmentsOpen] = useState(route().current('teacher.assessments.*'));
@@ -113,7 +118,7 @@ export default function Authenticated({ header, children }: PropsWithChildren<{ 
         <aside className="sticky top-0 z-30 w-full border-r border-slate-200 bg-white text-slate-800 lg:sticky lg:flex lg:h-screen lg:w-72 lg:shrink-0 lg:flex-col lg:overflow-hidden">
             <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-4 py-3 sm:py-4 lg:block">
                 <Link href={route('dashboard')} className="flex min-w-0 items-center gap-3">
-                    <div className="shrink-0 rounded-xl bg-slate-100 p-2"><UniversityLogo compact /></div>
+                    <div className="shrink-0 rounded-xl bg-slate-100 p-2"><UniversityLogo compact size="large" /></div>
                     <div className="min-w-0 leading-tight"><p className="text-[10px] uppercase tracking-[0.2em] text-slate-500">ERP</p><p className="truncate text-sm font-semibold text-slate-900">{platformName}</p></div>
                 </Link>
                 <button type="button" aria-label={mobileNavOpen ? 'Fermer le menu' : 'Ouvrir le menu'} aria-expanded={mobileNavOpen} aria-controls="authenticated-navigation" onClick={() => setMobileNavOpen(open => !open)} className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-600 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 lg:hidden">

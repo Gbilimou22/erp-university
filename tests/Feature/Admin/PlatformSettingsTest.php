@@ -113,6 +113,39 @@ class PlatformSettingsTest extends TestCase
             ->where('platformSettings.website', 'https://example.test'));
     }
 
+    public function test_admin_can_configure_global_admission_required_documents(): void
+    {
+        $this->actingAs($this->administrator());
+
+        $this->get(route('admin.settings.index'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('platformSettings.admission_required_documents.0', 'Diplôme/relevé')
+                ->where('platformSettings.admission_required_documents.1', 'Acte de naissance'));
+
+        $documents = ['Carte d’identité', 'Dernier relevé'];
+        $this->put(route('admin.settings.admissions.documents.update'), [
+            'admission_required_documents' => $documents,
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame(
+            $documents,
+            json_decode(PlatformSetting::where('key', 'admission_required_documents')->value('value'), true, flags: JSON_THROW_ON_ERROR),
+        );
+        $this->get(route('admin.settings.index'))->assertInertia(fn (Assert $page) => $page
+            ->where('platformSettings.admission_required_documents.0', 'Carte d’identité')
+            ->where('platformSettings.admission_required_documents.1', 'Dernier relevé'));
+
+        $this->put(route('admin.settings.admissions.documents.update'), [
+            'admission_required_documents' => ['Pièce', 'pièce'],
+        ])->assertSessionHasErrors(['admission_required_documents.1']);
+
+        $this->assertSame($documents, json_decode(
+            PlatformSetting::where('key', 'admission_required_documents')->value('value'),
+            true,
+            flags: JSON_THROW_ON_ERROR,
+        ));
+    }
+
     // Rôle de la méthode : test_admin_can_upload_and_replace_university_logo_and_emblem — vérifie un comportement métier précis sans masquer les erreurs.
     public function test_admin_can_upload_and_replace_university_logo_and_emblem(): void
     {

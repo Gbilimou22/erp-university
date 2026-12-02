@@ -9,6 +9,7 @@ use App\Models\CourseUnit;
 use App\Models\Curriculum;
 use App\Models\CurriculumSemester;
 use App\Models\Program;
+use App\Services\AcademicScope;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -20,14 +21,23 @@ use Inertia\Response;
 // Rôle de la classe : CurriculumController — encapsuler uniquement les responsabilités propres à ce domaine.
 class CurriculumController extends Controller
 {
+    public function __construct(private AcademicScope $academicScope)
+    {
+    }
+
     // Rôle de la méthode : index — charge les données nécessaires à la vue avec les filtres et la pagination attendus.
     public function index(): Response
     {
         return Inertia::render('Admin/Curricula/Index', [
-            'programs' => Program::query()->with('department:id,name,faculty_id')->orderBy('name')->get(['id', 'department_id', 'code', 'name', 'degree_level', 'duration_years']),
+            'programs' => $this->academicScope->applyToDepartmentRelation(
+                Program::query(),
+                request()->user(),
+                'department'
+            )->with('department:id,name,faculty_id')->orderBy('name')->get(['id', 'department_id', 'code', 'name', 'degree_level', 'duration_years']),
             'academicYears' => AcademicYear::query()->orderByDesc('start_date')->get(['id', 'name', 'is_current']),
-            'courseUnits' => CourseUnit::query()->with('faculty:id,name')->orderBy('code')->get(['id', 'faculty_id', 'code', 'name', 'credits']),
-            'curricula' => Curriculum::query()->with([
+            'courseUnits' => $this->academicScope->applyToCourseUnits(CourseUnit::query(), request()->user())
+                ->with('faculty:id,name')->orderBy('code')->get(['id', 'faculty_id', 'code', 'name', 'credits']),
+            'curricula' => $this->academicScope->applyToDepartmentRelation(Curriculum::query(), request()->user(), 'program.department')->with([
                 'program:id,department_id,code,name,degree_level,duration_years',
                 'program.department:id,name,faculty_id',
                 'academicYear:id,name,is_current',
@@ -49,6 +59,7 @@ class CurriculumController extends Controller
             'version' => [Rule::unique('curricula', 'version')->where('program_id', $data['program_id'])],
         ]);
         $program = Program::findOrFail($data['program_id']);
+        abort_unless($this->academicScope->allowsDepartment(request()->user(), $program->department_id), 404);
         DB::transaction(function () use ($data, $program): void {
             $curriculum = Curriculum::create($data);
             $targetCredits = in_array($program->degree_level, ['LICENCE', 'MASTER'], true) ? 30 : null;
@@ -69,6 +80,8 @@ class CurriculumController extends Controller
     // Rôle de la méthode : storeSemester — valide et crée la ressource demandée.
     public function storeSemester(Request $request, Curriculum $curriculum): RedirectResponse
     {
+        $this->ensureCurriculumAccess($curriculum);
+
         $data = $request->validate([
             'code' => ['required', 'string', 'max:20', 'alpha_dash', Rule::unique('curriculum_semesters', 'code')->where('curriculum_id', $curriculum->id)],
             'name' => ['required', 'string', 'max:100'],
@@ -84,6 +97,8 @@ class CurriculumController extends Controller
     // Rôle de la méthode : destroy — archive ou supprime la ressource selon les protections métier.
     public function destroy(Curriculum $curriculum): RedirectResponse
     {
+        $this->ensureCurriculumAccess($curriculum);
+
         if ($curriculum->semesters()->exists()) {
             return back()->withErrors(['curriculum' => 'Retirez d’abord les périodes de cette maquette.']);
         }
@@ -96,6 +111,9 @@ class CurriculumController extends Controller
     // Rôle de la méthode : destroySemester — protège les données historiques puis applique l’archivage autorisé.
     public function destroySemester(CurriculumSemester $semester): RedirectResponse
     {
+        $semester->loadMissing('curriculum.program');
+        abort_unless($this->academicScope->allowsDepartment(request()->user(), $semester->curriculum?->program?->department_id), 404);
+
         if ($semester->courseUnits()->exists()) {
             return back()->withErrors(['semester' => 'Retirez d’abord les UE de cette période.']);
         }
@@ -108,6 +126,9 @@ class CurriculumController extends Controller
     // Rôle de la méthode : attachCourseUnit — effectue le traitement métier propre à attachCourseUnit.
     public function attachCourseUnit(Request $request, CurriculumSemester $semester): RedirectResponse
     {
+        $semester->loadMissing('curriculum.program');
+        abort_unless($this->academicScope->allowsDepartment($request->user(), $semester->curriculum?->program?->department_id), 404);
+
         $data = $request->validate([
             'course_unit_id' => ['required', 'exists:course_units,id'],
             'is_required' => ['required', 'boolean'],
@@ -139,8 +160,17 @@ class CurriculumController extends Controller
     // Rôle de la méthode : detachCourseUnit — effectue le traitement métier propre à detachCourseUnit.
     public function detachCourseUnit(CurriculumSemester $semester, CourseUnit $courseUnit): RedirectResponse
     {
+        $semester->loadMissing('curriculum.program');
+        abort_unless($this->academicScope->allowsDepartment(request()->user(), $semester->curriculum?->program?->department_id), 404);
+
         $semester->courseUnits()->detach($courseUnit->id);
 
         return redirect()->route('admin.curricula.index')->with('success', 'UE retirée du semestre.');
+    }
+
+    private function ensureCurriculumAccess(Curriculum $curriculum): void
+    {
+        $curriculum->loadMissing('program');
+        abort_unless($this->academicScope->allowsDepartment(request()->user(), $curriculum->program?->department_id), 404);
     }
 }

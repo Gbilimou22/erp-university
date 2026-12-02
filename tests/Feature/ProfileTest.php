@@ -3,6 +3,12 @@
 
 namespace Tests\Feature;
 
+use App\Models\AcademicYear;
+use App\Models\Campus;
+use App\Models\Department;
+use App\Models\Enrollment;
+use App\Models\Faculty;
+use App\Models\Student;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -102,5 +108,48 @@ class ProfileTest extends TestCase
             ->assertRedirect('/profile');
 
         $this->assertNotNull($user->fresh());
+    }
+
+    public function test_student_account_cannot_be_deleted_with_its_academic_history(): void
+    {
+        $user = User::factory()->create(['role' => 'student']);
+        $campus = Campus::create(['code' => 'PROFILE-CAMPUS', 'name' => 'Campus profil']);
+        $faculty = Faculty::create(['campus_id' => $campus->id, 'code' => 'PROFILE-FAC', 'name' => 'Faculté profil']);
+        $department = Department::create(['faculty_id' => $faculty->id, 'code' => 'PROFILE-DEPT', 'name' => 'Département profil']);
+        $year = AcademicYear::create([
+            'name' => '2026-2027',
+            'code' => 'PROFILE-AY',
+            'start_date' => '2026-09-01',
+            'end_date' => '2027-07-31',
+            'is_current' => true,
+        ]);
+        $student = Student::create([
+            'user_id' => $user->id,
+            'department_id' => $department->id,
+            'registration_number' => 'PROFILE-001',
+            'first_name' => 'Awa',
+            'last_name' => 'Diallo',
+            'email' => $user->email,
+            'gender' => 'F',
+            'birth_date' => '2004-01-15',
+            'status' => 'active',
+        ]);
+        $enrollment = Enrollment::create([
+            'student_id' => $student->id,
+            'faculty_id' => $faculty->id,
+            'academic_year_id' => $year->id,
+            'level' => 'L1',
+            'status' => 'active',
+        ]);
+
+        $this->actingAs($user)
+            ->from('/profile')
+            ->delete('/profile', ['password' => 'password'])
+            ->assertSessionHasErrors('account')
+            ->assertRedirect('/profile');
+
+        $this->assertNotNull($user->fresh());
+        $this->assertDatabaseHas('students', ['id' => $student->id]);
+        $this->assertDatabaseHas('enrollments', ['id' => $enrollment->id]);
     }
 }

@@ -18,6 +18,8 @@ use App\Models\Student;
 use App\Models\StudentFee;
 use App\Models\User;
 use App\Services\RegistrationNumberGenerator;
+use App\Services\AcademicScope;
+use App\Services\AdmissionDocumentRequirements;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -32,6 +34,10 @@ use Inertia\Response;
 // Rôle de la classe : StudentController — encapsuler uniquement les responsabilités propres à ce domaine.
 class StudentController extends Controller
 {
+    public function __construct(private AcademicScope $academicScope)
+    {
+    }
+
     // Rôle de la méthode : index — charge les données nécessaires à la vue avec les filtres et la pagination attendus.
     public function index(Request $request): Response
     {
@@ -40,21 +46,7 @@ class StudentController extends Controller
         $query = Student::query()->with(['user', 'department.faculty', 'enrollments.academicYear', 'enrollments.program']);
         $user = $request->user();
 
-        if (! $user->isAdmin()) {
-            $departmentIds = $user->scopeAssignments()->where('scope_type', 'department')->pluck('scope_id');
-            $facultyIds = $user->scopeAssignments()->where('scope_type', 'faculty')->pluck('scope_id');
-            $campusIds = $user->scopeAssignments()->where('scope_type', 'campus')->pluck('scope_id');
-
-            $query->where(function ($students) use ($departmentIds, $facultyIds, $campusIds) {
-                $students->whereIn('department_id', $departmentIds);
-                if ($facultyIds->isNotEmpty()) {
-                    $students->orWhereHas('department.faculty', fn ($faculty) => $faculty->whereIn('id', $facultyIds));
-                }
-                if ($campusIds->isNotEmpty()) {
-                    $students->orWhereHas('department.faculty', fn ($faculty) => $faculty->whereIn('campus_id', $campusIds));
-                }
-            });
-        }
+        $this->academicScope->applyToDepartmentColumn($query, $user);
 
         if ($request->filled('search')) {
             $search = $request->string('search')->toString();
@@ -88,10 +80,21 @@ class StudentController extends Controller
 
         return Inertia::render('Admin/Students/Index', [
             'students' => $query->orderByDesc('created_at')->paginate(15)->withQueryString(),
-            'faculties' => Faculty::select('id', 'name', 'code')->orderBy('name')->get(),
-            'departments' => Department::select('id', 'faculty_id', 'name', 'code')->orderBy('name')->get(),
+            'faculties' => $this->academicScope->applyToDepartmentRelation(
+                Faculty::query(),
+                $user,
+                'departments'
+            )->select('id', 'name', 'code')->orderBy('name')->get(),
+            'departments' => $this->academicScope->applyToDepartmentColumn(
+                Department::query(),
+                $user,
+                'id'
+            )->select('id', 'faculty_id', 'name', 'code')->orderBy('name')->get(),
             'academicYears' => AcademicYear::select('id', 'name')->orderByDesc('start_date')->get(),
-            'programs' => Program::select('id', 'name', 'code', 'department_id')->orderBy('name')->get(),
+            'programs' => $this->academicScope->applyToDepartmentColumn(
+                Program::query(),
+                $user
+            )->select('id', 'name', 'code', 'department_id')->orderBy('name')->get(),
             'filters' => $request->only(['search', 'faculty_id', 'department_id', 'program_id', 'academic_year_id', 'status']),
         ]);
     }
@@ -109,23 +112,28 @@ class StudentController extends Controller
                 ->where('decision', 'accepted')
                 ->whereNull('student_id')
                 ->findOrFail($request->integer('admission'));
+            abort_unless($this->academicScope->allowsDepartment($request->user(), $admission->program?->department_id), 404);
         }
 
         return Inertia::render('Admin/Students/Create', [
-            'departments' => Department::with([
+            'departments' => $this->academicScope->applyToDepartmentColumn(Department::query(), $request->user(), 'id')->with([
                 'faculty:id,name',
                 'programs:id,department_id,name,code',
                 'feeSchedules',
             ])->orderBy('name')->get(['id', 'faculty_id', 'name', 'code']),
             'academicYears' => AcademicYear::select('id', 'name', 'is_current')->orderByDesc('start_date')->get(),
             'currentYear' => AcademicYear::where('is_current', true)->first(['id', 'name']),
-            'groups' => ClassGroup::query()->withCount('enrollments')->orderBy('code')->get(['id', 'program_id', 'academic_year_id', 'level_code', 'code', 'name', 'capacity']),
+            'groups' => $this->academicScope->applyToDepartmentRelation(
+                ClassGroup::query(),
+                $request->user(),
+                'program.department'
+            )->withCount('enrollments')->orderBy('code')->get(['id', 'program_id', 'academic_year_id', 'level_code', 'code', 'name', 'capacity']),
             'admission' => $admission?->only(['id', 'candidate_first_name', 'candidate_last_name', 'email', 'phone', 'birth_date', 'birth_place', 'desired_program_id', 'desired_level']),
         ]);
     }
 
     // Rôle de la méthode : store — valide puis enregistre une nouvelle ressource.
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, AdmissionDocumentRequirements $documentRequirements): RedirectResponse
     {
         $this->authorize('create', Student::class);
         $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);
@@ -154,6 +162,7 @@ class StudentController extends Controller
         ]);
 
         $department = Department::with('faculty')->findOrFail($validated['department_id']);
+        abort_unless($this->academicScope->allowsDepartment($request->user(), $department->id), 404);
         Program::whereKey($validated['program_id'])
             ->where('department_id', $department->id)
             ->firstOrFail();
@@ -172,7 +181,7 @@ class StudentController extends Controller
         $temporaryPassword = Str::password(16, true, true, false);
         $academicYear = AcademicYear::query()->findOrFail($validated['academic_year_id']);
 
-        $student = DB::transaction(function () use ($validated, $department, $feeSchedule, $temporaryPassword, $academicYear) {
+        $student = DB::transaction(function () use ($validated, $department, $feeSchedule, $temporaryPassword, $academicYear, $documentRequirements) {
             if (! empty($validated['admission_id'])) {
                 $sourceAdmission = Admission::query()
                     ->whereKey($validated['admission_id'])
@@ -184,11 +193,21 @@ class StudentController extends Controller
                 if ($sourceAdmission->student_id || Enrollment::where('admission_id', $sourceAdmission->id)->exists()) {
                     throw ValidationException::withMessages(['admission_id' => 'Cette admission a déjà été convertie en inscription.']);
                 }
+                if (! in_array($sourceAdmission->department_review_status, ['approved', 'grandfathered'], true)) {
+                    throw ValidationException::withMessages([
+                        'admission_id' => 'La candidature doit avoir franchi l’examen départemental avant sa conversion.',
+                    ]);
+                }
+                $readinessError = $documentRequirements->readinessError($sourceAdmission);
+                if ($readinessError) {
+                    throw ValidationException::withMessages(['admission_id' => $readinessError]);
+                }
             }
 
             $classGroup = null;
             if (! empty($validated['class_id'])) {
-                $classGroup = ClassGroup::query()->lockForUpdate()->findOrFail($validated['class_id']);
+                $classGroup = ClassGroup::query()->with('program.department')->lockForUpdate()->findOrFail($validated['class_id']);
+                abort_unless($this->academicScope->allowsDepartment(request()->user(), $classGroup->program?->department_id), 404);
                 if (! (
                     (string) $classGroup->program_id === (string) $validated['program_id']
                     && (int) $classGroup->academic_year_id === (int) $validated['academic_year_id']
@@ -314,8 +333,10 @@ class StudentController extends Controller
         return Inertia::render('Admin/Students/Show', [
             'student' => $student,
             'academicYears' => AcademicYear::query()->orderByDesc('start_date')->get(['id', 'name', 'is_current']),
-            'programs' => Program::query()->with('department:id,name,faculty_id')->orderBy('name')->get(['id', 'department_id', 'name', 'code']),
-            'groups' => ClassGroup::query()->orderBy('code')->get(['id', 'program_id', 'academic_year_id', 'level_code', 'code', 'name', 'capacity']),
+            'programs' => $this->academicScope->applyToDepartmentColumn(Program::query(), request()->user())
+                ->with('department:id,name,faculty_id')->orderBy('name')->get(['id', 'department_id', 'name', 'code']),
+            'groups' => $this->academicScope->applyToDepartmentRelation(ClassGroup::query(), request()->user(), 'program.department')
+                ->orderBy('code')->get(['id', 'program_id', 'academic_year_id', 'level_code', 'code', 'name', 'capacity']),
         ]);
     }
 
@@ -328,9 +349,11 @@ class StudentController extends Controller
 
         return Inertia::render('Admin/Students/Edit', [
             'student' => $student,
-            'departments' => Department::with(['faculty:id,name', 'programs:id,department_id,name,code'])->orderBy('name')->get(['id', 'faculty_id', 'name', 'code']),
+            'departments' => $this->academicScope->applyToDepartmentColumn(Department::query(), request()->user(), 'id')
+                ->with(['faculty:id,name', 'programs:id,department_id,name,code'])->orderBy('name')->get(['id', 'faculty_id', 'name', 'code']),
             'academicYears' => AcademicYear::select('id', 'name', 'is_current')->orderByDesc('start_date')->get(),
-            'groups' => ClassGroup::query()->withCount('enrollments')->orderBy('code')->get(['id', 'program_id', 'academic_year_id', 'level_code', 'code', 'name', 'capacity']),
+            'groups' => $this->academicScope->applyToDepartmentRelation(ClassGroup::query(), request()->user(), 'program.department')
+                ->withCount('enrollments')->orderBy('code')->get(['id', 'program_id', 'academic_year_id', 'level_code', 'code', 'name', 'capacity']),
         ]);
     }
 
@@ -360,12 +383,14 @@ class StudentController extends Controller
         $emailChanged = $student->user?->email !== $validated['email'];
 
         $department = Department::with('faculty')->findOrFail($validated['department_id']);
+        abort_unless($this->academicScope->allowsDepartment($request->user(), $department->id), 404);
         $program = Program::whereKey($validated['program_id'])->where('department_id', $department->id)->firstOrFail();
 
         DB::transaction(function () use ($validated, $student, $enrollment, $department, $program, $emailChanged): void {
             $classGroup = null;
             if (! empty($validated['class_id'])) {
-                $classGroup = ClassGroup::query()->lockForUpdate()->findOrFail($validated['class_id']);
+                $classGroup = ClassGroup::query()->with('program.department')->lockForUpdate()->findOrFail($validated['class_id']);
+                abort_unless($this->academicScope->allowsDepartment(request()->user(), $classGroup->program?->department_id), 404);
                 if ((string) $classGroup->program_id !== (string) $program->id
                     || (int) $classGroup->academic_year_id !== (int) $validated['academic_year_id']
                     || $classGroup->level_code !== strtoupper($validated['level'])) {
