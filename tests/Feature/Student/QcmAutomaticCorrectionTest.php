@@ -1,4 +1,5 @@
 <?php
+// Rôle du fichier : tests/Feature/Student/QcmAutomaticCorrectionTest.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace Tests\Feature\Student;
 
@@ -19,10 +20,12 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+// Rôle de la classe : QcmAutomaticCorrectionTest — encapsuler uniquement les responsabilités propres à ce domaine.
 class QcmAutomaticCorrectionTest extends TestCase
 {
     use RefreshDatabase;
 
+    // Rôle de la méthode : test_correct_options_graded_automatically_on_weighted_questions — vérifie un comportement métier précis sans masquer les erreurs.
     public function test_correct_options_graded_automatically_on_weighted_questions(): void
     {
         $campus = Campus::create(['code' => 'C-QCM-COR', 'name' => 'Campus correction']);

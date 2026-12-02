@@ -1,3 +1,6 @@
+# Rôle : normaliser les fins de ligne et les comportements Git selon les fichiers.
+# Maintenance : ne pas désactiver les conversions nécessaires au fonctionnement multi-plateforme.
+
 * text=auto eol=lf
 
 *.blade.php diff=html

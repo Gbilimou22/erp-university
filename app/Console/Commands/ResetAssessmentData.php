@@ -1,4 +1,5 @@
 <?php
+// Rôle du fichier : app/Console/Commands/ResetAssessmentData.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Console\Commands;
 
@@ -6,12 +7,14 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
+// Rôle de la classe : ResetAssessmentData — encapsuler uniquement les responsabilités propres à ce domaine.
 class ResetAssessmentData extends Command
 {
     protected $signature = 'assessments:reset {--force : Skip the confirmation prompt} {--dry-run : Show the rows that would be deleted without changing data}';
 
     protected $description = 'Delete assessment data and its attributable assessment grades.';
 
+    // Rôle de la méthode : handle — constitue le point d’entrée du traitement automatisé.
     public function handle(): int
     {
         $gradeIds = $this->attributableGradeIds();
@@ -73,15 +76,22 @@ class ResetAssessmentData extends Command
      *
      * @return Collection<int, int>
      */
+    // Rôle de la méthode : attributableGradeIds — effectue le traitement métier propre à attributableGradeIds.
     private function attributableGradeIds(): Collection
     {
-        return DB::table('assessment_attempts')
-            ->join('assessments', 'assessments.id', '=', 'assessment_attempts.assessment_id')
-            ->join('grades', 'grades.enrollment_id', '=', 'assessment_attempts.enrollment_id')
-            ->whereColumn('grades.subject_id', 'assessments.subject_id')
-            ->whereColumn('grades.assessment_label', 'assessments.title')
-            ->whereColumn('grades.entered_by', 'assessments.teacher_id')
-            ->where('grades.type', 'cc')
+        return DB::table('grades')
+            ->whereNotNull('assessment_id')
+            ->whereExists(function ($query) {
+                $query->selectRaw('1')
+                    ->from('assessments')
+                    ->whereColumn('assessments.id', 'grades.assessment_id');
+            })
+            ->whereExists(function ($query) {
+                $query->selectRaw('1')
+                    ->from('assessment_attempts')
+                    ->whereColumn('assessment_attempts.assessment_id', 'grades.assessment_id')
+                    ->whereColumn('assessment_attempts.enrollment_id', 'grades.enrollment_id');
+            })
             ->distinct()
             ->pluck('grades.id');
     }
@@ -89,6 +99,7 @@ class ResetAssessmentData extends Command
     /**
      * @return array<string, int>
      */
+    // Rôle de la méthode : recordCounts — effectue le traitement métier propre à recordCounts.
     private function recordCounts(int $gradeCount): array
     {
         return [

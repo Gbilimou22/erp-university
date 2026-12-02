@@ -1,29 +1,36 @@
+/* Rôle du fichier : resources/js/Pages/Dashboard.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
+/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head } from '@inertiajs/react';
 import React from 'react';
 
 // 1. Définition des interfaces TypeScript
+// Contrat TypeScript : FacultyStat — décrire uniquement les champs réellement exploités par cet écran.
 interface FacultyStat {
     name: string;
     count: number;
 }
 
+// Contrat TypeScript : MonthlyStat — décrire uniquement les champs réellement exploités par cet écran.
 interface MonthlyStat {
     month: string;
     count: number;
 }
 
+// Contrat TypeScript : StudentUser — décrire uniquement les champs réellement exploités par cet écran.
 interface StudentUser {
     first_name: string;
     last_name: string;
 }
 
+// Contrat TypeScript : StudentEnrollment — décrire uniquement les champs réellement exploités par cet écran.
 interface StudentEnrollment {
     faculty?: {
         name: string;
     };
 }
 
+// Contrat TypeScript : Student — décrire uniquement les champs réellement exploités par cet écran.
 interface Student {
     id: string | number;
     registration_number?: string;
@@ -32,6 +39,7 @@ interface Student {
     enrollments?: StudentEnrollment[];
 }
 
+// Contrat TypeScript : DashboardProps — décrire uniquement les champs réellement exploités par cet écran.
 interface DashboardProps {
     stats?: any;
     studentsByFaculty?: FacultyStat[];
@@ -40,6 +48,7 @@ interface DashboardProps {
 }
 
 // 2. Application des types dans la signature du composant
+// Rôle du composant : Dashboard — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function Dashboard({
     stats,
     studentsByFaculty = [],

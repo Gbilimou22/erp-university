@@ -1,4 +1,5 @@
 <?php
+// Rôle du fichier : database/migrations/2026_11_05_000002_create_assessments_tables.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -6,8 +7,10 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Rôle de la méthode : up — applique les modifications du schéma prévues par cette migration.
     public function up(): void
     {
+        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
         Schema::create('assessments', function (Blueprint $table) {
             $table->id();
             $table->foreignId('teacher_id')->constrained('users')->restrictOnDelete();
@@ -25,6 +28,7 @@ return new class extends Migration
             $table->index(['academic_year_id', 'subject_id', 'status']);
         });
 
+        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
         Schema::create('assessment_questions', function (Blueprint $table) {
             $table->id();
             $table->foreignId('assessment_id')->constrained()->cascadeOnDelete();
@@ -36,6 +40,7 @@ return new class extends Migration
             $table->unique(['assessment_id', 'position']);
         });
 
+        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
         Schema::create('assessment_options', function (Blueprint $table) {
             $table->id();
             $table->foreignId('question_id')->constrained('assessment_questions')->cascadeOnDelete();
@@ -46,6 +51,7 @@ return new class extends Migration
             $table->unique(['question_id', 'position']);
         });
 
+        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
         Schema::create('assessment_attempts', function (Blueprint $table) {
             $table->id();
             $table->foreignId('assessment_id')->constrained()->cascadeOnDelete();
@@ -58,6 +64,7 @@ return new class extends Migration
             $table->unique(['assessment_id', 'enrollment_id']);
         });
 
+        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
         Schema::create('assessment_answers', function (Blueprint $table) {
             $table->id();
             $table->foreignId('attempt_id')->constrained('assessment_attempts')->cascadeOnDelete();
@@ -69,12 +76,18 @@ return new class extends Migration
         });
     }
 
+    // Rôle de la méthode : down — annule cette migration lorsque les dépendances permettent un retour sûr.
     public function down(): void
     {
+        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
         Schema::dropIfExists('assessment_answers');
+        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
         Schema::dropIfExists('assessment_attempts');
+        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
         Schema::dropIfExists('assessment_options');
+        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
         Schema::dropIfExists('assessment_questions');
+        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
         Schema::dropIfExists('assessments');
     }
 };

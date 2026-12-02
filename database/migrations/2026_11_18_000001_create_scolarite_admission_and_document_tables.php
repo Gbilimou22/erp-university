@@ -1,4 +1,5 @@
 <?php
+// Rôle du fichier : database/migrations/2026_11_18_000001_create_scolarite_admission_and_document_tables.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -6,8 +7,10 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Rôle de la méthode : up — applique les modifications du schéma prévues par cette migration.
     public function up(): void
     {
+        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
         Schema::table('students', function (Blueprint $table) {
             if (!Schema::hasColumn('students', 'birth_place')) $table->string('birth_place')->nullable();
             if (!Schema::hasColumn('students', 'nationality')) $table->string('nationality')->nullable();
@@ -15,11 +18,13 @@ return new class extends Migration
             if (!Schema::hasColumn('students', 'photo_path')) $table->string('photo_path')->nullable();
         });
 
+        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
         Schema::table('enrollments', function (Blueprint $table) {
             if (!Schema::hasColumn('enrollments', 'administrative_status')) $table->string('administrative_status')->default('pending');
             if (!Schema::hasColumn('enrollments', 'pedagogical_status')) $table->string('pedagogical_status')->default('pending');
         });
 
+        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
         Schema::create('admissions', function (Blueprint $table) {
             $table->id();
             $table->string('candidate_first_name');
@@ -41,6 +46,7 @@ return new class extends Migration
             $table->foreign('desired_program_id')->references('id')->on('programs')->nullOnDelete();
         });
 
+        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
         Schema::create('admission_documents', function (Blueprint $table) {
             $table->id();
             $table->foreignId('admission_id')->constrained()->cascadeOnDelete();
@@ -55,6 +61,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
+        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
         Schema::create('student_documents', function (Blueprint $table) {
             $table->id();
             $table->foreignId('student_id')->constrained()->cascadeOnDelete();
@@ -68,6 +75,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
+        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
         Schema::create('disciplinary_sanctions', function (Blueprint $table) {
             $table->id();
             $table->foreignId('student_id')->constrained()->cascadeOnDelete();
@@ -81,6 +89,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
+        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
         Schema::create('student_certificates', function (Blueprint $table) {
             $table->id();
             $table->foreignId('student_id')->constrained()->cascadeOnDelete();
@@ -93,16 +102,24 @@ return new class extends Migration
         });
     }
 
+    // Rôle de la méthode : down — annule cette migration lorsque les dépendances permettent un retour sûr.
     public function down(): void
     {
+        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
         Schema::dropIfExists('student_certificates');
+        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
         Schema::dropIfExists('disciplinary_sanctions');
+        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
         Schema::dropIfExists('student_documents');
+        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
         Schema::dropIfExists('admission_documents');
+        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
         Schema::dropIfExists('admissions');
+        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
         Schema::table('enrollments', function (Blueprint $table) {
             $table->dropColumn(['administrative_status', 'pedagogical_status']);
         });
+        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
         Schema::table('students', function (Blueprint $table) {
             $table->dropColumn(['birth_place', 'nationality', 'address', 'photo_path']);
         });

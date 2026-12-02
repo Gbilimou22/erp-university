@@ -1,3 +1,5 @@
+/* Rôle du fichier : resources/js/Pages/Portal/Index.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
+/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import React from 'react';
 import { Head, Link, usePage } from '@inertiajs/react';
 import UniversityLogo from '@/Components/UniversityLogo';
@@ -11,17 +13,22 @@ import {
   ArrowRight,
   Sparkles
 } from 'lucide-react';
+import FlashNotifications from '@/Components/FlashNotifications';
+import ThemeToggle from '@/Components/ThemeToggle';
 
+// Contrat TypeScript : Stats — décrire uniquement les champs réellement exploités par cet écran.
 interface Stats {
   total_students: number;
   total_faculties: number;
   academic_year: string;
 }
 
+// Contrat TypeScript : Props — décrire uniquement les champs réellement exploités par cet écran.
 interface Props {
   stats: Stats;
 }
 
+// Rôle du composant : PortalIndex — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function PortalIndex({ stats }: Props) {
   const platform = usePage().props.platformSettings;
   const platformName = platform?.platform_name || 'ERP UNIVERSITAIRE';
@@ -67,6 +74,7 @@ export default function PortalIndex({ stats }: Props) {
 
   return (
     <>
+      <FlashNotifications />
       <Head title="Portail Universitaire Unifié" />
       
       <div className="min-h-screen bg-slate-50 flex flex-col justify-between font-sans">
@@ -86,6 +94,7 @@ export default function PortalIndex({ stats }: Props) {
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                 Année Académique : {stats.academic_year}
               </span>
+              <ThemeToggle compact />
               <Link
                 href="/login"
                 className="inline-flex min-h-10 shrink-0 items-center rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:text-indigo-600 sm:px-4"

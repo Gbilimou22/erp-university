@@ -1,307 +1,396 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import {
+    BarChart3,
+    BookOpen,
     Building2,
+    CalendarDays,
+    Folder,
     GraduationCap,
     Users,
-    UserCheck,
-    Folder,
-    TrendingUp
+    UserRound,
 } from 'lucide-react';
-import { Line, Doughnut } from 'react-chartjs-2';
+import type { LucideIcon } from 'lucide-react';
+import { Doughnut, Line } from 'react-chartjs-2';
 import {
-    Chart as ChartJS,
-    CategoryScale,
-    LinearScale,
-    PointElement,
-    LineElement,
     ArcElement,
-    Title,
+    CategoryScale,
+    Chart as ChartJS,
+    Filler,
+    Legend,
+    LinearScale,
+    LineElement,
+    PointElement,
     Tooltip,
-    Legend
+    type ChartOptions,
 } from 'chart.js';
+import { useTheme } from '@/Components/ThemeProvider';
 
 ChartJS.register(
-    CategoryScale,
-    LinearScale,
-    PointElement,
-    LineElement,
     ArcElement,
-    Title,
+    CategoryScale,
+    Filler,
+    Legend,
+    LinearScale,
+    LineElement,
+    PointElement,
     Tooltip,
-    Legend
 );
 
-// Interfaces de typage
-interface FacultyStat {
+interface FacultyEnrollment {
     name: string;
     count: number;
 }
 
-interface MonthlyStat {
+interface MonthlyStudentCount {
     month: string;
     count: number;
 }
 
-interface StudentUser {
-    name?: string;
-}
-
-interface StudentEnrollment {
-    faculty?: {
-        name: string;
-    };
-}
-
 interface Student {
-    id: string | number;
-    first_name?: string;
-    last_name?: string;
-    registration_number?: string;
-    status?: string;
-    user?: StudentUser;
-    enrollments?: StudentEnrollment[];
+    id: number | string;
+    first_name?: string | null;
+    last_name?: string | null;
+    registration_number?: string | null;
+    status?: string | null;
+    user?: { name?: string | null } | null;
+    department?: { faculty?: { name?: string | null } | null } | null;
+    enrollments?: Array<{ faculty?: { name?: string | null } | null }>;
 }
 
-interface StatsData {
-    total_students?: number;
-    active_students?: number;
-    total_users?: number;
-    total_faculties?: number;
-    total_departments?: number;
+interface DashboardStats {
+    total_students: number;
+    active_students: number;
+    total_teachers: number;
+    total_programs: number;
+    total_enrollments: number;
+    total_faculties: number;
+    total_departments: number;
 }
 
 interface DashboardProps {
-    stats?: StatsData;
-    studentsByFaculty?: FacultyStat[];
-    monthlyRegistrations?: MonthlyStat[];
-    recentStudents?: Student[];
+    stats: DashboardStats;
+    enrollmentsByFaculty: FacultyEnrollment[];
+    monthlyNewStudents: MonthlyStudentCount[];
+    recentStudents: Student[];
+    today: string;
 }
 
-export default function Dashboard({
-    stats = {},
-    studentsByFaculty = [],
-    monthlyRegistrations = [],
-    recentStudents = [],
-}: DashboardProps) {
+interface MetricCard {
+    title: string;
+    value: number;
+    description: string;
+    icon: LucideIcon;
+    iconBackground: string;
+    iconColor: string;
+}
 
-    // Configuration des données pour Chart.js
-    const registrationChartData = {
-        labels: monthlyRegistrations.map((r: MonthlyStat) => r.month),
+const statusLabels: Record<string, string> = {
+    active: 'Actif',
+    pending: 'En attente',
+    suspended: 'Suspendu',
+    graduated: 'Diplômé',
+    archived: 'Archivé',
+};
+
+const statusStyles: Record<string, string> = {
+    active: 'bg-emerald-50 text-emerald-700',
+    pending: 'bg-amber-50 text-amber-700',
+    suspended: 'bg-rose-50 text-rose-700',
+    graduated: 'bg-blue-50 text-blue-700',
+    archived: 'bg-slate-100 text-slate-600',
+};
+
+export default function Dashboard({
+    stats,
+    enrollmentsByFaculty,
+    monthlyNewStudents,
+    recentStudents,
+    today,
+}: DashboardProps) {
+    const user = usePage().props.auth.user;
+    const { theme } = useTheme();
+    const isDark = theme === 'dark';
+    const chartTextColor = isDark ? '#cbd5e1' : '#64748b';
+    const chartGridColor = isDark ? 'rgba(148, 163, 184, 0.16)' : 'rgba(148, 163, 184, 0.2)';
+
+    const metricCards: MetricCard[] = [
+        {
+            title: 'Étudiants',
+            value: stats.total_students,
+            description: `${stats.active_students} actifs`,
+            icon: GraduationCap,
+            iconBackground: 'bg-blue-50',
+            iconColor: 'text-blue-700',
+        },
+        {
+            title: 'Enseignants',
+            value: stats.total_teachers,
+            description: 'Comptes enseignants',
+            icon: UserRound,
+            iconBackground: 'bg-violet-50',
+            iconColor: 'text-violet-700',
+        },
+        {
+            title: 'Filières et programmes',
+            value: stats.total_programs,
+            description: 'Offre de formation',
+            icon: BookOpen,
+            iconBackground: 'bg-emerald-50',
+            iconColor: 'text-emerald-700',
+        },
+        {
+            title: 'Inscriptions enregistrées',
+            value: stats.total_enrollments,
+            description: 'Tous statuts confondus',
+            icon: Users,
+            iconBackground: 'bg-indigo-50',
+            iconColor: 'text-indigo-700',
+        },
+        {
+            title: 'Facultés',
+            value: stats.total_faculties,
+            description: 'Unités de formation',
+            icon: Building2,
+            iconBackground: 'bg-amber-50',
+            iconColor: 'text-amber-700',
+        },
+        {
+            title: 'Départements',
+            value: stats.total_departments,
+            description: 'Organisation académique',
+            icon: Folder,
+            iconBackground: 'bg-slate-100',
+            iconColor: 'text-slate-700',
+        },
+    ];
+
+    const studentChartData = {
+        labels: monthlyNewStudents.map((item) => item.month),
         datasets: [
             {
-                label: 'Inscriptions',
-                data: monthlyRegistrations.map((r: MonthlyStat) => r.count),
+                label: 'Nouveaux dossiers étudiants',
+                data: monthlyNewStudents.map((item) => item.count),
                 borderColor: '#2563eb',
                 backgroundColor: 'rgba(37, 99, 235, 0.1)',
-                tension: 0.3,
+                pointBackgroundColor: '#2563eb',
+                pointBorderColor: isDark ? '#111827' : '#ffffff',
+                pointRadius: 3,
+                pointHoverRadius: 5,
+                borderWidth: 2,
+                tension: 0.35,
                 fill: true,
             },
         ],
     };
 
+    const facultyPalette = ['#2563eb', '#4f46e5', '#059669', '#d97706', '#0ea5e9', '#8b5cf6'];
     const facultyChartData = {
-        labels: studentsByFaculty.map((f: FacultyStat) => f.name),
+        labels: enrollmentsByFaculty.map((faculty) => faculty.name),
         datasets: [
             {
-                data: studentsByFaculty.map((f: FacultyStat) => f.count),
-                backgroundColor: [
-                    '#2563eb',
-                    '#4f46e5',
-                    '#d97706',
-                    '#059669',
-                    '#dc2626',
-                    '#9333ea',
-                ],
+                data: enrollmentsByFaculty.map((faculty) => faculty.count),
+                backgroundColor: enrollmentsByFaculty.map((_, index) => facultyPalette[index % facultyPalette.length]),
+                borderColor: isDark ? '#111827' : '#ffffff',
+                borderWidth: 3,
+                hoverOffset: 5,
             },
         ],
     };
 
-    const registrationChartOptions = {
+    const studentChartOptions: ChartOptions<'line'> = {
         responsive: true,
         maintainAspectRatio: false,
+        plugins: {
+            legend: { display: false },
+            tooltip: { intersect: false, mode: 'index' },
+        },
         scales: {
+            x: {
+                grid: { display: false },
+                ticks: { color: chartTextColor, maxRotation: 0 },
+            },
             y: {
                 beginAtZero: true,
-                ticks: { precision: 0 },
+                border: { display: false },
+                grid: { color: chartGridColor },
+                ticks: { color: chartTextColor, precision: 0 },
             },
         },
     };
 
-    const statusLabels: Record<string, string> = {
-        active: 'Actif',
-        pending: 'En attente',
-        suspended: 'Suspendu',
-        graduated: 'Diplômé',
+    const facultyChartOptions: ChartOptions<'doughnut'> = {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '68%',
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: {
+                    color: chartTextColor,
+                    usePointStyle: true,
+                    pointStyle: 'circle',
+                    boxWidth: 8,
+                    padding: 16,
+                },
+            },
+        },
     };
+
+    const userInitial = user.name.trim().charAt(0).toUpperCase() || 'U';
 
     return (
         <>
-            <Head title="Tableau de Bord Administration" />
-
+            <Head title="Tableau de bord" />
             <AuthenticatedLayout
                 header={
-                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
                         <div>
-                            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-indigo-600">Administration</p>
+                            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-blue-700">Administration</p>
                             <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">Tableau de bord</h1>
                             <p className="mt-1 text-sm text-slate-500">Vue d’ensemble des données universitaires.</p>
                         </div>
-                        <Link
-                            href={route('admin.academic.index')}
-                            className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-800 focus:outline-none focus:ring-4 focus:ring-indigo-200"
-                        >
-                            <Building2 className="h-4 w-4" aria-hidden="true" />
-                            Structure académique
-                        </Link>
+                        <div className="flex flex-wrap items-center gap-3">
+                            <p className="inline-flex items-center gap-2 text-sm text-slate-500">
+                                <CalendarDays className="h-4 w-4" aria-hidden="true" />
+                                <time>{today}</time>
+                            </p>
+                            <Link
+                                href={route('profile.edit')}
+                                aria-label="Ouvrir mon profil"
+                                title="Mon profil"
+                                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-sm font-semibold text-slate-700 shadow-sm transition hover:border-blue-200 hover:text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            >
+                                {userInitial}
+                            </Link>
+                        </div>
                     </div>
                 }
             >
-                <div className="min-h-[calc(100vh-4rem)] bg-slate-50 px-4 py-6 sm:px-6 lg:px-8">
+                <main className="min-h-full bg-slate-50 px-4 py-6 sm:px-6 lg:px-8">
                     <div className="mx-auto max-w-7xl space-y-6">
+                        <section aria-label="Indicateurs universitaires" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                            {metricCards.map(({ title, value, description, icon: Icon, iconBackground, iconColor }) => (
+                                <article key={title} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
+                                    <div className="flex items-start justify-between gap-4">
+                                        <div>
+                                            <h2 className="text-sm font-medium text-slate-500">{title}</h2>
+                                            <p className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">{value.toLocaleString('fr-FR')}</p>
+                                            <p className="mt-1 text-xs text-slate-500">{description}</p>
+                                        </div>
+                                        <span className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${iconBackground} ${iconColor}`}>
+                                            <Icon className="h-5 w-5" aria-hidden="true" />
+                                        </span>
+                                    </div>
+                                </article>
+                            ))}
+                        </section>
 
-                {/* Cartes de statistiques */}
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <div className="flex items-center justify-between p-5 bg-white border shadow-sm rounded-xl border-slate-200">
-                        <div>
-                            <p className="text-xs font-semibold uppercase text-slate-500">Étudiants Inscrits</p>
-                            <h3 className="mt-1 text-2xl font-bold text-slate-800">{stats.total_students ?? 0}</h3>
-                            <p className="flex items-center gap-1 mt-1 text-xs font-medium text-emerald-600">
-                                <UserCheck className="w-3.5 h-3.5" /> {stats.active_students ?? 0} actifs
-                            </p>
-                        </div>
-                        <div className="p-3 text-blue-600 bg-blue-50 rounded-xl">
-                            <GraduationCap className="w-6 h-6" />
-                        </div>
-                    </div>
+                        <section aria-label="Analyses académiques" className="grid grid-cols-1 gap-5 xl:grid-cols-5">
+                            <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm xl:col-span-3">
+                                <div className="mb-5 flex items-start gap-3">
+                                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
+                                        <BarChart3 className="h-5 w-5" aria-hidden="true" />
+                                    </span>
+                                    <div>
+                                        <h2 className="text-base font-semibold text-slate-900">Nouveaux dossiers étudiants</h2>
+                                        <p className="mt-1 text-sm text-slate-500">Évolution des créations sur les six derniers mois</p>
+                                    </div>
+                                </div>
+                                <div className="h-72">
+                                    {monthlyNewStudents.some((month) => month.count > 0) ? (
+                                        <Line data={studentChartData} options={studentChartOptions} aria-label="Graphique des nouveaux dossiers étudiants sur six mois" />
+                                    ) : (
+                                        <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
+                                            <BarChart3 className="h-8 w-8 text-slate-300" aria-hidden="true" />
+                                            <p className="text-sm text-slate-500">Aucune création de dossier sur cette période.</p>
+                                        </div>
+                                    )}
+                                </div>
+                            </article>
 
-                    <div className="flex items-center justify-between p-5 bg-white border shadow-sm rounded-xl border-slate-200">
-                        <div>
-                            <p className="text-xs font-semibold uppercase text-slate-500">Utilisateurs Système</p>
-                            <h3 className="mt-1 text-2xl font-bold text-slate-800">{stats.total_users ?? 0}</h3>
-                            <p className="mt-1 text-xs text-slate-400">Tous rôles confondus</p>
-                        </div>
-                        <div className="p-3 text-indigo-600 bg-indigo-50 rounded-xl">
-                            <Users className="w-6 h-6" />
-                        </div>
-                    </div>
+                            <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm xl:col-span-2">
+                                <div className="mb-5 flex items-start gap-3">
+                                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700">
+                                        <Building2 className="h-5 w-5" aria-hidden="true" />
+                                    </span>
+                                    <div>
+                                        <h2 className="text-base font-semibold text-slate-900">Inscriptions par faculté</h2>
+                                        <p className="mt-1 text-sm text-slate-500">Répartition de toutes les inscriptions enregistrées</p>
+                                    </div>
+                                </div>
+                                <div className="h-72">
+                                    {enrollmentsByFaculty.some((faculty) => faculty.count > 0) ? (
+                                        <Doughnut data={facultyChartData} options={facultyChartOptions} aria-label="Graphique de répartition des inscriptions par faculté" />
+                                    ) : (
+                                        <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
+                                            <Building2 className="h-8 w-8 text-slate-300" aria-hidden="true" />
+                                            <p className="text-sm text-slate-500">Aucune inscription enregistrée.</p>
+                                        </div>
+                                    )}
+                                </div>
+                            </article>
+                        </section>
 
-                    <div className="flex items-center justify-between p-5 bg-white border shadow-sm rounded-xl border-slate-200">
-                        <div>
-                            <p className="text-xs font-semibold uppercase text-slate-500">Facultés / UFR</p>
-                            <h3 className="mt-1 text-2xl font-bold text-slate-800">{stats.total_faculties ?? 0}</h3>
-                            <p className="mt-1 text-xs text-slate-400">Unités de formation</p>
-                        </div>
-                        <div className="p-3 text-amber-600 bg-amber-50 rounded-xl">
-                            <Building2 className="w-6 h-6" />
-                        </div>
-                    </div>
+                        <section aria-labelledby="recent-students-title" className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                            <div className="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                                <div>
+                                    <h2 id="recent-students-title" className="text-base font-semibold text-slate-900">Étudiants ajoutés récemment</h2>
+                                    <p className="mt-1 text-sm text-slate-500">Derniers dossiers créés dans le système</p>
+                                </div>
+                                <Link
+                                    href={route('admin.students.index')}
+                                    className="inline-flex items-center gap-2 self-start rounded-lg px-3 py-2 text-sm font-semibold text-blue-700 transition hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-500 sm:self-center"
+                                >
+                                    Voir tous les étudiants
+                                    <Users className="h-4 w-4" aria-hidden="true" />
+                                </Link>
+                            </div>
+                            <div className="overflow-x-auto">
+                                <table className="min-w-[700px] w-full border-collapse text-left text-sm">
+                                    <thead>
+                                        <tr className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                            <th scope="col" className="px-5 py-3">Matricule</th>
+                                            <th scope="col" className="px-5 py-3">Étudiant</th>
+                                            <th scope="col" className="px-5 py-3">Faculté</th>
+                                            <th scope="col" className="px-5 py-3">Statut</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-slate-100">
+                                        {recentStudents.length > 0 ? recentStudents.map((student) => {
+                                            const status = student.status?.toLowerCase() ?? 'active';
+                                            const name = [student.first_name, student.last_name].filter(Boolean).join(' ')
+                                                || student.user?.name
+                                                || 'Nom non renseigné';
+                                            const facultyName = student.department?.faculty?.name
+                                                || student.enrollments?.[0]?.faculty?.name
+                                                || 'Non affecté';
 
-                    <div className="flex items-center justify-between p-5 bg-white border shadow-sm rounded-xl border-slate-200">
-                        <div>
-                            <p className="text-xs font-semibold uppercase text-slate-500">Départements</p>
-                            <h3 className="mt-1 text-2xl font-bold text-slate-800">{stats.total_departments ?? 0}</h3>
-                            <p className="mt-1 text-xs text-slate-400">
-                                Structure académique
-                            </p>
-                        </div>
-                        <div className="p-3 text-emerald-600 bg-emerald-50 rounded-xl">
-                            <Folder className="w-6 h-6" />
-                        </div>
-                    </div>
-                </div>
-
-                {/* Section Graphiques */}
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-                    {/* Évolution Inscriptions */}
-                    <div className="p-5 space-y-4 bg-white border shadow-sm lg:col-span-2 rounded-xl border-slate-200">
-                        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                            <h2 className="flex items-center gap-2 text-base font-bold text-slate-800">
-                                <TrendingUp className="w-5 h-5 text-blue-600" /> Évolution des Inscriptions
-                            </h2>
-                        </div>
-                        <div className="flex items-center justify-center h-64">
-                            {monthlyRegistrations.some((month) => month.count > 0) ? (
-                                <Line data={registrationChartData} options={registrationChartOptions} />
-                            ) : (
-                                <p className="text-xs text-slate-400">Données insuffisantes pour afficher l'évolution.</p>
-                            )}
-                        </div>
-                    </div>
-
-                    {/* Répartition par Faculté */}
-                    <div className="p-5 space-y-4 bg-white border shadow-sm rounded-xl border-slate-200">
-                        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                            <h2 className="text-base font-bold text-slate-800">Par Faculté</h2>
-                        </div>
-                        <div className="flex items-center justify-center h-64">
-                            {studentsByFaculty.length > 0 ? (
-                                <Doughnut data={facultyChartData} options={{ responsive: true, maintainAspectRatio: false }} />
-                            ) : (
-                                <p className="text-xs text-slate-400">Aucune faculté enregistrée.</p>
-                            )}
-                        </div>
-                    </div>
-                </div>
-
-                {/* Section Dernières Inscriptions */}
-                <div className="overflow-hidden bg-white border shadow-sm rounded-xl border-slate-200">
-                    <div className="flex items-center justify-between p-4 border-b border-slate-100">
-                        <h2 className="text-base font-bold text-slate-800">Derniers Étudiants Inscrits</h2>
-                    </div>
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-sm text-left border-collapse">
-                            <thead>
-                                <tr className="text-xs font-semibold uppercase border-b bg-slate-50 border-slate-100 text-slate-500">
-                                    <th className="p-3">Matricule</th>
-                                    <th className="p-3">Étudiant</th>
-                                    <th className="p-3">Faculté</th>
-                                    <th className="p-3">Statut</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-100">
-                                {recentStudents.length > 0 ? (
-                                    recentStudents.map((student: Student) => {
-                                        const status = student.status?.toLowerCase() ?? 'active';
-
-                                        return (
-                                            <tr key={student.id} className="hover:bg-slate-50/50">
-                                                <td className="p-3 font-mono font-medium text-slate-700">
-                                                    {student.registration_number || 'N/A'}
-                                                </td>
-                                                <td className="p-3 font-semibold text-slate-800">
-                                                    {[student.first_name, student.last_name].filter(Boolean).join(' ')
-                                                        || student.user?.name
-                                                        || 'Nom non renseigné'}
-                                                </td>
-                                                <td className="p-3 text-slate-600">
-                                                    {student.enrollments?.[0]?.faculty?.name || 'Non affecté'}
-                                                </td>
-                                                <td className="p-3">
-                                                    <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-semibold ${
-                                                        status === 'active'
-                                                            ? 'bg-emerald-100 text-emerald-800'
-                                                            : 'bg-amber-100 text-amber-800'
-                                                    }`}>
-                                                        {statusLabels[status] ?? student.status ?? 'Statut inconnu'}
-                                                    </span>
+                                            return (
+                                                <tr key={student.id} className="transition-colors hover:bg-slate-50">
+                                                    <td className="whitespace-nowrap px-5 py-3.5 font-mono text-xs font-medium text-slate-600">{student.registration_number || '—'}</td>
+                                                    <td className="px-5 py-3.5 font-medium text-slate-800">{name}</td>
+                                                    <td className="px-5 py-3.5 text-slate-600">{facultyName}</td>
+                                                    <td className="px-5 py-3.5">
+                                                        <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${statusStyles[status] ?? 'bg-slate-100 text-slate-600'}`}>
+                                                            {statusLabels[status] ?? student.status ?? 'Statut inconnu'}
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                            );
+                                        }) : (
+                                            <tr>
+                                                <td colSpan={4} className="px-5 py-10 text-center text-sm text-slate-500">
+                                                    Aucun étudiant récent à afficher.
                                                 </td>
                                             </tr>
-                                        );
-                                    })
-                                ) : (
-                                    <tr>
-                                        <td colSpan={4} className="p-4 text-xs text-center text-slate-400">
-                                            Aucun étudiant récent trouvé.
-                                        </td>
-                                    </tr>
-                                )}
-                            </tbody>
-                        </table>
+                                        )}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
                     </div>
-                </div>
-                    </div>
-                </div>
+                </main>
             </AuthenticatedLayout>
         </>
     );

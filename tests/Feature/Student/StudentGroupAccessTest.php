@@ -1,4 +1,5 @@
 <?php
+// Rôle du fichier : tests/Feature/Student/StudentGroupAccessTest.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace Tests\Feature\Student;
 
@@ -15,10 +16,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
+// Rôle de la classe : StudentGroupAccessTest — encapsuler uniquement les responsabilités propres à ce domaine.
 class StudentGroupAccessTest extends TestCase
 {
     use RefreshDatabase;
 
+    // Rôle de la méthode : test_student_sees_only_their_own_group_on_dashboard_and_group_page — vérifie un comportement métier précis sans masquer les erreurs.
     public function test_student_sees_only_their_own_group_on_dashboard_and_group_page(): void
     {
         $campus = Campus::create(['code' => 'CAMP-01', 'name' => 'Campus principal']);
@@ -79,6 +82,7 @@ class StudentGroupAccessTest extends TestCase
             ->where('enrollment.group.code', 'B'));
     }
 
+    // Rôle de la méthode : test_student_without_group_sees_pending_assignment_message — vérifie un comportement métier précis sans masquer les erreurs.
     public function test_student_without_group_sees_pending_assignment_message(): void
     {
         $user = User::factory()->create(['role' => 'student', 'is_active' => true, 'must_change_password' => false]);

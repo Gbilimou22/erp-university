@@ -1,4 +1,5 @@
 <?php
+// Rôle du fichier : database/seeders/RolePermissionSeeder.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace Database\Seeders;
 
@@ -7,8 +8,10 @@ use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
+// Rôle de la classe : RolePermissionSeeder — encapsuler uniquement les responsabilités propres à ce domaine.
 class RolePermissionSeeder extends Seeder
 {
+    // Rôle de la méthode : run — effectue le traitement métier propre à run.
     public function run(): void
     {
         $permissions = [

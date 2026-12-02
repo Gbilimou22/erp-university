@@ -1,7 +1,10 @@
+/* Rôle du fichier : resources/js/Pages/Auth/FirstLoginPassword.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
+/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import React from 'react';
 import { Head, useForm } from '@inertiajs/react';
 import { KeyRound, ShieldCheck } from 'lucide-react';
 
+// Rôle du composant : FirstLoginPassword — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function FirstLoginPassword() {
     const { data, setData, put, processing, errors } = useForm({
         password: '',

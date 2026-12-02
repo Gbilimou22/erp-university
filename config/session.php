@@ -1,4 +1,5 @@
 <?php
+// Rôle du fichier : config/session.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 use Illuminate\Support\Str;
 

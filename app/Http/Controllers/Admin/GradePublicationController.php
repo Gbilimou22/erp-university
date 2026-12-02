@@ -1,10 +1,13 @@
 <?php
+// Rôle du fichier : app/Http/Controllers/Admin/GradePublicationController.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AcademicYear;
 use App\Models\AuditEvent;
 use App\Models\Grade;
+use App\Models\Subject;
 use App\Models\SubjectTeacherAssignment;
 use App\Models\User;
 use App\Notifications\GradesPublishedNotification;
@@ -15,8 +18,10 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
+// Rôle de la classe : GradePublicationController — encapsuler uniquement les responsabilités propres à ce domaine.
 class GradePublicationController extends Controller
 {
+    // Rôle de la méthode : index — charge les données nécessaires à la vue avec les filtres et la pagination attendus.
     public function index(): Response
     {
         $assessments = Grade::query()
@@ -26,6 +31,7 @@ class GradePublicationController extends Controller
             ->where('grades.status', 'draft')
             ->select([
                 'grades.subject_id',
+                'grades.assessment_id',
                 'grades.type',
                 'grades.assessment_label',
                 'enrollments.academic_year_id',
@@ -35,7 +41,7 @@ class GradePublicationController extends Controller
             ])
             ->selectRaw('COUNT(DISTINCT grades.enrollment_id) as student_count')
             ->groupBy([
-                'grades.subject_id', 'grades.type', 'grades.assessment_label',
+                'grades.subject_id', 'grades.assessment_id', 'grades.type', 'grades.assessment_label',
                 'enrollments.academic_year_id', 'subjects.code', 'subjects.name', 'academic_years.name',
             ])
             ->orderBy('academic_years.name')
@@ -49,6 +55,7 @@ class GradePublicationController extends Controller
         ]);
     }
 
+    // Rôle de la méthode : publish — applique le workflow de publication en protégeant les résultats déjà publiés.
     public function publish(Request $request): RedirectResponse
     {
         $data = $request->validate([
@@ -56,6 +63,7 @@ class GradePublicationController extends Controller
             'academic_year_id' => ['required', 'integer', Rule::exists('academic_years', 'id')],
             'type' => ['required', Rule::in(['cc', 'exam', 'rattrapage'])],
             'assessment_label' => ['nullable', 'string', 'max:100'],
+            'assessment_id' => ['nullable', 'integer', Rule::exists('assessments', 'id')],
         ]);
 
         $count = DB::transaction(function () use ($data, $request) {
@@ -64,6 +72,7 @@ class GradePublicationController extends Controller
                 ->where('type', $data['type'])
                 ->where('status', 'draft')
                 ->whereHas('enrollment', fn ($query) => $query->where('academic_year_id', $data['academic_year_id']))
+                ->where('assessment_id', $data['assessment_id'] ?? null)
                 ->when(
                     $data['assessment_label'] === null,
                     fn ($query) => $query->whereNull('assessment_label'),
@@ -91,8 +100,8 @@ class GradePublicationController extends Controller
                     ->pluck('teacher_id')
             )->unique();
             $teachers = User::query()->whereIn('id', $teacherIds)->where('role', 'teacher')->get();
-            $subject = \App\Models\Subject::query()->find($data['subject_id']);
-            $yearName = \App\Models\AcademicYear::query()->whereKey($data['academic_year_id'])->value('name');
+            $subject = Subject::query()->find($data['subject_id']);
+            $yearName = AcademicYear::query()->whereKey($data['academic_year_id'])->value('name');
             foreach ($teachers as $teacher) {
                 $teacher->notify(new GradesPublishedNotification(
                     subjectId: (int) $data['subject_id'],

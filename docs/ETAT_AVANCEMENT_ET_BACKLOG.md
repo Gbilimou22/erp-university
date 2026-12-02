@@ -1,6 +1,19 @@
+<!-- Rôle de la documentation : docs/ETAT_AVANCEMENT_ET_BACKLOG.md — expliquer clairement une partie du ERP University aux développeurs et exploitants. -->
+<!-- Maintenance : mettre à jour ce document lors de tout changement d’architecture, de procédure ou de règle métier. -->
+
 # État d’avancement et backlog — University ERP
 
-**Date de l’audit :** 19 novembre 2026
+**Date de l’audit :** 1er décembre 2026
+
+**Dernière évolution — 1er décembre 2026 :** la marque universitaire compacte du shell et du portail est légèrement agrandie (48 px) afin de mieux équilibrer le logo et le nom de l’établissement.
+
+**Évolution précédente — 1er décembre 2026 :** les dates de début et de fin des années universitaires s’affichent désormais au format lisible `JJ/MM/AAAA`, tout en conservant la sérialisation ISO dans les données.
+
+**Évolution précédente — 1er décembre 2026 :** le Dashboard administratif adopte une présentation SaaS claire et responsive, avec un shell partagé plus sobre, un en-tête limité à la date et à l’accès au profil, et des indicateurs alimentés par les données académiques existantes. La tendance mensuelle est explicitement intitulée « nouveaux dossiers étudiants » ; aucune dépense ni réussite n’est affichée sans source/règle métier fiable. Le mode clair/sombre reste pris en charge. Les URL du disque public local sont relatives afin que le logo et les fichiers utilisent l’hôte et le port réellement ouverts.
+
+**Évolution précédente — 1er décembre 2026 :** navigation latérale réorganisée par parcours métier, avec une navigation défilante et les actions du compte maintenues en bas. Le thème clair/sombre reste persistant ; le bouton de connexion est positionné en haut à droite avec une transition sobre qui respecte la préférence de réduction des animations. Le mode sombre utilise une palette légèrement moins saturée sur l’écran de connexion. Le lien public `storage` sert à afficher les images de marque. Les comptes étudiants et enseignants reçoivent un lien individuel pour définir leur mot de passe ; la récupération par e-mail confirme l’adresse lors de la réinitialisation. La livraison réelle des e-mails nécessite un transport SMTP configuré hors du dépôt. Le portail parent reste une maquette sans création de compte.
+
+**Évolution précédente — 1er décembre 2026 :** remplacement du socle Bootstrap résiduel par Tailwind CSS/DaisyUI ; aucune dépendance Bootstrap ni feuille de style Bootstrap n’est chargée, et l’initialisation JavaScript historique `bootstrap.ts` est remplacée par la configuration Axios dédiée.
 
 **Statut général :** démonstrateur fonctionnel avancé, pas encore un ERP prêt pour une exploitation institutionnelle en production.
 
@@ -80,6 +93,8 @@
 - Vérification d’e-mail
 - Mot de passe temporaire imposé à la première connexion
 - Récupération administrative du compte
+- Définition initiale du mot de passe et réinitialisation autonome par lien e-mail à usage unique pour étudiants et enseignants
+- Vérification de l’adresse e-mail lors de la définition/réinitialisation du mot de passe
 - Compte actif/inactif
 - Middleware de rôle
 - Inscription publique désactivée ; les comptes sont provisionnés par l’administration
@@ -120,6 +135,7 @@ Contrôleurs principaux :
 - Liste paginée
 - Recherche et filtres
 - Création avec matricule
+- Matricule automatique au format `initiales des prénoms et du nom + mois de naissance (MM) + année de naissance (AA) + année d’inscription (AA) + code du département sur 4 caractères` ; suffixe de sécurité en cas d’homonymie
 - Modification
 - Consultation
 - Archivage
@@ -129,6 +145,10 @@ Contrôleurs principaux :
 - Historique des inscriptions
 - Statuts administratif et pédagogique
 - Relation candidature-admission-inscription
+- Réinscription annuelle avec génération des frais de réinscription et des trois tranches
+- Changement de filière et transfert interne avec contrôle du groupe
+- Suspension, abandon, exclusion et réactivation du dossier
+- Historique immuable des décisions de parcours : auteur, motif, date, ancienne et nouvelle valeur
 
 Fichiers principaux :
 
@@ -618,11 +638,9 @@ Terminer :
 - création effective d’étudiant depuis l’admission
 - matricule stable
 - réinscription annuelle
-- changement de parcours
-- transfert
-- suspension
-- abandon
-- exclusion
+- changement de parcours : interface et historique disponibles ; règles de validation académique à préciser
+- transfert : transfert interne disponible ; transfert vers un autre établissement à définir avec la direction
+- suspension, abandon et exclusion : disponibles avec motif et journal immuable
 - historique scolaire
 - parents/tuteurs
 - pièces privées

@@ -1,4 +1,5 @@
 <?php
+// Rôle du fichier : database/migrations/2026_09_19_171003_create_academic_years_table.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -9,8 +10,10 @@ return new class extends Migration
     /**
      * Run the migrations.
      */
+    // Rôle de la méthode : up — applique les modifications du schéma prévues par cette migration.
     public function up(): void
     {
+        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
         Schema::create('academic_years', function (Blueprint $table) {
             $table->id();
             $table->string('name'); // ex: 2025-2026
@@ -24,8 +27,10 @@ return new class extends Migration
     /**
      * Reverse the migrations.
      */
+    // Rôle de la méthode : down — annule cette migration lorsque les dépendances permettent un retour sûr.
     public function down(): void
     {
+        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
         Schema::dropIfExists('academic_years');
     }
 };

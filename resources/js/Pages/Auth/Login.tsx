@@ -1,3 +1,5 @@
+/* Rôle du fichier : resources/js/Pages/Auth/Login.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
+/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import { FormEvent, useState } from 'react';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import UniversityLogo from '@/Components/UniversityLogo';
@@ -11,6 +13,8 @@ import {
     ShieldCheck,
     UsersRound,
 } from 'lucide-react';
+import FlashNotifications from '@/Components/FlashNotifications';
+import ThemeToggle from '@/Components/ThemeToggle';
 
 const portals = [
     { id: 'student', label: 'Étudiant', icon: GraduationCap },
@@ -19,8 +23,10 @@ const portals = [
     { id: 'admin', label: 'Administration', icon: ShieldCheck },
 ] as const;
 
+// Contrat TypeScript : PortalId — décrire uniquement les champs réellement exploités par cet écran.
 type PortalId = (typeof portals)[number]['id'];
 
+// Rôle du composant : Login — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function Login({
     status,
     canResetPassword,
@@ -51,22 +57,22 @@ export default function Login({
 
     return (
         <>
+            <FlashNotifications />
             <Head title={`Connexion · ${activePortal.label}`} />
             <main className="min-h-screen bg-slate-100 px-4 py-6 sm:px-8 sm:py-10">
                 <div className="mx-auto flex min-h-[calc(100vh-3rem)] max-w-5xl flex-col">
-                    <header className="flex items-center justify-between">
+                    <header className="flex items-center">
                         <Link href="/" className="inline-flex items-center gap-3 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
                             <UniversityLogo />
                         </Link>
-                        <Link href="/" className="inline-flex items-center gap-2 text-sm text-slate-500 transition hover:text-slate-900">
-                            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                            <span className="hidden sm:inline">Retour au portail</span>
-                        </Link>
                     </header>
+                    <div className="fixed right-4 top-4 z-50 sm:right-6 sm:top-6">
+                        <ThemeToggle compact />
+                    </div>
 
                     <div className="my-auto w-full py-8">
                         <div className="mx-auto grid max-w-[880px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm md:grid-cols-[0.8fr_1.2fr]">
-                            <aside className="flex flex-col justify-between bg-[#17264a] p-7 text-white sm:p-9">
+                            <aside className="login-brand-panel flex flex-col justify-between bg-[#17264a] p-7 text-white sm:p-9">
                                 <div className="hidden md:block">
                                     <p className="text-xs font-semibold uppercase tracking-[0.16em] text-blue-200">Espace sécurisé</p>
                                     <h1 className="mt-5 text-3xl font-semibold leading-tight">Votre université, simplement.</h1>
@@ -196,6 +202,10 @@ export default function Login({
                             </section>
                         </div>
                     </div>
+                    <Link href="/" className="mb-1 inline-flex items-center justify-center gap-2 self-center text-sm text-slate-500 transition hover:text-slate-900">
+                        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                        Retour au portail
+                    </Link>
 
                     <footer className="space-y-1 text-center text-xs text-slate-400 md:hidden">
                         <p>© {new Date().getFullYear()} · {platformName}</p>

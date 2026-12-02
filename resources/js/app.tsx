@@ -1,9 +1,14 @@
+/* Rôle du fichier : resources/js/app.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
+/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import '../css/app.css';
-import './bootstrap';
+import './axios';
 
 import { createInertiaApp } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createRoot, hydrateRoot } from 'react-dom/client';
+import { Toaster } from 'react-hot-toast';
+import ConfirmProvider from '@/Components/ConfirmProvider';
+import { ThemeProvider } from '@/Components/ThemeProvider';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
@@ -104,11 +109,11 @@ createInertiaApp({
         }
 
         if (import.meta.env.SSR) {
-            hydrateRoot(el, <App {...props} />);
+            hydrateRoot(el, <ThemeProvider><ConfirmProvider><Toaster position="top-right" toastOptions={{ duration: 4500 }} /><App {...props} /></ConfirmProvider></ThemeProvider>);
             return;
         }
 
-        createRoot(el).render(<App {...props} />);
+        createRoot(el).render(<ThemeProvider><ConfirmProvider><Toaster position="top-right" toastOptions={{ duration: 4500, style: { borderRadius: '12px', fontSize: '14px' } }} /><App {...props} /></ConfirmProvider></ThemeProvider>);
     },
     progress: {
         color: '#4B5563',

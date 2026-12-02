@@ -1,4 +1,5 @@
 <?php
+// Rôle du fichier : app/Http/Controllers/Admin/FinanceController.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Http\Controllers\Admin;
 
@@ -14,8 +15,20 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
+// Rôle de la classe : FinanceController — encapsuler uniquement les responsabilités propres à ce domaine.
 class FinanceController extends Controller
 {
+    // Rôle de la méthode : decimalToCents — effectue le traitement métier propre à decimalToCents.
+    private function decimalToCents(string $amount): int
+    {
+        $parts = explode('.', rtrim(rtrim($amount, '0'), '.'), 2);
+        $units = (int) ($parts[0] ?: '0');
+        $fraction = isset($parts[1]) ? str_pad(substr($parts[1], 0, 2), 2, '0') : '00';
+
+        return ($units * 100) + (int) $fraction;
+    }
+
+    // Rôle de la méthode : index — charge les données nécessaires à la vue avec les filtres et la pagination attendus.
     public function index(Request $request): Response
     {
         $query = StudentFee::query()->with([
@@ -32,28 +45,36 @@ class FinanceController extends Controller
         }
         $fees = $query->orderBy('due_date')->paginate(30)->withQueryString();
         $fees->getCollection()->transform(function (StudentFee $fee) {
-            $fee->setAttribute('paid_amount', (float) $fee->payments->sum(fn (Payment $payment) => (float) $payment->amount));
-            $fee->setAttribute('balance', max(0, (float) $fee->amount - $fee->paid_amount));
-            $fee->setAttribute('computed_status', $fee->balance <= 0 ? 'paid' : ($fee->due_date?->lt(today()) ? 'overdue' : ($fee->paid_amount > 0 ? 'partial' : 'due')));
+            $paidAmountCents = $fee->payments->sum(fn (Payment $payment) => $this->decimalToCents((string) $payment->amount));
+            $amountCents = $this->decimalToCents((string) $fee->amount);
+            $fee->setAttribute('paid_amount', number_format($paidAmountCents / 100, 2, '.', ''));
+            $fee->setAttribute('balance', number_format(max(0, $amountCents - $paidAmountCents) / 100, 2, '.', ''));
+            $feePaidAmount = (float) $fee->paid_amount;
+            $feeBalance = (float) $fee->balance;
+            $fee->setAttribute('computed_status', $feeBalance <= 0 ? 'paid' : ($fee->due_date?->lt(today()) ? 'overdue' : ($feePaidAmount > 0 ? 'partial' : 'due')));
+
             return $fee;
         });
 
         return Inertia::render('Admin/Finance/Index', ['fees' => $fees, 'filters' => $request->only('search')]);
     }
 
+    // Rôle de la méthode : recordPayment — effectue le traitement métier propre à recordPayment.
     public function recordPayment(Request $request, StudentFee $fee): RedirectResponse
     {
         $validated = $request->validate([
-            'amount' => ['required', 'numeric', 'gt:0', 'max:9999999999.99'],
+            'amount' => ['required', 'regex:/^\d+(?:\.\d{1,2})?$/', 'not_regex:/^0+(?:\.0{1,2})?$/', 'max:9999999999.99'],
             'payment_method' => ['required', 'in:cash,bank_transfer,mobile_money,card,other'],
             'reference_number' => ['nullable', 'string', 'max:100', 'unique:payments,reference_number'],
         ]);
 
         DB::transaction(function () use ($request, $fee, $validated): void {
             $lockedFee = StudentFee::query()->lockForUpdate()->findOrFail($fee->id);
-            $paid = (float) $lockedFee->payments()->sum('amount');
-            $balance = max(0, (float) $lockedFee->amount - $paid);
-            if ((float) $validated['amount'] > $balance) {
+            $paidCents = $lockedFee->payments()->get(['amount'])->sum(fn (Payment $payment) => $this->decimalToCents((string) $payment->amount));
+            $amountCents = $this->decimalToCents((string) $lockedFee->amount);
+            $paymentCents = $this->decimalToCents((string) $validated['amount']);
+            $balanceCents = max(0, $amountCents - $paidCents);
+            if ($paymentCents > $balanceCents) {
                 throw ValidationException::withMessages(['amount' => 'Le règlement dépasse le solde restant de cette échéance.']);
             }
 
@@ -65,7 +86,7 @@ class FinanceController extends Controller
             ]);
 
             if ($lockedFee->fee_type === 'registration'
-                && (float) $lockedFee->payments()->sum('amount') >= (float) $lockedFee->amount
+                && $lockedFee->payments()->get(['amount'])->sum(fn (Payment $payment) => $this->decimalToCents((string) $payment->amount)) >= $amountCents
                 && $lockedFee->enrollment()->where('status', 'pending')->exists()) {
                 $enrollment = $lockedFee->enrollment()->firstOrFail();
                 $enrollment->update(['status' => 'active']);

@@ -1,13 +1,20 @@
+/* Rôle du fichier : resources/js/Pages/Admin/Admissions/Index.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
+/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, router, useForm, usePage, Link } from '@inertiajs/react';
 import { Ban, CheckCircle2, Clock3, FilePlus2, Plus, Search, X } from 'lucide-react';
 import { FormEvent, useState } from 'react';
 
+// Contrat TypeScript : Program — décrire uniquement les champs réellement exploités par cet écran.
 interface Program { id: number; name: string; code: string }
+// Contrat TypeScript : AdmissionDocument — décrire uniquement les champs réellement exploités par cet écran.
 interface AdmissionDocument { id: number; document_type: string; original_name: string; verification_status: string }
+// Contrat TypeScript : Admission — décrire uniquement les champs réellement exploités par cet écran.
 interface Admission { id: number; candidate_first_name: string; candidate_last_name: string; email: string; phone?: string; desired_level?: string; status: string; decision?: string; decision_reason?: string; student_id?: number | null; program?: Program; documents: AdmissionDocument[] }
+// Contrat TypeScript : Paginator — décrire uniquement les champs réellement exploités par cet écran.
 interface Paginator<T> { data: T[]; links: Array<{ url: string | null; label: string; active: boolean }> }
 
+// Rôle du composant : AdmissionsIndex — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function AdmissionsIndex({ admissions, programs, filters }: { admissions: Paginator<Admission>; programs: Program[]; filters: { search?: string; status?: string } }) {
     const { flash } = usePage().props as unknown as { flash?: { success?: string } };
     const [open, setOpen] = useState(false);

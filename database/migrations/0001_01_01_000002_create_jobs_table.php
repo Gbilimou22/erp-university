@@ -1,4 +1,5 @@
 <?php
+// Rôle du fichier : database/migrations/0001_01_01_000002_create_jobs_table.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -9,8 +10,10 @@ return new class extends Migration
     /**
      * Run the migrations.
      */
+    // Rôle de la méthode : up — applique les modifications du schéma prévues par cette migration.
     public function up(): void
     {
+        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
         Schema::create('jobs', function (Blueprint $table) {
             $table->id();
             $table->string('queue')->index();
@@ -21,6 +24,7 @@ return new class extends Migration
             $table->unsignedInteger('created_at');
         });
 
+        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
         Schema::create('job_batches', function (Blueprint $table) {
             $table->string('id')->primary();
             $table->string('name');
@@ -34,6 +38,7 @@ return new class extends Migration
             $table->integer('finished_at')->nullable();
         });
 
+        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
         Schema::create('failed_jobs', function (Blueprint $table) {
             $table->id();
             $table->string('uuid')->unique();
@@ -48,10 +53,14 @@ return new class extends Migration
     /**
      * Reverse the migrations.
      */
+    // Rôle de la méthode : down — annule cette migration lorsque les dépendances permettent un retour sûr.
     public function down(): void
     {
+        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
         Schema::dropIfExists('jobs');
+        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
         Schema::dropIfExists('job_batches');
+        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
         Schema::dropIfExists('failed_jobs');
     }
 };

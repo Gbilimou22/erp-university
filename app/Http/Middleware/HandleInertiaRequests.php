@@ -1,4 +1,5 @@
 <?php
+// Rôle du fichier : app/Http/Middleware/HandleInertiaRequests.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Http\Middleware;
 
@@ -8,6 +9,7 @@ use Inertia\Middleware;
 use Tighten\Ziggy\Ziggy;
 use App\Models\PlatformSetting;
 
+// Rôle de la classe : HandleInertiaRequests — encapsuler uniquement les responsabilités propres à ce domaine.
 class HandleInertiaRequests extends Middleware
 {
     /**
@@ -20,6 +22,7 @@ class HandleInertiaRequests extends Middleware
     /**
      * Determine the current asset version.
      */
+    // Rôle de la méthode : version — effectue le traitement métier propre à version.
     public function version(Request $request): ?string
     {
         return parent::version($request);
@@ -30,6 +33,7 @@ class HandleInertiaRequests extends Middleware
      *
      * @return array<string, mixed>
      */
+    // Rôle de la méthode : share — effectue le traitement métier propre à share.
     public function share(Request $request): array
     {
         return array_merge(parent::share($request), [
