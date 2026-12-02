@@ -1,3 +1,5 @@
+# Rôle : construire l’image PHP, Apache, Laravel, React et SSR.
+# Maintenance : vérifier les extensions, permissions et processus avant toute mise en production.
 
 # =========================================================
 # 1. Dependances PHP de production
@@ -50,7 +52,7 @@ RUN npm run build
 FROM php:8.5-apache
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    libpq-dev libicu-dev libzip-dev libxml2-dev \
+    libpq-dev libicu-dev libzip-dev libxml2-dev supervisor \
     && docker-php-ext-install \
     pdo_pgsql intl zip bcmath pcntl dom mbstring opcache \
     && rm -rf /var/lib/apt/lists/*
@@ -81,6 +83,8 @@ RUN mkdir -p \
     && chmod -R 775 storage bootstrap/cache
 
 RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+
+COPY docker/supervisor/erp.conf /etc/supervisor/conf.d/erp.conf
 
 EXPOSE 80
 

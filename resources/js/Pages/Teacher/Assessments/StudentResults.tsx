@@ -1,9 +1,13 @@
+/* Rôle du fichier : resources/js/Pages/Teacher/Assessments/StudentResults.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
+/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import BackButton from '@/Components/BackButton';
 import { Head, Link } from '@inertiajs/react';
 
+// Contrat TypeScript : StudentResult — décrire uniquement les champs réellement exploités par cet écran.
 type StudentResult = { id: number; status: string; score: string | null; rank: number | null; submitted_at: string | null; assessment_id: number; assessment_title: string; subject: { code: string; name: string }; student: { registration_number: string; first_name: string; last_name: string } };
 
+// Rôle du composant : StudentResults — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function StudentResults({ results }: { results: StudentResult[] }) {
     return <AuthenticatedLayout header={<div><p className="text-xs font-semibold uppercase tracking-wider text-indigo-600">Espace enseignant</p><h1 className="mt-1 text-2xl font-semibold text-slate-900">Étudiants et notes</h1><p className="mt-1 text-sm text-slate-500">Résultats des étudiants ayant remis vos évaluations.</p></div>}>
         <Head title="Étudiants et notes" />

@@ -1,4 +1,5 @@
 <?php
+// Rôle du fichier : app/Http/Controllers/Admin/SettingsController.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Http\Controllers\Admin;
 
@@ -17,8 +18,10 @@ use Inertia\Inertia;
 use Inertia\Response;
 use Throwable;
 
+// Rôle de la classe : SettingsController — encapsuler uniquement les responsabilités propres à ce domaine.
 class SettingsController extends Controller
 {
+    // Rôle de la méthode : index — charge les données nécessaires à la vue avec les filtres et la pagination attendus.
     public function index(): Response
     {
         $platformSettings = PlatformSetting::query()->pluck('value', 'key')->all();
@@ -42,6 +45,7 @@ class SettingsController extends Controller
         ]);
     }
 
+    // Rôle de la méthode : updatePlatform — applique une modification validée tout en préservant les données reliées.
     public function updatePlatform(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -101,6 +105,7 @@ class SettingsController extends Controller
         return back()->with('success', 'Informations de la plateforme mises à jour.');
     }
 
+    // Rôle de la méthode : saveDepartmentFeeSchedule — sauvegarde les informations validées liées à cette opération.
     public function saveDepartmentFeeSchedule(Request $request, Department $department): RedirectResponse
     {
         $validated = $request->validate([

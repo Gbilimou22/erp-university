@@ -1,3 +1,6 @@
+# Rôle : limiter le contexte Docker aux fichiers nécessaires à la construction de l’image.
+# Maintenance : vérifier que les secrets et dépendances locales restent exclus.
+
 # Git
 .git
 .gitignore

@@ -1,10 +1,14 @@
+/* Rôle du fichier : resources/js/Pages/Student/Assessments/Index.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
+/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link } from '@inertiajs/react';
 import { ClipboardList } from 'lucide-react';
 
+// Contrat TypeScript : Assessment — décrire uniquement les champs réellement exploités par cet écran.
 type Assessment = { id: number; title: string; type: string; ends_at: string; duration_minutes: number | null; subject: { code: string; name: string }; attempt: { status: string; score: string | null; submission_reason: string } | null };
 const labels: Record<string, string> = { qcm: 'QCM', direct: 'Questions directes', mixed: 'Mixte', other: 'Autre' };
 
+// Rôle du composant : Index — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function Index({ assessments }: { assessments: Assessment[] }) {
     return <AuthenticatedLayout header={<div><p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">Portail étudiant</p><h1 className="mt-1 text-2xl font-semibold">Évaluations en cours</h1></div>}>
         <Head title="Évaluations en cours" />

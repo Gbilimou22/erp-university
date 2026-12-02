@@ -1,3 +1,6 @@
+<!-- Rôle de la documentation : docs/CAHIER_DES_CHARGES_ERP.md — expliquer clairement une partie du projet ERP University aux développeurs et exploitants. -->
+<!-- Maintenance : mettre ce document à jour lors d’un changement d’architecture, de procédure ou de comportement métier. -->
+
 # Cahier des charges et architecture — University ERP
 
 **Version :** 0.1 — cadrage initial  

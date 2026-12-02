@@ -1,4 +1,5 @@
 <?php
+// Rôle du fichier : app/Http/Controllers/Student/FinanceController.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Http\Controllers\Student;
 
@@ -8,8 +9,10 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
+// Rôle de la classe : FinanceController — encapsuler uniquement les responsabilités propres à ce domaine.
 class FinanceController extends Controller
 {
+    // Rôle de la méthode : index — charge les données nécessaires à la vue avec les filtres et la pagination attendus.
     public function index(Request $request): Response
     {
         $student = $request->user()->student()->first();

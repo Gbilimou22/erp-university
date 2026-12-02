@@ -1,11 +1,17 @@
+/* Rôle du fichier : resources/js/Pages/Teacher/Dashboard.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
+/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import { ArrowRight, Bell, BookOpen, CalendarDays, ClipboardCheck, ClipboardList, GraduationCap, UsersRound } from 'lucide-react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 
+// Contrat TypeScript : Subject — décrire uniquement les champs réellement exploités par cet écran.
 type Subject = { id: number; assignment_id: number; code: string; name: string; planned_hours: number | string | null; completed_hours: number; course_unit?: { code: string; name: string } };
+// Contrat TypeScript : Assessment — décrire uniquement les champs réellement exploités par cet écran.
 type Assessment = { id: number; title: string; status: string; starts_at: string; ends_at: string; attempts_count: number; subject: { code: string; name: string } };
+// Contrat TypeScript : TeacherNotification — décrire uniquement les champs réellement exploités par cet écran.
 type TeacherNotification = { id: string; title: string; message: string; url: string; created_at: string | null };
 
+// Rôle du composant : CourseProgress — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 function CourseProgress({ course }: { course: Subject }) {
     const form = useForm({ assignment_id: course.assignment_id, planned_hours: course.planned_hours ? String(course.planned_hours) : '', delivered_on: new Date().toISOString().slice(0, 10), hours: '1', topic: '' });
     const planned = Number(form.data.planned_hours || 0);
@@ -33,6 +39,7 @@ function CourseProgress({ course }: { course: Subject }) {
     </article>;
 }
 
+// Rôle du composant : TeacherDashboard — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function TeacherDashboard({ academicYear, subjects = [], assessments = [] }: { academicYear: { id: number; name: string } | null; subjects: Subject[]; assessments?: Assessment[] }) {
     const notifications = (usePage().props as unknown as { teacherNotifications?: TeacherNotification[] }).teacherNotifications ?? [];
     const activeAssessments = assessments.filter(assessment => assessment.status === 'launched').length;

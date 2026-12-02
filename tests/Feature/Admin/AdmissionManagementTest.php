@@ -1,25 +1,29 @@
 <?php
+// Rôle du fichier : tests/Feature/Admin/AdmissionManagementTest.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace Tests\Feature\Admin;
 
 use App\Models\AcademicYear;
 use App\Models\Admission;
+use App\Models\AdmissionDocument;
 use App\Models\Campus;
+use App\Models\Department;
 use App\Models\DepartmentFeeSchedule;
 use App\Models\Enrollment;
-use App\Models\Student;
-use App\Models\Department;
 use App\Models\Faculty;
 use App\Models\Program;
+use App\Models\Student;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
+// Rôle de la classe : AdmissionManagementTest — encapsuler uniquement les responsabilités propres à ce domaine.
 class AdmissionManagementTest extends TestCase
 {
     use RefreshDatabase;
 
+    // Rôle de la méthode : admin — effectue le traitement métier propre à admin.
     private function admin(): User
     {
         return User::factory()->create([
@@ -29,6 +33,7 @@ class AdmissionManagementTest extends TestCase
         ]);
     }
 
+    // Rôle de la méthode : program — effectue le traitement métier propre à program.
     private function program(): Program
     {
         $campus = Campus::create(['code' => 'CAMP-01', 'name' => 'Campus principal']);
@@ -44,6 +49,7 @@ class AdmissionManagementTest extends TestCase
         ]);
     }
 
+    // Rôle de la méthode : test_admin_can_register_and_decide_an_admission — vérifie un comportement métier précis sans masquer les erreurs.
     public function test_admin_can_register_and_decide_an_admission(): void
     {
         $admin = $this->admin();
@@ -80,6 +86,7 @@ class AdmissionManagementTest extends TestCase
         ]);
     }
 
+    // Rôle de la méthode : test_admitted_candidate_can_be_converted_to_one_student_enrollment — vérifie un comportement métier précis sans masquer les erreurs.
     public function test_admitted_candidate_can_be_converted_to_one_student_enrollment(): void
     {
         $admin = $this->admin();
@@ -167,6 +174,44 @@ class AdmissionManagementTest extends TestCase
         $this->assertSame(1, Enrollment::where('admission_id', $admission->id)->count());
     }
 
+    // Rôle de la méthode : test_acceptance_requires_all_required_documents_to_be_verified — vérifie un comportement métier précis sans masquer les erreurs.
+    public function test_acceptance_requires_all_required_documents_to_be_verified(): void
+    {
+        $admin = $this->admin();
+        $program = $this->program();
+
+        $admission = Admission::create([
+            'candidate_first_name' => 'Fatou',
+            'candidate_last_name' => 'Camara',
+            'email' => 'fatou@example.test',
+            'desired_program_id' => $program->id,
+            'desired_level' => 'L1',
+            'status' => 'pending',
+        ]);
+        AdmissionDocument::create([
+            'admission_id' => $admission->id,
+            'document_type' => 'Diplôme',
+            'storage_path' => 'private/admissions/diploma.pdf',
+            'original_name' => 'diploma.pdf',
+            'is_required' => true,
+            'verification_status' => 'pending',
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.admissions.decide', $admission), [
+                'decision' => 'accepted',
+                'decision_reason' => 'Acceptation demandée.',
+            ])
+            ->assertSessionHasErrors(['decision']);
+
+        $this->assertDatabaseHas('admissions', [
+            'id' => $admission->id,
+            'status' => 'pending',
+            'decision' => null,
+        ]);
+    }
+
+    // Rôle de la méthode : test_non_admin_cannot_access_admissions — vérifie un comportement métier précis sans masquer les erreurs.
     public function test_non_admin_cannot_access_admissions(): void
     {
         $student = User::factory()->create(['role' => 'student', 'is_active' => true, 'must_change_password' => false]);

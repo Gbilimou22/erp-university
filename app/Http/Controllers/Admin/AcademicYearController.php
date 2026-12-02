@@ -1,4 +1,5 @@
 <?php
+// Rôle du fichier : app/Http/Controllers/Admin/AcademicYearController.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Http\Controllers\Admin;
 
@@ -11,11 +12,13 @@ use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
+// Rôle de la classe : AcademicYearController — encapsuler uniquement les responsabilités propres à ce domaine.
 class AcademicYearController extends Controller
 {
     /**
      * Liste des années académiques.
      */
+    // Rôle de la méthode : index — charge les données nécessaires à la vue avec les filtres et la pagination attendus.
     public function index(): Response
     {
         return Inertia::render('Admin/AcademicYears/Index', [
@@ -26,6 +29,7 @@ class AcademicYearController extends Controller
     /**
      * Enregistrer une nouvelle année académique.
      */
+    // Rôle de la méthode : store — valide puis enregistre une nouvelle ressource.
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -61,6 +65,7 @@ class AcademicYearController extends Controller
     /**
      * Définir une année comme l'année courante/active.
      */
+    // Rôle de la méthode : setCurrent — effectue le traitement métier propre à setCurrent.
     public function setCurrent(AcademicYear $academicYear): RedirectResponse
     {
         DB::transaction(function () use ($academicYear) {
@@ -87,6 +92,7 @@ class AcademicYearController extends Controller
         return redirect()->back()->with('success', "L'année {$academicYear->name} est désormais l'année universitaire courante.");
     }
 
+    // Rôle de la méthode : destroy — archive ou supprime la ressource selon les protections métier.
     public function destroy(AcademicYear $academicYear): RedirectResponse
     {
         if ($academicYear->enrollments()->exists() || $academicYear->grades()->exists() || $academicYear->curricula()->exists()) {

@@ -1,12 +1,13 @@
 <?php
+// Rôle du fichier : tests/Feature/Student/DirectAssessmentSubmissionTest.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace Tests\Feature\Student;
 
 use App\Models\AcademicYear;
 use App\Models\Assessment;
 use App\Models\AssessmentAttempt;
-use App\Models\AssessmentQuestion;
 use App\Models\AssessmentOption;
+use App\Models\AssessmentQuestion;
 use App\Models\Campus;
 use App\Models\CourseUnit;
 use App\Models\Department;
@@ -19,10 +20,12 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+// Rôle de la classe : DirectAssessmentSubmissionTest — encapsuler uniquement les responsabilités propres à ce domaine.
 class DirectAssessmentSubmissionTest extends TestCase
 {
     use RefreshDatabase;
 
+    // Rôle de la méthode : test_qcm_submission_automatically_creates_grade — vérifie un comportement métier précis sans masquer les erreurs.
     public function test_qcm_submission_automatically_creates_grade(): void
     {
         $campus = Campus::create(['code' => 'CAMP-QCM', 'name' => 'Campus QCM']);
@@ -73,8 +76,26 @@ class DirectAssessmentSubmissionTest extends TestCase
             'type' => 'cc',
             'entered_by' => $teacher->id,
         ]);
+
+        $assessment->update(['anti_cheat_enabled' => true]);
+        $attempt->forceFill([
+            'status' => 'in_progress',
+            'submitted_at' => null,
+            'score' => null,
+        ])->save();
+
+        $this->actingAs($studentUser)->post(route('student.assessments.submit', $assessment), [
+            'reason' => 'focus_lost',
+            'answers' => [['question_id' => $question->id, 'option_id' => $correct->id]],
+        ])->assertSessionHasNoErrors();
+
+        $attempt->refresh();
+        $this->assertSame('corrected', $attempt->status);
+        $this->assertSame('0.00', (string) $attempt->score);
+        $this->assertSame(1, (int) $attempt->focus_violations);
     }
 
+    // Rôle de la méthode : test_student_can_submit_written_answer_to_direct_question — vérifie un comportement métier précis sans masquer les erreurs.
     public function test_student_can_submit_written_answer_to_direct_question(): void
     {
         $campus = Campus::create(['code' => 'CAMP-DIRECT', 'name' => 'Campus direct']);

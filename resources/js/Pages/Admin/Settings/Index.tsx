@@ -1,8 +1,11 @@
+/* Rôle du fichier : resources/js/Pages/Admin/Settings/Index.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
+/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, useForm } from '@inertiajs/react';
 import { FormEvent, useEffect, useState } from 'react';
 import { Building2, Save, Wallet } from 'lucide-react';
 
+// Contrat TypeScript : AcademicYear — décrire uniquement les champs réellement exploités par cet écran.
 type AcademicYear = {
     id: number;
     name: string;
@@ -11,6 +14,7 @@ type AcademicYear = {
     is_current: boolean;
 };
 
+// Contrat TypeScript : FeeSchedule — décrire uniquement les champs réellement exploités par cet écran.
 type FeeSchedule = {
     id: number;
     academic_year_id: number;
@@ -24,6 +28,7 @@ type FeeSchedule = {
     tuition_installment_3_due_date: string;
 };
 
+// Contrat TypeScript : Department — décrire uniquement les champs réellement exploités par cet écran.
 type Department = {
     id: number;
     code: string;
@@ -32,6 +37,7 @@ type Department = {
     fee_schedules: FeeSchedule[];
 };
 
+// Contrat TypeScript : PlatformSettings — décrire uniquement les champs réellement exploités par cet écran.
 type PlatformSettings = {
     platform_name?: string;
     contact_email?: string;
@@ -43,6 +49,7 @@ type PlatformSettings = {
     emblem_url?: string | null;
 };
 
+// Contrat TypeScript : Props — décrire uniquement les champs réellement exploités par cet écran.
 type Props = {
     platformSettings: PlatformSettings;
     departments: Department[];
@@ -55,6 +62,7 @@ type Props = {
 
 const fieldClass = 'mt-1 w-full rounded-lg border-slate-300 text-sm focus:border-indigo-500 focus:ring-indigo-500';
 
+// Rôle du composant : ScheduleEditor — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 function ScheduleEditor({
     department,
     academicYear,
@@ -152,6 +160,7 @@ function ScheduleEditor({
     );
 }
 
+// Rôle du composant : SettingsIndex — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function SettingsIndex({ platformSettings = {}, departments = [], academicYears = [], flash }: Props) {
     const currentYear = academicYears.find(year => year.is_current) ?? academicYears[0];
     const [departmentId, setDepartmentId] = useState(String(departments[0]?.id ?? ''));
@@ -169,6 +178,7 @@ export default function SettingsIndex({ platformSettings = {}, departments = [],
         remove_emblem: false,
     });
 
+    // Effet React : synchroniser l’état de l’écran avec ses dépendances et nettoyer les ressources temporaires.
     useEffect(() => {
         setData({
             platform_name: platformSettings.platform_name ?? '',

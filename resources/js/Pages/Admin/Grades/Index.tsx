@@ -1,13 +1,17 @@
+/* Rôle du fichier : resources/js/Pages/Admin/Grades/Index.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
+/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, router } from '@inertiajs/react';
 import { useState } from 'react';
 import ConfirmDialog from '@/Components/ConfirmDialog';
 
+// Contrat TypeScript : Assessment — décrire uniquement les champs réellement exploités par cet écran.
 type Assessment = {
     subject_id: number;
     academic_year_id: number;
     type: 'cc' | 'exam' | 'rattrapage';
     assessment_label: string | null;
+    assessment_id: number | null;
     subject_code: string;
     subject_name: string;
     academic_year_name: string;
@@ -16,6 +20,7 @@ type Assessment = {
 
 const typeLabels = { cc: 'Contrôle continu', exam: 'Examen', rattrapage: 'Rattrapage' };
 
+// Rôle du composant : Index — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function Index({ assessments, flash }: {
     assessments: { data: Assessment[]; links: { url: string | null; label: string; active: boolean }[] };
     flash: { success?: string; error?: string };
@@ -27,6 +32,7 @@ export default function Index({ assessments, flash }: {
 
         router.post(route('admin.grades.publish'), {
             subject_id: publishTarget.subject_id,
+            assessment_id: publishTarget.assessment_id,
             academic_year_id: publishTarget.academic_year_id,
             type: publishTarget.type,
             assessment_label: publishTarget.assessment_label,
@@ -42,7 +48,7 @@ export default function Index({ assessments, flash }: {
                 {flash.error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{flash.error}</p>}
                 <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
                     {assessments.data.length === 0 ? <p className="p-6 text-sm text-slate-600">Aucune évaluation en attente de publication.</p> : <div className="divide-y divide-slate-100">
-                        {assessments.data.map((assessment) => <article key={`${assessment.subject_id}-${assessment.academic_year_id}-${assessment.type}-${assessment.assessment_label ?? 'legacy'}`} className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+                        {assessments.data.map((assessment) => <article key={`${assessment.subject_id}-${assessment.academic_year_id}-${assessment.type}-${assessment.assessment_id ?? 'manual'}-${assessment.assessment_label ?? 'legacy'}`} className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
                             <div>
                                 <h2 className="font-semibold text-slate-900">{assessment.subject_code} · {assessment.subject_name}</h2>
                                 <p className="mt-1 text-sm text-slate-600">{assessment.academic_year_name} · {typeLabels[assessment.type]} · {assessment.assessment_label || 'Évaluation historique'}</p>

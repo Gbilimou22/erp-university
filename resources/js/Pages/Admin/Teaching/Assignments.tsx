@@ -1,17 +1,27 @@
+/* Rôle du fichier : resources/js/Pages/Admin/Teaching/Assignments.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
+/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import React from 'react';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import BackButton from '@/Components/BackButton';
 import Pagination from '@/Components/Pagination';
 import { BookOpen, CalendarDays, UserRound, UserPlus, Trash2 } from 'lucide-react';
+import { useConfirm } from '@/Components/ConfirmProvider';
 
+// Contrat TypeScript : Year — décrire uniquement les champs réellement exploités par cet écran.
 type Year = { id: number; name: string; is_current: boolean };
+// Contrat TypeScript : Teacher — décrire uniquement les champs réellement exploités par cet écran.
 type Teacher = { id: number; name: string; email: string };
+// Contrat TypeScript : Subject — décrire uniquement les champs réellement exploités par cet écran.
 type Subject = { id: number; code: string; name: string; course_unit: { code: string; name: string }; teachers: Array<Teacher & { pivot: { academic_year_id: number } }> };
+// Contrat TypeScript : SubjectOption — décrire uniquement les champs réellement exploités par cet écran.
 type SubjectOption = Pick<Subject, 'id' | 'code' | 'name'>;
+// Contrat TypeScript : Paginator — décrire uniquement les champs réellement exploités par cet écran.
 type Paginator<T> = { data: T[]; links: Array<{ url: string | null; label: string; active: boolean }>; from: number | null; to: number | null; total: number };
 
+// Rôle du composant : Assignments — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function Assignments({ academicYears, currentYearId, teachers, subjectOptions, subjects }: { academicYears: Year[]; currentYearId?: number; teachers: Teacher[]; subjectOptions: SubjectOption[]; subjects: Paginator<Subject> }) {
+    const confirm = useConfirm();
     const [yearId, setYearId] = React.useState(String(currentYearId ?? academicYears[0]?.id ?? ''));
     const form = useForm({ subject_id: '', teacher_id: '', academic_year_id: String(currentYearId ?? academicYears[0]?.id ?? '') });
     const assign = (event: React.FormEvent) => {
@@ -62,7 +72,7 @@ export default function Assignments({ academicYears, currentYearId, teachers, su
                     const assigned = subject.teachers.filter((teacher) => String(teacher.pivot.academic_year_id) === yearId);
                     return <article key={subject.id} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
                         <div className="mb-3 flex items-start gap-3"><BookOpen className="mt-0.5 h-5 w-5 text-blue-600" /><div><h3 className="font-semibold text-slate-800">{subject.name}</h3><p className="text-xs text-slate-500">{subject.code} · {subject.course_unit?.code} — {subject.course_unit?.name}</p></div></div>
-                        {assigned.length === 0 ? <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-500">Aucun enseignant affecté pour cette année.</p> : <ul className="divide-y">{assigned.map((teacher) => <li key={teacher.id} className="flex items-center justify-between gap-3 py-2"><span className="flex items-center gap-2 text-sm text-slate-700"><UserRound className="h-4 w-4 text-slate-400" /><span>{teacher.name}<span className="ml-2 text-xs text-slate-400">{teacher.email}</span></span></span><button type="button" aria-label={`Retirer ${teacher.name}`} onClick={() => { if (confirm(`Retirer ${teacher.name} de cette matière ?`)) router.delete(route('admin.teaching.assignments.destroy', [subject.id, teacher.id]), { data: { academic_year_id: yearId } }); }} className="rounded p-2 text-red-600 hover:bg-red-50"><Trash2 className="h-4 w-4" /></button></li>)}</ul>}
+                        {assigned.length === 0 ? <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-500">Aucun enseignant affecté pour cette année.</p> : <ul className="divide-y">{assigned.map((teacher) => <li key={teacher.id} className="flex items-center justify-between gap-3 py-2"><span className="flex items-center gap-2 text-sm text-slate-700"><UserRound className="h-4 w-4 text-slate-400" /><span>{teacher.name}<span className="ml-2 text-xs text-slate-400">{teacher.email}</span></span></span><button type="button" aria-label={`Retirer ${teacher.name}`} onClick={async () => { if (await confirm({ title: 'Retirer cet enseignant ?', description: `${teacher.name} sera retiré de l’affectation pour l’année sélectionnée.`, confirmLabel: 'Retirer', tone: 'warning' })) router.delete(route('admin.teaching.assignments.destroy', [subject.id, teacher.id]), { data: { academic_year_id: yearId } }); }} className="rounded p-2 text-red-600 hover:bg-red-50"><Trash2 className="h-4 w-4" /></button></li>)}</ul>}
                     </article>;
                 })}</div>}
                 <Pagination {...subjects} itemLabel="matières" />

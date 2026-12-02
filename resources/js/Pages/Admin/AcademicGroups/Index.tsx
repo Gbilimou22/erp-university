@@ -1,26 +1,42 @@
+/* Rôle du fichier : resources/js/Pages/Admin/AcademicGroups/Index.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
+/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import React from 'react';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import { Eye, Plus, Trash2, UsersRound } from 'lucide-react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import BackButton from '@/Components/BackButton';
 import Pagination from '@/Components/Pagination';
+import { useConfirm } from '@/Components/ConfirmProvider';
 
+// génériques pour gérer simultanément les clés numériques et UUID du projet.
+// Contrat TypeScript : Program — décrire uniquement les champs réellement exploités par cet écran.
 type Program = { id: string; code: string; name: string; degree_level: string; duration_years: number };
+// Contrat TypeScript : AcademicYear — décrire uniquement les champs réellement exploités par cet écran.
 type AcademicYear = { id: number; name: string; is_current: boolean };
+// Contrat TypeScript : Group — décrire uniquement les champs réellement exploités par cet écran.
 type Group = { id: string; program_id: string; academic_year_id: number; level_code: string; code: string; name: string; capacity: number; enrollments_count: number; program: Program; academic_year: AcademicYear };
+// Contrat TypeScript : GroupPaginator — décrire uniquement les champs réellement exploités par cet écran.
 type GroupPaginator = { data: Group[]; links: Array<{ url: string | null; label: string; active: boolean }>; from: number | null; to: number | null; total: number };
+// Contrat TypeScript : PageProps — décrire uniquement les champs réellement exploités par cet écran.
 type PageProps = { flash?: { success?: string }; errors?: Record<string, string> };
 
+// Conversion institutionnelle du niveau d’étude : licence, master, doctorat ou DUT.
 const levelPrefix: Record<string, string> = { LICENCE: 'L', MASTER: 'M', DOCTORAT: 'D', DUT: 'L' };
 
+// Rôle du composant : AcademicGroupsIndex — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function AcademicGroupsIndex({ programs, academicYears, groups }: { programs: Program[]; academicYears: AcademicYear[]; groups: GroupPaginator }) {
     const { flash, errors } = usePage().props as PageProps;
+    const confirm = useConfirm();
     const form = useForm({ program_id: '', academic_year_id: '', level_code: '', code: '', name: '', capacity: 60 });
+
+    // Le niveau proposé dépend de la filière choisie et de sa durée normale.
     const selectedProgram = programs.find((program) => program.id === form.data.program_id);
     const levels = selectedProgram
         ? Array.from({ length: selectedProgram.duration_years }, (_, index) => `${levelPrefix[selectedProgram.degree_level] ?? 'L'}${index + 1}`)
         : [];
 
+    // La soumission est confiée à Inertia afin de conserver les erreurs de validation
+    // côté serveur et de réinitialiser uniquement les champs dépendants du groupe créé.
     const submit = (event: React.FormEvent) => {
         event.preventDefault();
         form.post(route('admin.academic-groups.store'), { onSuccess: () => form.reset('level_code', 'code', 'name') });
@@ -43,7 +59,7 @@ export default function AcademicGroupsIndex({ programs, academicYears, groups }:
             </form>
             <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
                 <div className="flex items-center gap-2 border-b border-slate-100 p-4"><UsersRound className="h-5 w-5 text-emerald-700" /><h2 className="font-semibold text-slate-800">Groupes enregistrés</h2></div>
-                {groups.data.length === 0 ? <p className="p-8 text-center text-sm text-slate-500">Aucun groupe créé.</p> : <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="p-4">Groupe</th><th className="p-4">Filière</th><th className="p-4">Année</th><th className="p-4">Niveau</th><th className="p-4">Effectif</th><th className="p-4">Action</th></tr></thead><tbody className="divide-y divide-slate-100">{groups.data.map((group) => <tr key={group.id}><td className="p-4 font-medium text-slate-800">{group.code} — {group.name}</td><td className="p-4">{group.program.code} — {group.program.name}</td><td className="p-4">{group.academic_year.name}</td><td className="p-4">{group.level_code}</td><td className="p-4">{group.enrollments_count} / {group.capacity}</td><td className="p-4 flex items-center gap-2"><Link href={route('admin.academic-groups.show', group.id)} className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-slate-700 hover:bg-slate-50"><Eye className="h-4 w-4" /> Voir</Link><button type="button" disabled={group.enrollments_count > 0} title={group.enrollments_count ? 'Ce groupe contient des étudiants inscrits' : 'Supprimer le groupe'} onClick={() => { if (confirm(`Supprimer le groupe ${group.code} ?`)) router.delete(route('admin.academic-groups.destroy', group.id)); }} className="rounded-lg p-2 text-red-600 hover:bg-red-50 disabled:opacity-40"><Trash2 className="h-4 w-4" /></button></td></tr>)}</tbody></table></div>}
+                {groups.data.length === 0 ? <p className="p-8 text-center text-sm text-slate-500">Aucun groupe créé.</p> : <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="p-4">Groupe</th><th className="p-4">Filière</th><th className="p-4">Année</th><th className="p-4">Niveau</th><th className="p-4">Effectif</th><th className="p-4">Action</th></tr></thead><tbody className="divide-y divide-slate-100">{groups.data.map((group) => <tr key={group.id}><td className="p-4 font-medium text-slate-800">{group.code} — {group.name}</td><td className="p-4">{group.program.code} — {group.program.name}</td><td className="p-4">{group.academic_year.name}</td><td className="p-4">{group.level_code}</td><td className="p-4">{group.enrollments_count} / {group.capacity}</td><td className="p-4 flex items-center gap-2"><Link href={route('admin.academic-groups.show', group.id)} className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-slate-700 hover:bg-slate-50"><Eye className="h-4 w-4" /> Voir</Link><button type="button" disabled={group.enrollments_count > 0} title={group.enrollments_count ? 'Ce groupe contient des étudiants inscrits' : 'Supprimer le groupe'} onClick={async () => { if (await confirm({ title: 'Supprimer ce groupe ?', description: `Le groupe ${group.code} sera supprimé définitivement. Cette action est bloquée lorsqu’il contient des étudiants.`, confirmLabel: 'Supprimer', tone: 'danger' })) router.delete(route('admin.academic-groups.destroy', group.id)); }} className="rounded-lg p-2 text-red-600 hover:bg-red-50 disabled:opacity-40"><Trash2 className="h-4 w-4" /></button></td></tr>)}</tbody></table></div>}
                 <Pagination {...groups} itemLabel="groupes" />
             </section>
         </div></main>

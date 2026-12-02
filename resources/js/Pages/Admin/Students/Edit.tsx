@@ -1,17 +1,27 @@
+/* Rôle du fichier : resources/js/Pages/Admin/Students/Edit.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
+/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import React from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { Save } from 'lucide-react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import BackButton from '@/Components/BackButton';
 
+// Contrat TypeScript : Program — décrire uniquement les champs réellement exploités par cet écran.
 interface Program { id: string; name: string; code: string }
+// Contrat TypeScript : Department — décrire uniquement les champs réellement exploités par cet écran.
 interface Department { id: number; name: string; code: string; faculty?: { name: string }; programs: Program[] }
+// Contrat TypeScript : AcademicYear — décrire uniquement les champs réellement exploités par cet écran.
 interface AcademicYear { id: number; name: string; is_current: boolean }
+// Contrat TypeScript : AcademicGroup — décrire uniquement les champs réellement exploités par cet écran.
 interface AcademicGroup { id: string; program_id: string; academic_year_id: number; level_code: string; code: string; name: string; capacity: number; enrollments_count: number }
+// Contrat TypeScript : Enrollment — décrire uniquement les champs réellement exploités par cet écran.
 interface Enrollment { program_id: string; academic_year_id: number; level: string; class_id: string | null }
+// Contrat TypeScript : Student — décrire uniquement les champs réellement exploités par cet écran.
 interface Student { id: number; first_name: string; last_name: string; email: string; phone: string | null; birth_date: string; gender: string; department_id: number; enrollments: Enrollment[] }
+// Contrat TypeScript : Props — décrire uniquement les champs réellement exploités par cet écran.
 interface Props { student: Student; departments: Department[]; academicYears: AcademicYear[]; groups: AcademicGroup[] }
 
+// Rôle du composant : EditStudent — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function EditStudent({ student, departments, academicYears, groups }: Props) {
     const enrollment = student.enrollments[0];
     const form = useForm({

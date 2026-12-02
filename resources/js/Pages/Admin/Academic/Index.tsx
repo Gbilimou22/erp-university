@@ -1,9 +1,13 @@
+/* Rôle du fichier : resources/js/Pages/Admin/Academic/Index.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
+/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import React, { useState } from 'react';
 import { Head, Link, useForm, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import BackButton from '@/Components/BackButton';
 import { Building2, Landmark, Plus, Folder, X, Loader2, Edit2, Trash2, MapPin, Layers3 } from 'lucide-react';
+import { useConfirm } from '@/Components/ConfirmProvider';
 
+// Contrat TypeScript : Department — décrire uniquement les champs réellement exploités par cet écran.
 interface Department {
     id: number | string;
     code: string;
@@ -12,6 +16,7 @@ interface Department {
     programs?: Program[];
 }
 
+// Contrat TypeScript : Program — décrire uniquement les champs réellement exploités par cet écran.
 interface Program {
     id: string;
     code: string;
@@ -20,6 +25,7 @@ interface Program {
     duration_years: number;
 }
 
+// Contrat TypeScript : Faculty — décrire uniquement les champs réellement exploités par cet écran.
 interface Faculty {
     id: number | string;
     code: string;
@@ -28,6 +34,7 @@ interface Faculty {
     departments?: Department[];
 }
 
+// Contrat TypeScript : Campus — décrire uniquement les champs réellement exploités par cet écran.
 interface Campus {
     id: number | string;
     code: string;
@@ -36,11 +43,14 @@ interface Campus {
     faculties?: Faculty[];
 }
 
+// Contrat TypeScript : Props — décrire uniquement les champs réellement exploités par cet écran.
 interface Props {
     campuses?: Campus[];
 }
 
+// Rôle du composant : Index — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function Index({ campuses = [] }: Props) {
+    const confirm = useConfirm();
     // États pour l'ouverture des modales
     const [showCampusModal, setShowCampusModal] = useState(false);
     const [showFacultyModal, setShowFacultyModal] = useState(false);
@@ -186,26 +196,20 @@ export default function Index({ campuses = [] }: Props) {
     };
 
     // Handlers de suppression
-    const handleDeleteCampus = (id: number | string) => {
-        if (confirm('Voulez-vous vraiment supprimer ce campus et toute sa structure associée ?')) {
-            router.delete(route('admin.academic.campuses.destroy', id));
-        }
+    const handleDeleteCampus = async (id: number | string) => {
+        if (await confirm({ title: 'Supprimer ce campus ?', description: 'Cette suppression bloque les éléments structurés encore utilisés par la structure académique.', confirmLabel: 'Supprimer', tone: 'danger' })) router.delete(route('admin.academic.campuses.destroy', id));
     };
 
-    const handleDeleteFaculty = (id: number | string) => {
-        if (confirm('Voulez-vous vraiment supprimer cette faculté ?')) {
-            router.delete(route('admin.academic.faculties.destroy', id));
-        }
+    const handleDeleteFaculty = async (id: number | string) => {
+        if (await confirm({ title: 'Supprimer cette faculté ?', description: 'La faculté sera supprimée uniquement si aucune donnée académique liée ne l’utilise.', confirmLabel: 'Supprimer', tone: 'danger' })) router.delete(route('admin.academic.faculties.destroy', id));
     };
 
-    const handleDeleteDepartment = (id: number | string) => {
-        if (confirm('Voulez-vous vraiment supprimer ce département ?')) {
-            router.delete(route('admin.academic.departments.destroy', id));
-        }
+    const handleDeleteDepartment = async (id: number | string) => {
+        if (await confirm({ title: 'Supprimer ce département ?', description: 'La suppression est bloquée si des cours, filières ou étudiants restent associés.', confirmLabel: 'Supprimer', tone: 'danger' })) router.delete(route('admin.academic.departments.destroy', id));
     };
 
-    const handleDeleteProgram = (id: string) => {
-        if (confirm('Supprimer cette filière ?')) router.delete(route('admin.academic.programs.destroy', id));
+    const handleDeleteProgram = async (id: string) => {
+        if (await confirm({ title: 'Supprimer cette filière ?', description: 'La suppression est bloquée si une maquette, une classe ou une inscription dépend encore de cette filière.', confirmLabel: 'Supprimer', tone: 'danger' })) router.delete(route('admin.academic.programs.destroy', id));
     };
 
     return (

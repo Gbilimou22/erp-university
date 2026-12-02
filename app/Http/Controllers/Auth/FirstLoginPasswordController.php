@@ -1,4 +1,5 @@
 <?php
+// Rôle du fichier : app/Http/Controllers/Auth/FirstLoginPasswordController.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Http\Controllers\Auth;
 
@@ -10,8 +11,10 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
+// Rôle de la classe : FirstLoginPasswordController — encapsuler uniquement les responsabilités propres à ce domaine.
 class FirstLoginPasswordController extends Controller
 {
+    // Rôle de la méthode : edit — prépare une ressource existante pour sa modification.
     public function edit(Request $request): Response|RedirectResponse
     {
         if (!$request->user()->must_change_password) {
@@ -21,6 +24,7 @@ class FirstLoginPasswordController extends Controller
         return Inertia::render('Auth/FirstLoginPassword');
     }
 
+    // Rôle de la méthode : update — autorise une modification selon le périmètre de la donnée.
     public function update(Request $request): RedirectResponse
     {
         if (!$request->user()->must_change_password) {
