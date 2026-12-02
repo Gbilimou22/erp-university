@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\AcademicScope;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -16,6 +17,10 @@ use Inertia\Response;
 // Rôle de la classe : TeacherController — encapsuler uniquement les responsabilités propres à ce domaine.
 class TeacherController extends Controller
 {
+    public function __construct(private AcademicScope $academicScope)
+    {
+    }
+
     // Rôle de la méthode : create — autorise la création d’une ressource selon les rôles et permissions.
     public function create(): Response
     {
@@ -26,8 +31,20 @@ class TeacherController extends Controller
     public function show(User $teacher): Response
     {
         abort_unless($teacher->role === 'teacher', 404);
+        $this->ensureTeacherAccess($teacher);
 
-        $teacher->load(['taughtSubjectAssignments.subject', 'taughtSubjectAssignments.academicYear']);
+        $teacher->load([
+            'taughtSubjectAssignments' => function ($query) {
+                if ($this->academicScope->isRestricted(request()->user())) {
+                    $query->whereHas('subject', fn ($subjects) => $subjects->whereIn(
+                        'department_id',
+                        $this->academicScope->departmentIds(request()->user())
+                    ));
+                }
+            },
+            'taughtSubjectAssignments.subject',
+            'taughtSubjectAssignments.academicYear',
+        ]);
 
         return Inertia::render('Admin/Teachers/Show', [
             'teacher' => $teacher,
@@ -37,10 +54,35 @@ class TeacherController extends Controller
     // Rôle de la méthode : index — charge les données nécessaires à la vue avec les filtres et la pagination attendus.
     public function index(): Response
     {
+        $teachers = User::query()->where('role', 'teacher');
+        if ($this->academicScope->isRestricted(request()->user())) {
+            $departmentIds = $this->academicScope->departmentIds(request()->user());
+            $teachers->whereHas('taughtSubjectAssignments.subject', fn ($subjects) => $subjects->whereIn('department_id', $departmentIds));
+        }
+
         return Inertia::render('Admin/Teachers/Index', [
-            'teachers' => User::query()->where('role', 'teacher')->withCount('taughtSubjects')
-                ->orderBy('name')->paginate(20)->withQueryString(),
+            'teachers' => $this->academicScope->isRestricted(request()->user())
+                ? $teachers->withCount(['taughtSubjects as taught_subjects_count' => fn ($subjects) => $subjects->whereIn(
+                    'department_id',
+                    $this->academicScope->departmentIds(request()->user())
+                )])->orderBy('name')->paginate(20)->withQueryString()
+                : $teachers->withCount('taughtSubjects')->orderBy('name')->paginate(20)->withQueryString(),
         ]);
+    }
+
+    private function ensureTeacherAccess(User $teacher): void
+    {
+        if ($this->academicScope->isRestricted(request()->user())) {
+            abort_unless(
+                $teacher->taughtSubjectAssignments()
+                    ->whereHas('subject', fn ($subjects) => $subjects->whereIn(
+                        'department_id',
+                        $this->academicScope->departmentIds(request()->user())
+                    ))
+                    ->exists(),
+                404
+            );
+        }
     }
 
     // Rôle de la méthode : store — valide puis enregistre une nouvelle ressource.

@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\StudentLifecycleController;
 use App\Http\Controllers\Admin\TeacherController;
 use App\Http\Controllers\Admin\TeachingController;
 use App\Http\Controllers\Admin\TimetableController;
+use App\Http\Controllers\Admin\UserScopeController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\Auth\FirstLoginPasswordController;
 use App\Http\Controllers\GradeController;
@@ -65,7 +66,10 @@ Route::middleware(['auth', 'active', 'verified', RequirePasswordChange::class])-
             'STUDENT' => redirect()->route('student.dashboard'),
             'TEACHER' => redirect()->route('teacher.dashboard'),
             'PARENT' => redirect()->route('parent.dashboard'),
-            default => redirect()->route('admin.dashboard'),
+            'FACULTY_HEAD', 'DEPARTMENT_HEAD' => redirect()->route('admin.dashboard'),
+            'FINANCE' => redirect()->route('admin.finance.index'),
+            'AUDITOR' => redirect()->route('admin.students.index'),
+            default => abort(403, 'Aucun espace métier n’est configuré pour ce rôle.'),
         };
     })->name('dashboard');
 
@@ -75,7 +79,10 @@ Route::middleware(['auth', 'active', 'verified', RequirePasswordChange::class])-
 
         // Tableau de bord Admin
         // GET : cette déclaration relie une URL HTTP à son autorisation et à son traitement Laravel. Nom prévu : 'dashboard'.
-        Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard')->middleware('role:admin,registrar,faculty_head,department_head');
+        Route::get('/scopes', [UserScopeController::class, 'index'])->name('scopes.index')->middleware('role:admin');
+        Route::post('/scopes', [UserScopeController::class, 'store'])->name('scopes.store')->middleware('role:admin');
+        Route::put('/scopes/{user}', [UserScopeController::class, 'update'])->name('scopes.update')->middleware('role:admin');
 
         // GET : cette déclaration relie une URL HTTP à son autorisation et à son traitement Laravel. Nom prévu : 'account-recovery.index'.
         Route::get('/account-recovery', [AccountRecoveryController::class, 'index'])->name('account-recovery.index')->middleware('permission:settings.manage');
@@ -93,6 +100,9 @@ Route::middleware(['auth', 'active', 'verified', RequirePasswordChange::class])-
         Route::get('/admissions', [AdmissionController::class, 'index'])->name('admissions.index')->middleware('permission:admissions.view');
         // POST : cette déclaration relie une URL HTTP à son autorisation et à son traitement Laravel. Nom prévu : 'admissions.store'.
         Route::post('/admissions', [AdmissionController::class, 'store'])->name('admissions.store')->middleware('permission:admissions.manage');
+        Route::post('/admissions/{admission}/documents', [AdmissionController::class, 'storeDocument'])->name('admissions.documents.store')->middleware('permission:admissions.manage');
+        Route::get('/admissions/documents/{document}/file', [AdmissionController::class, 'downloadDocument'])->name('admissions.documents.file')->middleware(['permission:admissions.view', 'signed:relative']);
+        Route::patch('/admissions/{admission}/department-review', [AdmissionController::class, 'reviewDepartment'])->name('admissions.department-review')->middleware('permission:admissions.review');
         // POST : cette déclaration relie une URL HTTP à son autorisation et à son traitement Laravel. Nom prévu : 'admissions.decide'.
         Route::post('/admissions/{admission}/decide', [AdmissionController::class, 'decide'])->name('admissions.decide')->middleware('permission:admissions.manage');
         // PATCH : cette déclaration relie une URL HTTP à son autorisation et à son traitement Laravel. Nom prévu : 'admissions.documents.verify'.
@@ -102,6 +112,7 @@ Route::middleware(['auth', 'active', 'verified', RequirePasswordChange::class])-
         Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index')->middleware('permission:settings.manage');
         // POST : cette déclaration relie une URL HTTP à son autorisation et à son traitement Laravel. Nom prévu : 'settings.platform.update'.
         Route::post('/settings/platform', [SettingsController::class, 'updatePlatform'])->name('settings.platform.update')->middleware('permission:settings.manage');
+        Route::put('/settings/admissions/documents', [SettingsController::class, 'updateAdmissionDocumentRequirements'])->name('settings.admissions.documents.update')->middleware('permission:settings.manage');
         // PUT : cette déclaration relie une URL HTTP à son autorisation et à son traitement Laravel. Nom prévu : 'settings.departments.fee-schedule.update'.
         Route::put('/settings/departments/{department}/fee-schedule', [SettingsController::class, 'saveDepartmentFeeSchedule'])->name('settings.departments.fee-schedule.update')->middleware('permission:settings.manage');
 

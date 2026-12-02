@@ -11,12 +11,13 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Laravel\Sanctum\HasApiTokens;
 
 // Rôle de la classe : User — encapsuler uniquement les responsabilités propres à ce domaine.
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable;
 
     /**
      * The attributes that are mass assignable.
@@ -99,6 +100,7 @@ class User extends Authenticatable implements MustVerifyEmail
     public function hasScope(string $scopeType, int|string $scopeId): bool
     {
         return $this->hasRole('admin')
+            || $this->hasRole('registrar')
             || $this->scopeAssignments()
                 ->where('scope_type', $scopeType)
                 ->where('scope_id', $scopeId)

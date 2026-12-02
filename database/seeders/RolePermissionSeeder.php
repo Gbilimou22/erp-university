@@ -16,7 +16,7 @@ class RolePermissionSeeder extends Seeder
     {
         $permissions = [
             'institution.view', 'institution.manage',
-            'admissions.view', 'admissions.manage',
+            'admissions.view', 'admissions.manage', 'admissions.review',
             'students.view', 'students.manage',
             'teachers.view', 'teachers.manage',
             'academic.view', 'academic.manage',
@@ -39,7 +39,7 @@ class RolePermissionSeeder extends Seeder
             'admin' => $permissions,
             'registrar' => ['institution.view', 'admissions.view', 'admissions.manage', 'students.view', 'students.manage', 'academic.view', 'scheduling.view', 'grades.view', 'grades.publish', 'finance.view', 'communication.view'],
             'faculty_head' => ['institution.view', 'students.view', 'teachers.view', 'academic.view', 'academic.manage', 'scheduling.view', 'grades.view', 'grades.publish'],
-            'department_head' => ['institution.view', 'students.view', 'teachers.view', 'academic.view', 'academic.manage', 'scheduling.view', 'grades.view'],
+            'department_head' => ['institution.view', 'admissions.view', 'admissions.review', 'students.view', 'teachers.view', 'academic.view', 'academic.manage', 'scheduling.view', 'grades.view'],
             'teacher' => ['academic.view', 'scheduling.view', 'attendance.view', 'attendance.manage', 'grades.view', 'grades.manage', 'communication.view'],
             'finance' => ['students.view', 'finance.view', 'finance.manage', 'accounting.view', 'accounting.manage'],
             'librarian' => ['library.view', 'library.manage'],
