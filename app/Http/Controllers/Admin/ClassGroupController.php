@@ -10,6 +10,7 @@ use App\Models\Enrollment;
 use App\Models\Program;
 use App\Models\Student;
 use App\Models\TimetableEntry;
+use App\Services\AcademicScope;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -21,13 +22,21 @@ use Inertia\Response;
 // Rôle de la classe : ClassGroupController — encapsuler uniquement les responsabilités propres à ce domaine.
 class ClassGroupController extends Controller
 {
+    public function __construct(private AcademicScope $academicScope)
+    {
+    }
+
     // Rôle de la méthode : index — charge les données nécessaires à la vue avec les filtres et la pagination attendus.
     public function index(): Response
     {
         return Inertia::render('Admin/AcademicGroups/Index', [
-            'programs' => Program::query()->orderBy('name')->get(['id', 'code', 'name', 'degree_level', 'duration_years']),
+            'programs' => $this->academicScope->applyToDepartmentRelation(
+                Program::query(),
+                request()->user(),
+                'department'
+            )->orderBy('name')->get(['id', 'department_id', 'code', 'name', 'degree_level', 'duration_years']),
             'academicYears' => AcademicYear::query()->orderByDesc('start_date')->get(['id', 'name', 'is_current']),
-            'groups' => ClassGroup::query()
+            'groups' => $this->academicScope->applyToDepartmentRelation(ClassGroup::query(), request()->user(), 'program.department')
                 ->with(['program:id,code,name', 'academicYear:id,name'])
                 ->withCount('enrollments')
                 ->orderByDesc('academic_year_id')
@@ -41,7 +50,8 @@ class ClassGroupController extends Controller
     // Rôle de la méthode : show — charge une ressource précise avec ses relations utiles.
     public function show(ClassGroup $classGroup): Response
     {
-        $classGroup->load(['program:id,code,name', 'academicYear:id,name']);
+        $classGroup->load(['program:id,department_id,code,name', 'program.department:id', 'academicYear:id,name']);
+        abort_unless($this->academicScope->allowsDepartment(request()->user(), $classGroup->program?->department_id), 404);
 
         $students = $classGroup->enrollments()
             ->with(['student.user'])
@@ -106,6 +116,9 @@ class ClassGroupController extends Controller
     // Rôle de la méthode : assignStudent — associe les entités concernées après vérification de leur compatibilité.
     public function assignStudent(Request $request, ClassGroup $classGroup, Student $student): RedirectResponse
     {
+        $this->ensureGroupAccess($classGroup);
+        abort_unless($this->academicScope->allowsDepartment($request->user(), $student->department_id), 404);
+
         DB::transaction(function () use ($classGroup, $student) {
             $group = ClassGroup::query()->whereKey($classGroup->id)->lockForUpdate()->firstOrFail();
             $enrollment = Enrollment::query()
@@ -140,6 +153,9 @@ class ClassGroupController extends Controller
     // Rôle de la méthode : moveStudent — déplace une entité vers sa nouvelle affectation avec contrôle de cohérence.
     public function moveStudent(Request $request, ClassGroup $classGroup, Student $student): RedirectResponse
     {
+        $this->ensureGroupAccess($classGroup);
+        abort_unless($this->academicScope->allowsDepartment($request->user(), $student->department_id), 404);
+
         $data = $request->validate([
             'new_group_id' => ['required', 'exists:classes,id'],
         ]);
@@ -161,6 +177,9 @@ class ClassGroupController extends Controller
             $sourceGroup = $groups->get($classGroup->id);
             $destinationGroup = $groups->get($newGroupId);
             abort_unless($sourceGroup && $destinationGroup, 404);
+            $sourceGroup->loadMissing('program.department');
+            $destinationGroup->loadMissing('program.department');
+            abort_unless($this->academicScope->allowsDepartment(request()->user(), $destinationGroup->program?->department_id), 404);
 
             $enrollment = $student->enrollments()
                 ->where('class_id', $sourceGroup->id)
@@ -213,6 +232,7 @@ class ClassGroupController extends Controller
         ]);
 
         $program = Program::findOrFail($data['program_id']);
+        abort_unless($this->academicScope->allowsDepartment($request->user(), $program->department_id), 404);
         abort_unless($this->levelMatchesProgram($data['level_code'], $program->degree_level, $program->duration_years), 422, 'Le niveau choisi ne correspond pas au diplôme de la filière.');
 
         ClassGroup::create([
@@ -228,6 +248,8 @@ class ClassGroupController extends Controller
     // Rôle de la méthode : destroy — archive ou supprime la ressource selon les protections métier.
     public function destroy(ClassGroup $classGroup): RedirectResponse
     {
+        $this->ensureGroupAccess($classGroup);
+
         if ($classGroup->enrollments()->exists()) {
             return back()->withErrors(['group' => 'Ce groupe contient des étudiants inscrits et ne peut pas être supprimé.']);
         }
@@ -251,5 +273,11 @@ class ClassGroupController extends Controller
         return $prefix !== ''
             && str_starts_with(strtoupper($level), $prefix)
             && (int) substr($level, 1) <= $duration;
+    }
+
+    private function ensureGroupAccess(ClassGroup $classGroup): void
+    {
+        $classGroup->loadMissing('program.department');
+        abort_unless($this->academicScope->allowsDepartment(request()->user(), $classGroup->program?->department_id), 404);
     }
 }

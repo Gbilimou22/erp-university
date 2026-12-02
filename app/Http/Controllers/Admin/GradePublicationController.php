@@ -11,6 +11,7 @@ use App\Models\Subject;
 use App\Models\SubjectTeacherAssignment;
 use App\Models\User;
 use App\Notifications\GradesPublishedNotification;
+use App\Services\AcademicScope;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -21,6 +22,10 @@ use Inertia\Response;
 // Rôle de la classe : GradePublicationController — encapsuler uniquement les responsabilités propres à ce domaine.
 class GradePublicationController extends Controller
 {
+    public function __construct(private AcademicScope $academicScope)
+    {
+    }
+
     // Rôle de la méthode : index — charge les données nécessaires à la vue avec les filtres et la pagination attendus.
     public function index(): Response
     {
@@ -29,6 +34,10 @@ class GradePublicationController extends Controller
             ->join('subjects', 'grades.subject_id', '=', 'subjects.id')
             ->join('academic_years', 'enrollments.academic_year_id', '=', 'academic_years.id')
             ->where('grades.status', 'draft')
+            ->when(
+                $this->academicScope->isRestricted(request()->user()),
+                fn ($query) => $query->whereIn('subjects.department_id', $this->academicScope->departmentIds(request()->user()))
+            )
             ->select([
                 'grades.subject_id',
                 'grades.assessment_id',
@@ -65,8 +74,13 @@ class GradePublicationController extends Controller
             'assessment_label' => ['nullable', 'string', 'max:100'],
             'assessment_id' => ['nullable', 'integer', Rule::exists('assessments', 'id')],
         ]);
+        $subject = Subject::query()->findOrFail($data['subject_id']);
+        abort_unless($this->academicScope->allowsDepartment($request->user(), $subject->department_id), 404);
 
         $count = DB::transaction(function () use ($data, $request) {
+            $subject = Subject::query()->lockForUpdate()->findOrFail($data['subject_id']);
+            abort_unless($this->academicScope->allowsDepartment($request->user(), $subject->department_id), 404);
+
             $grades = Grade::query()
                 ->where('subject_id', $data['subject_id'])
                 ->where('type', $data['type'])
@@ -100,7 +114,6 @@ class GradePublicationController extends Controller
                     ->pluck('teacher_id')
             )->unique();
             $teachers = User::query()->whereIn('id', $teacherIds)->where('role', 'teacher')->get();
-            $subject = Subject::query()->find($data['subject_id']);
             $yearName = AcademicYear::query()->whereKey($data['academic_year_id'])->value('name');
             foreach ($teachers as $teacher) {
                 $teacher->notify(new GradesPublishedNotification(

@@ -9,6 +9,11 @@ import TextInput from '@/Components/TextInput';
 import { useForm } from '@inertiajs/react';
 import { FormEventHandler, useRef, useState } from 'react';
 
+type DeleteUserFormData = {
+    password: string;
+    account?: never;
+};
+
 // Rôle du composant : DeleteUserForm — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
 export default function DeleteUserForm({
     className = '',
@@ -26,7 +31,7 @@ export default function DeleteUserForm({
         reset,
         errors,
         clearErrors,
-    } = useForm({
+    } = useForm<DeleteUserFormData>({
         password: '',
     });
 
@@ -83,6 +88,11 @@ export default function DeleteUserForm({
                         password to confirm you would like to permanently delete
                         your account.
                     </p>
+
+                    <InputError
+                        message={errors.account}
+                        className="mt-2"
+                    />
 
                     <div className="mt-6">
                         <InputLabel

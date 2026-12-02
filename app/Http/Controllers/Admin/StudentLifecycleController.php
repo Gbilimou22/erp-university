@@ -12,6 +12,7 @@ use App\Models\Program;
 use App\Models\Student;
 use App\Models\StudentFee;
 use App\Models\StudentStatusEvent;
+use App\Services\AcademicScope;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -19,6 +20,10 @@ use Illuminate\Validation\ValidationException;
 
 class StudentLifecycleController extends Controller
 {
+    public function __construct(private AcademicScope $academicScope)
+    {
+    }
+
     public function reEnroll(Request $request, Student $student): RedirectResponse
     {
         $this->authorize('update', $student);
@@ -37,6 +42,7 @@ class StudentLifecycleController extends Controller
             }
 
             $program = Program::query()->with('department')->findOrFail($data['program_id']);
+            abort_unless($this->academicScope->allowsDepartment($request->user(), $program->department_id), 404);
             $schedule = DepartmentFeeSchedule::query()
                 ->where('department_id', $program->department_id)
                 ->where('academic_year_id', $data['academic_year_id'])
@@ -96,6 +102,7 @@ class StudentLifecycleController extends Controller
                 throw ValidationException::withMessages(['enrollment_id' => 'Cette inscription ne peut plus être modifiée.']);
             }
             $program = Program::query()->with('department')->findOrFail($data['program_id']);
+            abort_unless($this->academicScope->allowsDepartment($request->user(), $program->department_id), 404);
             $classGroup = $this->validatedClassGroup(['academic_year_id' => $enrollment->academic_year_id, 'level' => $enrollment->level, 'class_id' => $data['class_id'] ?? null], $program, $enrollment->id);
             $previousProgram = $enrollment->program()->firstOrFail();
             if ((string) $previousProgram->id === (string) $program->id && (int) ($enrollment->class_id ?? 0) === (int) ($classGroup?->id ?? 0)) {
@@ -169,7 +176,8 @@ class StudentLifecycleController extends Controller
     private function validatedClassGroup(array $data, Program $program, ?int $ignoreEnrollmentId = null): ?ClassGroup
     {
         if (empty($data['class_id'])) return null;
-        $classGroup = ClassGroup::query()->lockForUpdate()->findOrFail($data['class_id']);
+        $classGroup = ClassGroup::query()->with('program.department')->lockForUpdate()->findOrFail($data['class_id']);
+        abort_unless($this->academicScope->allowsDepartment(request()->user(), $classGroup->program?->department_id), 404);
         if ((string) $classGroup->program_id !== (string) $program->id || (int) $classGroup->academic_year_id !== (int) $data['academic_year_id'] || $classGroup->level_code !== strtoupper($data['level'])) {
             throw ValidationException::withMessages(['class_id' => 'Le groupe doit correspondre à la filière, à l’année et au niveau de l’inscription.']);
         }

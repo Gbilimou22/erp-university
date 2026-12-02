@@ -17,6 +17,7 @@ export type PageProps<
 > = T & {
     auth: {
         user: User;
+        permissions: string[];
     };
     platformSettings?: {
         platform_name?: string | null;

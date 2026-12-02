@@ -47,6 +47,15 @@ class HandleInertiaRequests extends Middleware
             // Vos autres props partagées (auth, user, etc.)
             'auth' => [
                 'user' => $request->user(),
+                'permissions' => fn () => $request->user()
+                    ?->roles()
+                    ->with('permissions:id,name')
+                    ->get()
+                    ->flatMap(fn ($role) => $role->permissions->pluck('name'))
+                    ->unique()
+                    ->sort()
+                    ->values()
+                    ->all() ?? [],
             ],
             'platformSettings' => function () {
                 $settings = PlatformSetting::query()

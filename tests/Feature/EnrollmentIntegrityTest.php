@@ -142,6 +142,15 @@ class EnrollmentIntegrityTest extends TestCase
         DB::table('enrollments')->insert($row + ['created_at' => now(), 'updated_at' => now()]);
     }
 
+    public function test_database_prevents_deleting_a_user_with_a_student_record(): void
+    {
+        $row = $this->enrollmentRow();
+        $userId = Student::query()->whereKey($row['student_id'])->value('user_id');
+
+        $this->expectException(QueryException::class);
+        DB::table('users')->where('id', $userId)->delete();
+    }
+
     public function test_cancelled_status_is_accepted(): void
     {
         $enrollment = Enrollment::create(['status' => 'cancelled'] + $this->enrollmentRow());

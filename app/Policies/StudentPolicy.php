@@ -5,6 +5,7 @@ namespace App\Policies;
 
 use App\Models\Student;
 use App\Models\User;
+use App\Services\AcademicScope;
 
 // Rôle de la classe : StudentPolicy — encapsuler uniquement les responsabilités propres à ce domaine.
 class StudentPolicy
@@ -33,9 +34,7 @@ class StudentPolicy
             return false;
         }
 
-        return $user->hasScope('department', $department->id)
-            || $user->hasScope('faculty', $department->faculty_id)
-            || $user->hasScope('campus', $department->faculty?->campus_id);
+        return app(AcademicScope::class)->allowsDepartment($user, $department->id);
     }
 
     // Rôle de la méthode : create — autorise la création d’une ressource selon les rôles et permissions.
@@ -60,9 +59,7 @@ class StudentPolicy
             return false;
         }
 
-        return $user->hasScope('department', $department->id)
-            || $user->hasScope('faculty', $department->faculty_id)
-            || $user->hasScope('campus', $department->faculty?->campus_id);
+        return app(AcademicScope::class)->allowsDepartment($user, $department->id);
     }
 
     // Rôle de la méthode : delete — autorise un archivage ou une suppression selon les protections métier.
