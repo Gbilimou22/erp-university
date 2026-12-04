@@ -11,10 +11,38 @@ import {
     formatMoney,
 } from '@/Components/Finance/FeeOperations';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, Link, router } from '@inertiajs/react';
-import { ArrowLeft, CheckCircle2, Download, RotateCcw, Search } from 'lucide-react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
+import { ArrowLeft, CheckCircle2, ChevronDown, RotateCcw, Search } from 'lucide-react';
 import { FormEvent, useState } from 'react';
 type Paginated<T> = { data: T[]; links: Array<{ url: string | null; label: string; active: boolean }> };
+type FinanceApproval = {
+    id: number;
+    operation_type: 'payment_cancel' | 'payment_refund' | 'manual_discount';
+    status: 'pending' | 'approved' | 'rejected';
+    target_id: number | null;
+    requested_by: number;
+    reason: string | null;
+    payload: {
+        reason?: string;
+        refund_reference?: string;
+        manual_discounts?: Array<{
+            student_fee_id: number;
+            discount_amount: string;
+            discount_type: string;
+            discount_reason: string;
+        }>;
+    };
+    can_approve: boolean;
+    decision_note: string | null;
+    executed_at: string | null;
+    requester?: { name: string } | null;
+    reviewer?: { name: string } | null;
+};
+const financeOperationLabels: Record<FinanceApproval['operation_type'], string> = {
+    payment_cancel: 'Annulation de paiement',
+    payment_refund: 'Remboursement de paiement',
+    manual_discount: 'Remise manuelle',
+};
 type AcademicYearOption = { id: number; name: string; is_current: boolean };
 type ProgramOption = { id: string; code: string; name: string };
 type FinanceFilters = {
@@ -61,6 +89,82 @@ function groupFeesByEnrollment(fees: FinanceFee[]): EnrollmentGroup[] {
 
     return groups;
 }
+
+function FinanceApprovalCard({ approval }: { approval: FinanceApproval }) {
+    const { data, setData, post, processing, errors } = useForm({ decision_note: '' });
+    const statusLabel = approval.status === 'pending'
+        ? 'En attente'
+        : approval.status === 'rejected'
+            ? 'Refusée'
+            : approval.operation_type === 'manual_discount' && !approval.executed_at
+                ? 'Approuvée · règlement à effectuer'
+                : 'Approuvée et exécutée';
+
+    const approve = () => {
+        router.post(route('admin.finance.approvals.approve', approval.id), {}, { preserveScroll: true });
+    };
+
+    const reject = (event: FormEvent) => {
+        event.preventDefault();
+        post(route('admin.finance.approvals.reject', approval.id), { preserveScroll: true });
+    };
+
+    return (
+        <article className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                    <h3 className="font-semibold text-slate-900">{financeOperationLabels[approval.operation_type]}</h3>
+                    <p className="mt-1 text-xs text-slate-500">
+                        Demande #{approval.id} · par {approval.requester?.name ?? 'Compte supprimé'}
+                        {approval.target_id ? ` · dossier lié #${approval.target_id}` : ''}
+                    </p>
+                </div>
+                <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${approval.status === 'pending' ? 'bg-amber-100 text-amber-800' : approval.status === 'rejected' ? 'bg-red-100 text-red-800' : 'bg-emerald-100 text-emerald-800'}`}>
+                    {statusLabel}
+                </span>
+            </div>
+            {approval.reason && <p className="text-sm text-slate-700">Motif : {approval.reason}</p>}
+            {approval.payload.refund_reference && <p className="text-xs text-slate-600">Référence de remboursement : {approval.payload.refund_reference}</p>}
+            {approval.payload.manual_discounts && (
+                <ul className="space-y-1 rounded-lg bg-slate-50 p-3 text-xs text-slate-700">
+                    {approval.payload.manual_discounts.map(adjustment => (
+                        <li key={adjustment.student_fee_id}>
+                            Frais #{adjustment.student_fee_id} · {formatMoney(adjustment.discount_amount)} · {adjustment.discount_type} · {adjustment.discount_reason}
+                        </li>
+                    ))}
+                </ul>
+            )}
+            {approval.decision_note && <p className="text-xs text-slate-600">Note de décision : {approval.decision_note}</p>}
+            {approval.operation_type === 'manual_discount' && approval.status === 'approved' && !approval.executed_at && (
+                <p className="text-xs text-blue-700">La personne qui a soumis la demande doit ressaisir les mêmes ajustements dans le règlement intégral pour les appliquer.</p>
+            )}
+            {approval.can_approve && (
+                <div className="grid gap-2 border-t border-slate-100 pt-3 sm:grid-cols-[auto_1fr]">
+                    <button type="button" onClick={approve} disabled={processing} className="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">
+                        Approuver
+                    </button>
+                    <form onSubmit={reject} className="flex flex-wrap gap-2">
+                        <input
+                            required
+                            minLength={3}
+                            maxLength={500}
+                            value={data.decision_note}
+                            onChange={event => setData('decision_note', event.target.value)}
+                            placeholder="Motif du refus"
+                            aria-label="Motif du refus"
+                            className="min-w-[220px] flex-1 rounded-lg border-slate-300 text-xs"
+                        />
+                        {errors.decision_note && <span className="w-full text-xs text-red-600">{errors.decision_note}</span>}
+                        <button disabled={processing} className="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700 disabled:opacity-50">
+                            Refuser
+                        </button>
+                    </form>
+                </div>
+            )}
+        </article>
+    );
+}
+
 /**
  * Présente les frais d’une inscription et les actions autorisées de paiement ou d’annulation.
  */
@@ -132,6 +236,7 @@ export default function FinanceAdminIndex({
     academicYears = [],
     programs = [],
     canManagePayments,
+    operationApprovals = [],
 }: {
     fees: Paginated<FinanceFee>;
     summary?: FinancialSummary;
@@ -139,13 +244,13 @@ export default function FinanceAdminIndex({
     academicYears?: AcademicYearOption[];
     programs?: ProgramOption[];
     canManagePayments: boolean;
+    operationApprovals?: FinanceApproval[];
 }) {
     const [search, setSearch] = useState(filters.search ?? '');
     const [status, setStatus] = useState(filters.status ?? '');
     const [academicYearId, setAcademicYearId] = useState(filters.academic_year_id ?? '');
     const [feeType, setFeeType] = useState(filters.fee_type ?? '');
     const [programId, setProgramId] = useState(filters.program_id ?? '');
-
     const buildQueryParams = () => {
         const params: Record<string, string> = {};
         if (search.trim()) params.search = search.trim();
@@ -170,7 +275,6 @@ export default function FinanceAdminIndex({
         router.get(route('admin.finance.index'));
     };
 
-    const exportUrl = route('admin.finance.export', buildQueryParams());
     const enrollmentGroups = groupFeesByEnrollment(fees.data);
 
     return (
@@ -185,13 +289,6 @@ export default function FinanceAdminIndex({
                         <p className="mt-1 text-sm text-slate-500">Suivez les frais d’inscription, les échéances, les remises et les reçus.</p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                        <a
-                            href={exportUrl}
-                            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-                        >
-                            <Download className="h-4 w-4" />
-                            Exporter CSV
-                        </a>
                         <Link
                             href={route('admin.students.index')}
                             className="inline-flex self-start shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 sm:self-auto"
@@ -242,6 +339,18 @@ export default function FinanceAdminIndex({
                                 </p>
                                 <p className="mt-1 text-xs text-slate-500">Montant en retard : {formatMoney(summary.overdue_balance)}</p>
                             </article>
+                        </section>
+                    )}
+
+                    {operationApprovals.length > 0 && (
+                        <section className="space-y-3 rounded-2xl border border-indigo-200 bg-indigo-50 p-5 shadow-sm" aria-label="Approbations financières">
+                            <div>
+                                <h2 className="text-lg font-bold text-slate-900">Approbations financières</h2>
+                                <p className="mt-1 text-sm text-slate-600">Les annulations, remboursements et remises manuelles nécessitent une décision distincte. L’auteur ne peut pas approuver sa propre demande.</p>
+                            </div>
+                            <div className="space-y-2">
+                                {operationApprovals.map(approval => <FinanceApprovalCard key={approval.id} approval={approval} />)}
+                            </div>
                         </section>
                     )}
 
@@ -310,17 +419,14 @@ export default function FinanceAdminIndex({
                                     const allPaid = Boolean(settlement?.all_paid);
 
                                     return (
-                                        <div key={group.key} className="bg-white">
-                                            <header className="flex flex-col gap-3 border-b border-slate-100 bg-slate-50/90 px-4 py-4 sm:flex-row sm:items-start sm:justify-between">
+                                        <details key={group.key} className="group bg-white">
+                                            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 bg-slate-50/90 px-4 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500">
                                                 <div className="min-w-0">
                                                     {group.student && (
                                                         <div className="flex flex-wrap items-center gap-2">
-                                                            <Link
-                                                                href={route('admin.students.show', group.student.id)}
-                                                                className="text-base font-bold text-slate-900 hover:text-blue-700 hover:underline"
-                                                            >
+                                                            <span className="text-base font-bold text-slate-900">
                                                                 {group.student.first_name} {group.student.last_name}
-                                                            </Link>
+                                                            </span>
                                                             <span className="rounded-md bg-white px-2 py-0.5 font-mono text-xs text-slate-600 ring-1 ring-slate-200">
                                                                 {group.student.registration_number}
                                                             </span>
@@ -344,86 +450,100 @@ export default function FinanceAdminIndex({
                                                         ) : null}
                                                     </p>
                                                 </div>
-                                                {!allPaid && canManagePayments && settlement && (
-                                                    <div className="shrink-0 sm:max-w-md">
-                                                        <FullBalancePaymentEntry settlement={settlement} />
-                                                    </div>
-                                                )}
-                                            </header>
+                                                <ChevronDown className="h-5 w-5 shrink-0 text-slate-500 transition-transform group-open:rotate-180" aria-hidden="true" />
+                                            </summary>
 
-                                            <div className="space-y-3 p-3 md:hidden">
-                                                {group.fees.map(fee => (
-                                                    <FeeCard key={fee.id} fee={fee} canManagePayments={canManagePayments} />
-                                                ))}
-                                            </div>
+                                            <div className="border-t border-slate-100">
+                                                <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+                                                    {group.student && (
+                                                        <Link
+                                                            href={route('admin.students.show', group.student.id)}
+                                                            className="text-sm font-semibold text-blue-700 hover:underline"
+                                                        >
+                                                            Voir le dossier étudiant
+                                                        </Link>
+                                                    )}
+                                                    {!allPaid && canManagePayments && settlement && (
+                                                        <div className="shrink-0 sm:max-w-md">
+                                                            <FullBalancePaymentEntry settlement={settlement} />
+                                                        </div>
+                                                    )}
+                                                </div>
 
-                                            <div className="hidden overflow-x-auto md:block">
-                                                <table className="w-full min-w-[960px] text-left text-sm">
-                                                    <thead className="bg-white text-xs uppercase tracking-wide text-slate-400">
-                                                        <tr className="border-b border-slate-100">
-                                                            <th className="px-4 py-2.5">Frais / échéance</th>
-                                                            <th className="px-4 py-2.5">Date limite</th>
-                                                            <th className="px-4 py-2.5">Montant net</th>
-                                                            <th className="px-4 py-2.5">Payé</th>
-                                                            <th className="px-4 py-2.5">Solde / état</th>
-                                                            <th className="px-4 py-2.5">Opérations et reçus</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody className="divide-y divide-slate-100">
-                                                        {group.fees.map(fee => {
-                                                            const discountAmount = Number(fee.discount_amount || 0);
-                                                            const isSettled = Number(fee.balance) <= 0;
+                                                <div className="space-y-3 p-3 md:hidden">
+                                                    {group.fees.map(fee => (
+                                                        <FeeCard key={fee.id} fee={fee} canManagePayments={canManagePayments} />
+                                                    ))}
+                                                </div>
 
-                                                            return (
-                                                                <tr key={fee.id} className="align-top hover:bg-slate-50/70">
-                                                                    <td className="p-4">
-                                                                        <p className="font-medium text-slate-800">{fee.title}</p>
-                                                                        {fee.installment_number && (
-                                                                            <p className="text-xs text-slate-500">Tranche {fee.installment_number} sur 3</p>
-                                                                        )}
-                                                                        {discountAmount > 0 && (
-                                                                            <p className="mt-1 text-xs text-indigo-700">
-                                                                                {discountTypeLabels[fee.discount_type ?? 'discount'] ?? 'Remise'} : -{formatMoney(discountAmount)}
-                                                                                {fee.discount_reason ? ` — ${fee.discount_reason}` : ''}
-                                                                            </p>
-                                                                        )}
-                                                                    </td>
-                                                                    <td className="p-4">{formatDueDate(fee.due_date)}</td>
-                                                                    <td className="p-4">
-                                                                        <p className="font-medium text-slate-900">{formatMoney(fee.net_amount)}</p>
-                                                                        {discountAmount > 0 && (
-                                                                            <p className="text-xs text-slate-400 line-through">{formatMoney(fee.amount)}</p>
-                                                                        )}
-                                                                    </td>
-                                                                    <td className="p-4 font-medium text-emerald-700">{formatMoney(fee.paid_amount)}</td>
-                                                                    <td className="p-4">
-                                                                        <p className="font-bold">{formatMoney(fee.balance)}</p>
-                                                                        <span
-                                                                            className={`mt-1 inline-flex rounded-full px-2 py-1 text-xs font-semibold ${feeStatusStyles[fee.computed_status][1]}`}
-                                                                        >
-                                                                            {feeStatusStyles[fee.computed_status][0]}
-                                                                        </span>
-                                                                    </td>
-                                                                    <td className="p-4">
-                                                                        {isSettled ? (
-                                                                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
-                                                                                <CheckCircle2 className="h-3.5 w-3.5" />
-                                                                                Échéance soldée
+                                                <div className="hidden overflow-x-auto md:block">
+                                                    <table className="w-full min-w-[960px] text-left text-sm">
+                                                        <thead className="bg-white text-xs uppercase tracking-wide text-slate-400">
+                                                            <tr className="border-b border-slate-100">
+                                                                <th className="px-4 py-2.5">Frais / échéance</th>
+                                                                <th className="px-4 py-2.5">Date limite</th>
+                                                                <th className="px-4 py-2.5">Montant net</th>
+                                                                <th className="px-4 py-2.5">Payé</th>
+                                                                <th className="px-4 py-2.5">Solde / état</th>
+                                                                <th className="px-4 py-2.5">Opérations et reçus</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody className="divide-y divide-slate-100">
+                                                            {group.fees.map(fee => {
+                                                                const discountAmount = Number(fee.discount_amount || 0);
+                                                                const isSettled = Number(fee.balance) <= 0;
+
+                                                                return (
+                                                                    <tr key={fee.id} className="align-top hover:bg-slate-50/70">
+                                                                        <td className="p-4">
+                                                                            <p className="font-medium text-slate-800">{fee.title}</p>
+                                                                            {fee.installment_number && (
+                                                                                <p className="text-xs text-slate-500">Tranche {fee.installment_number} sur 3</p>
+                                                                            )}
+                                                                            {discountAmount > 0 && (
+                                                                                <p className="mt-1 text-xs text-indigo-700">
+                                                                                    {discountTypeLabels[fee.discount_type ?? 'discount'] ?? 'Remise'} : -{formatMoney(discountAmount)}
+                                                                                    {fee.discount_reason ? ` — ${fee.discount_reason}` : ''}
+                                                                                </p>
+                                                                            )}
+                                                                        </td>
+                                                                        <td className="p-4">{formatDueDate(fee.due_date)}</td>
+                                                                        <td className="p-4">
+                                                                            <p className="font-medium text-slate-900">{formatMoney(fee.net_amount)}</p>
+                                                                            {discountAmount > 0 && (
+                                                                                <p className="text-xs text-slate-400 line-through">{formatMoney(fee.amount)}</p>
+                                                                            )}
+                                                                        </td>
+                                                                        <td className="p-4 font-medium text-emerald-700">{formatMoney(fee.paid_amount)}</td>
+                                                                        <td className="p-4">
+                                                                            <p className="font-bold">{formatMoney(fee.balance)}</p>
+                                                                            <span
+                                                                                className={`mt-1 inline-flex rounded-full px-2 py-1 text-xs font-semibold ${feeStatusStyles[fee.computed_status][1]}`}
+                                                                            >
+                                                                                {feeStatusStyles[fee.computed_status][0]}
                                                                             </span>
-                                                                        ) : canManagePayments ? (
-                                                                            <PaymentEntry fee={fee} />
-                                                                        ) : (
-                                                                            <span className="text-sm text-slate-500">Consultation uniquement</span>
-                                                                        )}
-                                                                        <PaymentHistoryList payments={fee.payments} canManagePayments={canManagePayments} />
-                                                                    </td>
-                                                                </tr>
-                                                            );
-                                                        })}
-                                                    </tbody>
-                                                </table>
+                                                                        </td>
+                                                                        <td className="p-4">
+                                                                            {isSettled ? (
+                                                                                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+                                                                                    <CheckCircle2 className="h-3.5 w-3.5" />
+                                                                                    Échéance soldée
+                                                                                </span>
+                                                                            ) : canManagePayments ? (
+                                                                                <PaymentEntry fee={fee} />
+                                                                            ) : (
+                                                                                <span className="text-sm text-slate-500">Consultation uniquement</span>
+                                                                            )}
+                                                                            <PaymentHistoryList payments={fee.payments} canManagePayments={canManagePayments} />
+                                                                        </td>
+                                                                    </tr>
+                                                                );
+                                                            })}
+                                                        </tbody>
+                                                    </table>
+                                                </div>
                                             </div>
-                                        </div>
+                                        </details>
                                     );
                                 })}
                             </div>
