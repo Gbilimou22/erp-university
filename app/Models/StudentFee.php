@@ -1,6 +1,5 @@
 <?php
 
-
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -25,6 +24,7 @@ class StudentFee extends Model
         'discount_applied_by',
         'discount_applied_at',
         'due_date',
+        'follow_ups_paused_at',
     ];
 
     protected $casts = [
@@ -33,6 +33,7 @@ class StudentFee extends Model
         'due_date' => 'date',
         'installment_number' => 'integer',
         'discount_applied_at' => 'datetime',
+        'follow_ups_paused_at' => 'datetime',
     ];
 
     /**
@@ -49,6 +50,19 @@ class StudentFee extends Model
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
+    }
+
+    /**
+     * Expose une relation un-à-plusieurs entre cette échéance et les suivis de relance.
+     */
+    public function financeFollowUps(): HasMany
+    {
+        return $this->hasMany(FinanceFollowUp::class);
+    }
+
+    public function financeFollowUpDeliveries(): HasMany
+    {
+        return $this->hasMany(FinanceFollowUpDelivery::class);
     }
 
     /**

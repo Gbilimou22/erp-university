@@ -7,9 +7,15 @@
 
 **Documentation du code source — 3 décembre 2026 :** ajout et amélioration de commentaires explicatifs en français dans environ 318 fichiers sources maintenus : application Laravel, interface React/TypeScript, routes, configuration PHP/JavaScript, migrations, seeders, tests et gabarits CSS/Blade. Les commentaires décrivent les responsabilités des composants et fonctions ainsi que les règles métier et blocs non évidents. Aucun comportement applicatif n’a été modifié. Les dépendances tierces, fichiers générés, binaires et formats sans prise en charge des commentaires (notamment JSON et fichiers lock) sont exclus.
 
-**Finalisation Finance & Scolarité — 3 décembre 2026 :** l’espace « Frais et règlements » propose les indicateurs de synthèse (net attendu, encaissé, solde restant, retards), les filtres par statut, année universitaire, type de frais et filière, l’export CSV sécurisé, les reçus numérotés imprimables (`REC-AAAA-NNNNNN`), les annulations ou remboursements tracés sans suppression d’historique, ainsi que le paiement intégral du solde d’une inscription. Les remises manuelles, bourses et exonérations sont saisies dans cette même opération, avec justificatif et audit ; la modification séparée d’un frais est refusée côté serveur. L’ajustement manuel et la remise configurée au barème (`Pourcentage` ou `Montant fixe`) sont exclusifs : un seul mode peut être choisi par règlement intégral. Aucun des deux ne s’applique si un paiement de scolarité par tranche a déjà été enregistré. La situation financière et les actions associées sont également intégrées dans le dossier étudiant pour les rôles autorisés, tout en préservant l’accès en lecture seule pour les rôles limités à `finance.view` (ex. `auditor`).
+**Finalisation Finance & Scolarité — 4 décembre 2026 :** l’espace « Frais et règlements » propose les indicateurs de synthèse (net attendu, encaissé, solde restant, retards), les filtres par statut, année universitaire, type de frais et filière, l’export CSV sécurisé, les reçus numérotés imprimables (`REC-AAAA-NNNNNN`) et le paiement intégral du solde d’une inscription. Les remises manuelles, bourses et exonérations sont saisies dans cette même opération, avec justificatif et audit ; elles restent en attente jusqu’à l’approbation d’un autre compte autorisé, puis doivent être soumises à nouveau avec le règlement intégral. La modification séparée d’un frais est refusée côté serveur. L’ajustement manuel et la remise configurée au barème (`Pourcentage` ou `Montant fixe`) sont exclusifs : un seul mode peut être choisi par règlement intégral. Aucun des deux ne s’applique si un paiement de scolarité par tranche a déjà été enregistré. Les demandes d’annulation et de remboursement ne modifient pas le paiement avant approbation par une autre personne ; les opérations et décisions sont auditées sans supprimer l’historique.
 
-**Finalisation ciblée de l’espace scolarité — 3 décembre 2026 :** la navigation du registrar mène désormais aux admissions, aux étudiants, à la consultation financière (dans son propre groupe) et à la publication des notes. Les pages Finance et Notes n’affichent les actions d’enregistrement des paiements ou de publication que si le compte possède la permission correspondante ; les routes continuent de contrôler ces permissions côté serveur. Le registrar conserve `finance.view` sans `finance.manage`. Avant chaque décision départementale ou finale, le responsable connecté doit ouvrir le dossier et chaque pièce de candidature ; les ouvertures sont journalisées et contrôlées côté serveur. La décision et la vérification d’une pièce restent bloquées tant que la consultation requise n’est pas enregistrée. Les comptes non étudiants affichent un badge bleu devant le nom lorsque l’adresse e-mail est vérifiée ; pour les étudiants, le badge apparaît uniquement lorsque tous les frais de scolarité sont soldés. Le parcours existant admission → étudiant → inscription vérifie l’examen départemental, les pièces requises vérifiées, le verrouillage contre une double conversion, la génération du matricule/frais et l’historique ; les tests couvrent aussi la réinscription par la scolarité. Le code autorise la décision finale de la scolarité après approbation départementale et la publication des notes : ces responsabilités sont celles déjà encodées par `admissions.manage` et `grades.publish`, à confirmer par l’établissement avant toute évolution. L’initialisation du compte passe par un lien e-mail de définition du mot de passe ; aucun mot de passe en clair n’est remis à l’admin, inclus dans l’audit ou renvoyé dans la liste des comptes.
+Le suivi des impayés liste les échéances en retard dont le solde est positif, avec ancienneté et historique des relances manuelles et automatiques. Les rappels par e-mail sont prévus à J+1, J+7 et J+14 jours ouvrés (du lundi au vendredi), à 09:00 selon le fuseau de l’application; ils sont adressés uniquement à l’adresse vérifiée d’un compte étudiant actif et s’arrêtent dès que le solde est réglé, que l’inscription est annulée, ou qu’une contestation suspend les relances. Seul un compte Finance habilité peut reprendre les relances après résolution de la contestation. Le journal des envois empêche les doublons et rend les échecs visibles. L’automatisation est désactivée par défaut : il faut configurer un transport e-mail privé et l’activer avec `FINANCE_OVERDUE_REMINDERS_ENABLED=true`, puis faire exécuter le planificateur Laravel (`php artisan schedule:work` ou cron). Aucun SMS n’est envoyé.
+
+Les rapports filtrables regroupent encaissements, remboursements, annulations et remises par période, mode de paiement, filière et année universitaire, avec export CSV. Les clôtures espèces enregistrent par agent et par jour les montants attendus/comptés et l’écart ; elles sont définitives et bloquent les nouveaux mouvements espèces de l’agent pour la journée clôturée. L’approbation des opérations sensibles est réservée aux comptes finance habilités et aux admins, exclut l’auto-approbation et conserve la décision dans l’audit. La sidebar regroupe sous « Finance » les frais, rapports, export CSV, rapprochement de relevé, clôtures et relances. Le rapprochement et les relances disposent de leur écran dédié; l’écran des frais reste centré sur les soldes et règlements. Les liens Finance sont protégés côté serveur : `finance.view` permet la consultation et les rapports, `finance.manage` la saisie et les clôtures, et `finance.approve` l’approbation. Le rôle registrar conserve uniquement `finance.view`. La situation financière et les actions associées restent disponibles dans le dossier étudiant selon les permissions effectives.
+
+**Rapprochement et idempotence Finance :** un utilisateur autorisé à consulter Finance peut importer un CSV (colonnes obligatoires `reference_number`, `amount`, `paid_at`; séparateur virgule, point-virgule ou tabulation; dates `AAAA-MM-JJ` ou `JJ/MM/AAAA`; montants décimaux avec point ou virgule, sans séparateur de milliers sauf espaces de groupement; avec une virgule décimale, utiliser le séparateur CSV point-virgule ou tabulation) sur une période définie. Le rapport compare références, montants et dates, détecte les doublons, références inconnues, paiements annulés/remboursés, écarts de montant/date et paiements ERP absents du relevé. Les importations et leurs lignes sont historisées et auditées; le rapport peut être consulté et exporté. Le fichier source n’est pas conservé et aucun rapprochement ne modifie, ne confirme ni n’annule un paiement. Taille maximale : 5 Mo et 10 000 lignes. Les paiements simples et règlements intégraux utilisent une clé UUID unique persistée en base : une répétition identique retourne le reçu initial, tandis qu’une réutilisation de la clé avec des paramètres différents est refusée.
+
+**Finalisation ciblée de l’espace scolarité — 3 décembre 2026 :** la navigation du registrar mène désormais aux admissions, aux étudiants, à la consultation financière (dans son propre groupe) et à la publication des notes. Le rôle garde `finance.view` sans `finance.manage`; la consultation et les exports restent disponibles, mais les paiements, remises, annulations et remboursements sont réservés aux rôles habilités à gérer Finance. Les routes contrôlent les permissions côté serveur. Avant chaque décision départementale ou finale, le responsable connecté doit ouvrir le dossier et chaque pièce de candidature ; les ouvertures sont journalisées et contrôlées côté serveur. La décision et la vérification d’une pièce restent bloquées tant que la consultation requise n’est pas enregistrée. Les comptes non étudiants affichent un badge bleu devant le nom lorsque l’adresse e-mail est vérifiée ; pour les étudiants, le badge apparaît uniquement lorsque tous les frais de scolarité sont soldés. Le parcours existant admission → étudiant → inscription vérifie l’examen départemental, les pièces requises vérifiées, le verrouillage contre une double conversion, la génération du matricule/frais et l’historique ; les tests couvrent aussi la réinscription par la scolarité. Le code autorise la décision finale de la scolarité après approbation départementale et la publication des notes : ces responsabilités sont celles déjà encodées par `admissions.manage` et `grades.publish`, à confirmer par l’établissement avant toute évolution. L’initialisation du compte passe par un lien e-mail de définition du mot de passe ; aucun mot de passe en clair n’est remis à l’admin, inclus dans l’audit ou renvoyé dans la liste des comptes.
 
 **Dernière évolution — 2 décembre 2026 :** les admins peuvent créer les comptes des responsables du service scolarité depuis « Responsables scolarité ». Le responsable reçoit un lien sécurisé pour vérifier son adresse et définir lui-même son mot de passe avant d’accéder à son espace dans le portail administratif partagé. La navigation est filtrée par permissions et le rôle n’a pas accès aux paramètres ni à la gestion des comptes.
 
@@ -41,7 +47,7 @@
 
 **Socle des permissions :** migrations rôles/permissions/scopes appliquées, seeder et middleware actifs. Les responsables académiques sont limités à leurs facultés/départements ; les responsables de département voient et examinent seulement les admissions de leur périmètre. La scolarité et les comptes admin conservent l’accès global. Les autres rôles restent contrôlés par leurs permissions métier. Les fichiers privés Laravel exigent une signature.
 
-**Base locale vérifiée :** PostgreSQL, 57 migrations appliquées jusqu’à `2026_12_02_000002_add_department_review_to_admissions` ; les admissions déjà finales sont conservées comme historiques.
+**Base locale vérifiée :** PostgreSQL, 66 migrations appliquées jusqu’à `2026_12_04_000007_create_finance_follow_up_deliveries_table` ; les migrations Finance ajoutées sont additives et aucune remise à zéro de la base n’a été effectuée.
 
 ### Jeu de données synthétique local
 
@@ -87,22 +93,23 @@ Pour ne faire que la répartition sur une base où les 1 000 enregistrements exi
 
 ### Inventaire du dépôt
 
-- 34 modèles Eloquent
-- 43 contrôleurs
-- 58 pages React
-- 57 migrations
-- 35 fichiers de tests
-- 144 routes (dont 84 routes admin, protégées par permission ou rôle explicite)
+- 44 modèles Eloquent
+- 44 contrôleurs
+- 64 pages React
+- 66 migrations
+- 38 fichiers de tests
+- 164 routes (dont 104 routes admin, protégées par permission ou rôle explicite)
 
 ### Validation actuelle
 
-- PostgreSQL 18.6 de test : 57 migrations exécutées
+- PostgreSQL 18.6 de test : 58 migrations exécutées
 - Suite complète sur PostgreSQL de test : 108 tests réussis, 1 164 assertions (2 décembre 2026)
-- Tests ciblés les plus récents : admissions et permissions, 15 tests / 181 assertions ; finance, 11 tests / 326 assertions (3 décembre 2026)
+- Tests ciblés les plus récents : admissions et permissions, 15 tests / 181 assertions ; Finance, 21 tests / 508 assertions (4 décembre 2026)
 - Build TypeScript, Vite client et SSR réussis après la passe de commentaires
 - Syntaxe PHP vérifiée sur 228 fichiers et `git diff --check` réussi après les commentaires
-- `Pint --test` signale des règles de formatage PHP (espaces, imports et disposition des classes) ; aucun reformatage automatique n’a été appliqué dans cette passe documentaire
-- 57 migrations locales appliquées ; `php artisan migrate` indique qu’il n’y a rien à migrer
+- Pint ciblé passe sur les fichiers PHP Finance modifiés ; `php artisan migrate:status` confirme 66 migrations appliquées sans migration en attente
+
+**Validation Finance — 4 décembre 2026 :** 66 migrations appliquées à la base locale ; tests Finance, 21 tests / 508 assertions ; contrôle des routes, 6 tests / 36 assertions ; `npm run build`, Pint ciblé et `git diff --check` réussis. Les relances e-mail automatiques sont désactivées par défaut et ne démarrent qu’après configuration d’un transport privé, activation explicite de la variable d’environnement et exécution du planificateur Laravel.
 
 ## 2. État d’avancement estimé
 
@@ -118,7 +125,7 @@ Pour ne faire que la répartition sur une base où les 1 000 enregistrements exi
 | Évaluations et notes           | 55 %       | Amorcé/avancé    |
 | Portail étudiant               | 55 %       | Partiel          |
 | Portail enseignant             | 50 %       | Partiel          |
-| Finance                        | 30 %       | Module initial   |
+| Finance                        | 100 %      | Périmètre opérationnel convenu livré (hors exigences institutionnelles futures) |
 | Sécurité et permissions        | 25 %       | Insuffisant      |
 | Portail parent                 | 10 %       | Maquette         |
 | Présences                      | 5 %        | Absent           |
@@ -422,27 +429,20 @@ Absent :
 
 Présent :
 
-- Frais
-- Échéances
-- Paiements simples
-- Soldes
+- Barèmes départementaux, frais d’inscription/réinscription et échéanciers de scolarité
+- Paiements manuels immédiatement confirmés par un agent disposant de la permission de gestion
+- Soldes calculés en centimes, paiement intégral, remises configurées ou ajustements manuels exclusifs
+- Reçus numérotés, historique, annulation et remboursement intégral audités
+- Consultation, filtres, export du registre et rapprochement CSV en lecture seule des paiements
+- Rapport de rapprochement historisé, lignes d’écart de référence/montant/date, audit, pagination et export CSV
+- Idempotence des paiements simples et règlements intégraux, avec reprise sûre après une réponse perdue et refus de clé réutilisée avec un contenu différent
 
-Absent :
+À compléter ou confirmer :
 
-- Bourses
-- Remises
-- Pénalités
-- Rejets
-- Annulations
-- Remboursements
-- Réconciliation
-- Références externes
-- Idempotence
-- Reçus numérotés
-- Mobile Money
-- Carte/Virement opérationnels
-- États par caisse/période/méthode
-- Comptabilité en partie double
+- Pénalités de retard : règle métier à valider avant implémentation
+- Prestataires Mobile Money/carte/virement : aucun prestataire n’est connecté; les méthodes restent des libellés de saisie manuelle
+- États dédiés par caisse ou par méthode si le besoin est confirmé
+- Remboursements partiels et comptabilité en partie double hors périmètre actuel; la comptabilité générale reste distincte
 
 ## 5. Modules absents
 
@@ -715,31 +715,9 @@ Critères de sortie :
 
 ## Priorité 5 — Finance
 
-Développer :
+Le périmètre de finance opérationnelle défini pour cette étape est livré : barèmes, échéances, paiements et règlements intégraux, remises, reçus, annulations/remboursements intégraux, exports, rapprochement CSV non destructif et idempotence. Les tests vérifient les permissions, les anomalies de rapprochement, l’absence de mutation des paiements et le rejeu sans doublon des deux flux de paiement.
 
-- frais
-- tarifs
-- échéanciers
-- remises
-- bourses
-- pénalités
-- méthodes de paiement
-- référence externe
-- idempotence
-- rapprochement
-- rejets
-- annulations
-- remboursements
-- reçus
-- états par étudiant/période/caisse/statut
-- exports
-
-Critères de sortie :
-
-- paiement confirmé une seule fois
-- aucune suppression historique
-- chaque correction est tracée
-- soldes toujours cohérents
+Hors périmètre ou à confirmer : intégration de prestataires de paiement, pénalités de retard, remboursements partiels et règles dédiées de caisse. La comptabilité générale reste suivie séparément.
 
 ## Priorité 6 — Comptabilité
 

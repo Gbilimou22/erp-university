@@ -45,7 +45,9 @@ html[data-theme="dark"] [class~="bg-white"] {
 }
 
 html[data-theme="dark"] [class~="bg-slate-50"],
-html[data-theme="dark"] [class~="bg-gray-50"] {
+html[data-theme="dark"] [class~="bg-gray-50"],
+html[data-theme="dark"] [class~="bg-slate-50/90"],
+html[data-theme="dark"] [class~="bg-slate-50/70"] {
     background-color: #0f172a;
 }
 
@@ -65,12 +67,14 @@ html[data-theme="dark"] [class~="bg-violet-50"] {
 
 html[data-theme="dark"] [class~="bg-emerald-50"],
 html[data-theme="dark"] [class~="bg-emerald-100"],
-html[data-theme="dark"] [class~="bg-green-100"] {
+html[data-theme="dark"] [class~="bg-green-100"],
+html[data-theme="dark"] [class~="bg-emerald-50/60"] {
     background-color: #0d3329;
 }
 
 html[data-theme="dark"] [class~="bg-amber-50"],
-html[data-theme="dark"] [class~="bg-amber-100"] {
+html[data-theme="dark"] [class~="bg-amber-100"],
+html[data-theme="dark"] [class~="bg-amber-50/70"] {
     background-color: #3a2a12;
 }
 
@@ -209,6 +213,7 @@ html[data-theme="dark"] [class~="divide-gray-200"] {
 
 html[data-theme="dark"] [class~="hover:bg-white"]:hover,
 html[data-theme="dark"] [class~="hover:bg-slate-50"]:hover,
+html[data-theme="dark"] [class~="hover:bg-slate-50/70"]:hover,
 html[data-theme="dark"] [class~="hover:bg-slate-100"]:hover,
 html[data-theme="dark"] [class~="hover:bg-gray-50"]:hover {
     background-color: #334155;

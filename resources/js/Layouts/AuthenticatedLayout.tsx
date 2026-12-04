@@ -5,14 +5,14 @@ import { Link, usePage } from '@inertiajs/react';
 import { PropsWithChildren, ReactNode, useEffect, useState } from 'react';
 import {
     ArrowLeft, BookMarked, BookOpen, Building2, CalendarDays, ChevronDown, CircleUserRound, ClipboardCheck, ClipboardList,
-    DoorOpen, FileBarChart2, GraduationCap, LayoutDashboard, LogOut, Menu, Plus, School, Settings, ShieldCheck,
+    DoorOpen, Download, FileBarChart2, FileText, GraduationCap, LayoutDashboard, LogOut, Menu, Plus, School, Settings, ShieldCheck,
     Users, UsersRound, CreditCard,
     X,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import FlashNotifications from '@/Components/FlashNotifications';
 import ThemeToggle from '@/Components/ThemeToggle';
-type NavItem = { label: string; href: string; active: boolean; icon: LucideIcon; permission?: string };
+type NavItem = { label: string; href: string; active: boolean; icon: LucideIcon; permission?: string; download?: boolean };
 /**
  * Compose la navigation privée commune, le menu utilisateur et l’en-tête des écrans authentifiés.
  */
@@ -38,7 +38,12 @@ export default function Authenticated({ header, children }: PropsWithChildren<{ 
             { label: 'Groupes pédagogiques', href: route('admin.academic-groups.index'), active: route().current('admin.academic-groups.*'), icon: School, permission: 'academic.manage' },
             { label: 'Admissions', href: route('admin.admissions.index'), active: route().current('admin.admissions.*'), icon: ClipboardCheck, permission: 'admissions.view' },
             { label: 'Étudiants', href: route('admin.students.index'), active: route().current('admin.students.*'), icon: Users, permission: 'students.view' },
-            { label: canView('finance.manage') ? 'Frais et règlements' : 'Consultation financière', href: route('admin.finance.index'), active: route().current('admin.finance.*'), icon: CreditCard, permission: 'finance.view' },
+            { label: canView('finance.manage') ? 'Frais et règlements' : 'Consultation financière', href: route('admin.finance.index'), active: route().current('admin.finance.index'), icon: CreditCard, permission: 'finance.view' },
+            { label: 'Relances d’impayés', href: route('admin.finance.follow-ups'), active: route().current('admin.finance.follow-ups*'), icon: ClipboardList, permission: 'finance.view' },
+            { label: 'Clôture de caisse', href: route('admin.finance.cash-closings'), active: route().current('admin.finance.cash-closings*'), icon: CreditCard, permission: 'finance.manage' },
+            { label: 'Rapprochement de relevé CSV', href: route('admin.finance.reconciliations.index'), active: route().current('admin.finance.reconciliations.*'), icon: FileText, permission: 'finance.view' },
+            { label: 'Rapports financiers', href: route('admin.finance.reports'), active: route().current('admin.finance.reports*'), icon: FileBarChart2, permission: 'finance.view' },
+            { label: 'Exporter CSV', href: route('admin.finance.export'), active: route().current('admin.finance.export'), icon: Download, permission: 'finance.view', download: true },
             { label: 'Enseignants', href: route('admin.teachers.index'), active: route().current('admin.teachers.*'), icon: GraduationCap, permission: 'teachers.view' },
             { label: 'Unités d’enseignement', href: route('admin.teaching.index'), active: route().current('admin.teaching.index'), icon: BookMarked, permission: 'academic.manage' },
             { label: 'Matières', href: route('admin.teaching.subjects.index'), active: route().current('admin.teaching.subjects.index'), icon: BookOpen, permission: 'academic.manage' },
@@ -78,13 +83,18 @@ export default function Authenticated({ header, children }: PropsWithChildren<{ 
         { title: 'Vue générale', labels: ['Tableau de bord'] },
         { title: 'Organisation académique', labels: ['Structure académique', 'Années universitaires', 'Programmes et maquettes', 'Groupes pédagogiques'] },
         { title: 'Scolarité', labels: ['Admissions', 'Étudiants'] },
-        { title: 'Finance', labels: ['Frais et règlements', 'Consultation financière'] },
+        { title: 'Finance', labels: ['Frais et règlements', 'Consultation financière', 'Relances d’impayés', 'Clôture de caisse', 'Rapprochement de relevé CSV', 'Rapports financiers', 'Exporter CSV'] },
         { title: 'Enseignements', labels: ['Enseignants', 'Unités d’enseignement', 'Matières', 'Affectations enseignants'] },
         { title: 'Planning', labels: ['Emploi du temps', 'Salles', 'Séances planifiées'] },
         { title: 'Évaluations et résultats', labels: ['Publication des notes'] },
         { title: 'Administration', labels: ['Paramètres', 'Périmètres académiques', 'Responsables scolarité', 'Récupération des comptes'] },
     ].map(group => ({ ...group, items: navItems.filter(item => group.labels.includes(item.label)) }))
         .filter(group => group.items.length > 0);
+    const financeMenuSections = [
+        { title: 'Gestion', labels: ['Frais et règlements', 'Consultation financière', 'Relances d’impayés', 'Clôture de caisse'] },
+        { title: 'Contrôle et rapports', labels: ['Rapprochement de relevé CSV', 'Rapports financiers', 'Exporter CSV'] },
+    ].map(section => ({ ...section, items: navItems.filter(item => section.labels.includes(item.label)) }))
+        .filter(section => section.items.length > 0);
     const activeGroup = adminGroups.find(group => group.items.some(item => item.active))?.title ?? 'Vue générale';
     const [expandedGroup, setExpandedGroup] = useState(activeGroup);
     const [teacherAssessmentsOpen, setTeacherAssessmentsOpen] = useState(route().current('teacher.assessments.*'));
@@ -103,7 +113,13 @@ export default function Authenticated({ header, children }: PropsWithChildren<{ 
 
     const renderNavItem = (item: NavItem) => {
         const Icon = item.icon;
-        return <Link key={item.label} href={item.href} onClick={() => setMobileNavOpen(false)} className={`flex shrink-0 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 lg:shrink ${item.active ? 'bg-blue-50 text-blue-700 shadow-sm ring-1 ring-blue-100' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'}`}>
+        const className = `flex shrink-0 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 lg:shrink ${item.active ? 'bg-blue-50 text-blue-700 shadow-sm ring-1 ring-blue-100' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'}`;
+        if (item.download) {
+            return <a key={item.label} href={item.href} download onClick={() => setMobileNavOpen(false)} className={className}>
+                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" /><span>{item.label}</span>
+            </a>;
+        }
+        return <Link key={item.label} href={item.href} onClick={() => setMobileNavOpen(false)} className={className}>
             <Icon className="h-4 w-4 shrink-0" aria-hidden="true" /><span>{item.label}</span>
         </Link>;
     };
@@ -127,7 +143,7 @@ export default function Authenticated({ header, children }: PropsWithChildren<{ 
                 {isAdmin ? <div className="space-y-1">{adminGroups.map(group => {
                     const open = expandedGroup === group.title;
                     if (group.title === 'Vue générale') return <div key={group.title}>{group.items.map(renderNavItem)}</div>;
-                    return <section key={group.title}><button type="button" aria-expanded={open} onClick={() => setExpandedGroup(open ? '' : group.title)} className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-slate-500 transition hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"><span>{group.title}</span><ChevronDown className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" /></button>{open && <div className="ml-2 space-y-1 border-l border-slate-200 py-1 pl-2">{group.items.map(renderNavItem)}</div>}</section>;
+                    return <section key={group.title}><button type="button" aria-expanded={open} onClick={() => setExpandedGroup(open ? '' : group.title)} className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-slate-500 transition hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"><span>{group.title}</span><ChevronDown className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" /></button>{open && <div className="ml-2 space-y-2 border-l border-slate-200 py-1 pl-2">{group.title === 'Finance' ? financeMenuSections.map(section => <div key={section.title} className="space-y-1"><p className="px-3 pt-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">{section.title}</p>{section.items.map(renderNavItem)}</div>) : group.items.map(renderNavItem)}</div>}</section>;
                 })}</div> : isTeacher ? <div className="flex gap-1 overflow-x-auto lg:block lg:space-y-1 lg:overflow-visible">{navItems.map(renderNavItem)}<section className="min-w-[220px]"><button type="button" aria-expanded={teacherAssessmentsOpen} onClick={() => setTeacherAssessmentsOpen(!teacherAssessmentsOpen)} className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition ${route().current('teacher.assessments.*') ? 'bg-blue-50 text-blue-700 ring-1 ring-blue-100' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'}`}><span className="flex items-center gap-3"><ClipboardList className="h-4 w-4" aria-hidden="true" />Évaluations</span><ChevronDown className={`h-4 w-4 transition-transform ${teacherAssessmentsOpen ? 'rotate-180' : ''}`} aria-hidden="true" /></button>{teacherAssessmentsOpen && <div className="ml-3 mt-1 space-y-1 border-l border-slate-200 py-1 pl-2">{[
                     { label: 'Vue d’ensemble', href: route('teacher.assessments.index'), active: route().current('teacher.assessments.index'), icon: LayoutDashboard },
                     { label: 'Créer une évaluation', href: route('teacher.assessments.create'), active: route().current('teacher.assessments.create'), icon: Plus },
