@@ -1,5 +1,4 @@
 <?php
-// Rôle du fichier : app/Http/Controllers/Teacher/AssessmentController.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Http\Controllers\Teacher;
 
@@ -22,10 +21,12 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
-// Rôle de la classe : AssessmentController — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Gère les évaluations de l’enseignant, leur lancement, les résultats et les corrections. */
 class AssessmentController extends Controller
 {
-    // Rôle de la méthode : index — charge les données nécessaires à la vue avec les filtres et la pagination attendus.
+    /**
+     * Prépare le tableau des évaluations et leurs compteurs en ne considérant que celles créées par l’enseignant connecté.
+     */
     public function index(Request $request): Response
     {
         $teacherId = $request->user()->id;
@@ -45,7 +46,9 @@ class AssessmentController extends Controller
         ]);
     }
 
-    // Rôle de la méthode : create — autorise la création d’une ressource selon les rôles et permissions.
+    /**
+     * Prépare les données et le formulaire nécessaires à la saisie ou à la modification autorisée.
+     */
     public function create(Request $request, SubjectEligibility $eligibility): Response
     {
         $year = AcademicYear::where('is_current', true)->first();
@@ -83,21 +86,27 @@ class AssessmentController extends Controller
         ]);
     }
 
-    // Rôle de la méthode : active — effectue le traitement métier propre à active.
+    /**
+     * Liste les évaluations de l’enseignant lancées dont le créneau est actuellement ouvert.
+     */
     public function active(Request $request): Response
     {
         return $this->assessmentList($request, 'Évaluations en cours', 'Épreuves lancées dont le créneau est actuellement ouvert.', fn ($query) => $query
             ->where('status', 'launched')->where('starts_at', '<=', now())->where('ends_at', '>', now()));
     }
 
-    // Rôle de la méthode : toLaunch — effectue le traitement métier propre à toLaunch.
+    /**
+     * Liste les évaluations encore en brouillon dont l’heure de fin n’est pas passée.
+     */
     public function toLaunch(Request $request): Response
     {
         return $this->assessmentList($request, 'Évaluations à lancer', 'Brouillons planifiés. Le lancement est possible uniquement pendant le créneau prévu.', fn ($query) => $query
             ->where('status', 'draft')->where('ends_at', '>', now()));
     }
 
-    // Rôle de la méthode : completed — effectue le traitement métier propre à completed.
+    /**
+     * Liste les évaluations non brouillon clôturées ou dont le créneau est terminé.
+     */
     public function completed(Request $request): Response
     {
         return $this->assessmentList($request, 'Évaluations terminées', 'Épreuves dont le créneau est terminé ou qui ont été clôturées.', fn ($query) => $query
@@ -106,14 +115,18 @@ class AssessmentController extends Controller
             }));
     }
 
-    // Rôle de la méthode : resultSheets — effectue le traitement métier propre à resultSheets.
+    /**
+     * Liste les évaluations de l’enseignant qui possèdent des tentatives corrigées.
+     */
     public function resultSheets(Request $request): Response
     {
         return $this->assessmentList($request, 'Fiches de résultats', 'Ouvrez le classement, les notes et les copies corrigées de chaque épreuve.', fn ($query) => $query
             ->whereHas('attempts', fn ($attempts) => $attempts->where('status', 'corrected')));
     }
 
-    // Rôle de la méthode : studentResults — effectue le traitement métier propre à studentResults.
+    /**
+     * Présente les tentatives remises de ses évaluations et calcule le classement par épreuve.
+     */
     public function studentResults(Request $request): Response
     {
         $attempts = AssessmentAttempt::query()
@@ -157,7 +170,9 @@ class AssessmentController extends Controller
         ]);
     }
 
-    // Rôle de la méthode : assessmentList — effectue le traitement métier propre à assessmentList.
+    /**
+     * Filtre et pagine les évaluations du compte enseignant, puis transmet le titre, le descriptif et les compteurs à l’écran.
+     */
     private function assessmentList(Request $request, string $title, string $description, \Closure $filter): Response
     {
         $assessments = Assessment::query()
@@ -172,7 +187,9 @@ class AssessmentController extends Controller
         return Inertia::render('Teacher/Assessments/List', compact('title', 'description', 'assessments'));
     }
 
-    // Rôle de la méthode : store — valide puis enregistre une nouvelle ressource.
+    /**
+     * Valide la requête puis crée les données métier associées à cette opération.
+     */
     public function store(Request $request, SubjectEligibility $eligibility): RedirectResponse
     {
         $year = AcademicYear::where('is_current', true)->firstOrFail();
@@ -296,7 +313,9 @@ class AssessmentController extends Controller
         return back()->with('success', "Évaluation « {$assessment->title} » créée. Lancez-la à l’heure prévue pour la rendre visible aux étudiants concernés.");
     }
 
-    // Rôle de la méthode : launch — effectue le traitement métier propre à launch.
+    /**
+     * Lance une évaluation appartenant à l’enseignant seulement pendant son créneau planifié et journalise l’action.
+     */
     public function launch(Request $request, Assessment $assessment): RedirectResponse
     {
         abort_unless($assessment->teacher_id === $request->user()->id, 404);
@@ -319,7 +338,9 @@ class AssessmentController extends Controller
         return back()->with('success', 'Évaluation lancée : elle est maintenant visible par les étudiants concernés.');
     }
 
-    // Rôle de la méthode : results — effectue le traitement métier propre à results.
+    /**
+     * Présente les tentatives, copies, statistiques et classements d’une évaluation appartenant à l’enseignant.
+     */
     public function results(Request $request, Assessment $assessment): Response
     {
         abort_unless($assessment->teacher_id === $request->user()->id, 404);
@@ -383,7 +404,9 @@ class AssessmentController extends Controller
         ]);
     }
 
-    // Rôle de la méthode : correct — corrige le résultat autorisé et conserve son historique.
+    /**
+     * Enregistre la correction d’une tentative après vérification de son rattachement à l’évaluation de l’enseignant.
+     */
     public function correct(Request $request, Assessment $assessment, AssessmentAttempt $attempt): RedirectResponse
     {
         abort_unless($assessment->teacher_id === $request->user()->id && $attempt->assessment_id === $assessment->id, 404);

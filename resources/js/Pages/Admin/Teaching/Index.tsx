@@ -1,5 +1,3 @@
-/* Rôle du fichier : resources/js/Pages/Admin/Teaching/Index.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
-/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import React from 'react';
 import { Head, useForm, router, Link } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
@@ -7,17 +5,13 @@ import BackButton from '@/Components/BackButton';
 import Pagination from '@/Components/Pagination';
 import { BookOpen, Layers3, Plus, Trash2, Pencil, Users } from 'lucide-react';
 import { useConfirm } from '@/Components/ConfirmProvider';
-
-// Contrat TypeScript : Faculty — décrire uniquement les champs réellement exploités par cet écran.
 type Faculty = { id: number; name: string; code: string };
-// Contrat TypeScript : Department — décrire uniquement les champs réellement exploités par cet écran.
 type Department = { id: number; faculty_id: number; name: string; code: string };
-// Contrat TypeScript : CourseUnit — décrire uniquement les champs réellement exploités par cet écran.
 type CourseUnit = { id: number; faculty_id: number; code: string; name: string; credits: number; faculty: Faculty; subjects_count: number };
-// Contrat TypeScript : Paginator — décrire uniquement les champs réellement exploités par cet écran.
 type Paginator<T> = { data: T[]; links: Array<{ url: string | null; label: string; active: boolean }>; from: number | null; to: number | null; total: number };
-
-// Rôle du composant : TeachingIndex — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
+/**
+ * Affiche l’écran qui coordonne les unités d’enseignement, matières et affectations.
+ */
 export default function TeachingIndex({ faculties, departments, courseUnits, courseUnitOptions }: { faculties: Faculty[]; departments: Department[]; courseUnits: Paginator<CourseUnit>; courseUnitOptions: Array<Pick<CourseUnit, 'id' | 'faculty_id' | 'code' | 'name'>> }) {
     const confirm = useConfirm();
     const ue = useForm({ faculty_id: '', code: '', name: '', credits: 3 });

@@ -1,8 +1,7 @@
-/* Rôle du fichier : resources/js/Components/DangerButton.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
-/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import { ButtonHTMLAttributes } from 'react';
-
-// Rôle du composant : DangerButton — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
+/**
+ * Présente une action destructive ou irréversible avec son état désactivé.
+ */
 export default function DangerButton({
     className = '',
     disabled,

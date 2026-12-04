@@ -1,5 +1,5 @@
 <?php
-// Rôle du fichier : app/Http/Controllers/Admin/SettingsController.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
+
 
 namespace App\Http\Controllers\Admin;
 
@@ -19,18 +19,20 @@ use Inertia\Inertia;
 use Inertia\Response;
 use Throwable;
 
-// Rôle de la classe : SettingsController — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Gère les paramètres de plateforme, les pièces d’admission et les barèmes de frais départementaux. */
 class SettingsController extends Controller
 {
-    // Rôle de la méthode : index — charge les données nécessaires à la vue avec les filtres et la pagination attendus.
+    /**
+     * Charge les informations nécessaires à cette page en respectant les droits du compte courant.
+     */
     public function index(AdmissionDocumentRequirements $documentRequirements): Response
     {
         $platformSettings = PlatformSetting::query()->pluck('value', 'key')->all();
         $platformSettings[AdmissionDocumentRequirements::SETTING_KEY] = $documentRequirements->all();
-        $platformSettings['logo_url'] = !empty($platformSettings['logo_path'])
+        $platformSettings['logo_url'] = ! empty($platformSettings['logo_path'])
             ? Storage::disk('public')->url($platformSettings['logo_path'])
             : null;
-        $platformSettings['emblem_url'] = !empty($platformSettings['emblem_path'])
+        $platformSettings['emblem_url'] = ! empty($platformSettings['emblem_path'])
             ? Storage::disk('public')->url($platformSettings['emblem_path'])
             : null;
 
@@ -47,7 +49,9 @@ class SettingsController extends Controller
         ]);
     }
 
-    // Rôle de la méthode : updatePlatform — applique une modification validée tout en préservant les données reliées.
+    /**
+     * Valide puis enregistre les changements autorisés sur les données concernées.
+     */
     public function updatePlatform(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -69,7 +73,7 @@ class SettingsController extends Controller
             foreach (['logo', 'emblem'] as $imageField) {
                 if ($request->hasFile($imageField)) {
                     $path = $request->file($imageField)->storePublicly('platform', 'public');
-                    if (!$path) {
+                    if (! $path) {
                         throw new \RuntimeException("Le téléversement du fichier {$imageField} a échoué.");
                     }
                     $newPaths[] = $path;
@@ -99,7 +103,7 @@ class SettingsController extends Controller
         }
 
         foreach ($previousPaths as $previousPath) {
-            if ($previousPath && Str::startsWith($previousPath, 'platform/') && !Storage::disk('public')->delete($previousPath)) {
+            if ($previousPath && Str::startsWith($previousPath, 'platform/') && ! Storage::disk('public')->delete($previousPath)) {
                 Log::warning('An old platform brand image could not be removed.', ['path' => $previousPath]);
             }
         }
@@ -107,6 +111,9 @@ class SettingsController extends Controller
         return back()->with('success', 'Informations de la plateforme mises à jour.');
     }
 
+    /**
+     * Valide puis enregistre les changements autorisés sur les données concernées.
+     */
     public function updateAdmissionDocumentRequirements(
         Request $request,
         AdmissionDocumentRequirements $documentRequirements,
@@ -131,7 +138,9 @@ class SettingsController extends Controller
         return back()->with('success', 'Pièces obligatoires d’admission enregistrées.');
     }
 
-    // Rôle de la méthode : saveDepartmentFeeSchedule — sauvegarde les informations validées liées à cette opération.
+    /**
+     * Valide puis enregistre le barème de frais et sa remise de règlement intégral pour le département et l’année ciblés.
+     */
     public function saveDepartmentFeeSchedule(Request $request, Department $department): RedirectResponse
     {
         $validated = $request->validate([
@@ -144,7 +153,30 @@ class SettingsController extends Controller
             'tuition_installment_2_due_date' => ['required', 'date_format:Y-m-d', 'after:tuition_installment_1_due_date'],
             'tuition_installment_3_amount' => ['required', 'numeric', 'gt:0', 'max:9999999999.99'],
             'tuition_installment_3_due_date' => ['required', 'date_format:Y-m-d', 'after:tuition_installment_2_due_date'],
+            'full_payment_discount_type' => ['nullable', 'in:percentage,fixed'],
+            'full_payment_discount_value' => ['nullable', 'numeric', 'min:0', 'max:9999999999.99'],
         ]);
+
+        $discountType = $validated['full_payment_discount_type'] ?? 'percentage';
+        $discountValue = (float) ($validated['full_payment_discount_value'] ?? 0);
+        $totalTuitionAmount = (float) $validated['tuition_installment_1_amount']
+            + (float) $validated['tuition_installment_2_amount']
+            + (float) $validated['tuition_installment_3_amount'];
+
+        if ($discountType === 'percentage' && $discountValue > 100) {
+            throw ValidationException::withMessages([
+                'full_payment_discount_value' => 'Le pourcentage de remise ne peut pas dépasser 100 %.',
+            ]);
+        }
+
+        if ($discountType === 'fixed' && $discountValue > $totalTuitionAmount) {
+            throw ValidationException::withMessages([
+                'full_payment_discount_value' => 'La remise fixe ne peut pas dépasser le montant total des trois tranches de scolarité.',
+            ]);
+        }
+
+        $validated['full_payment_discount_type'] = $discountType;
+        $validated['full_payment_discount_value'] = number_format($discountValue, 2, '.', '');
 
         $academicYear = AcademicYear::findOrFail($validated['academic_year_id']);
         foreach ([

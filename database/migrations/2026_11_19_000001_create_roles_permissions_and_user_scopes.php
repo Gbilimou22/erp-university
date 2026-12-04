@@ -1,5 +1,5 @@
 <?php
-// Rôle du fichier : database/migrations/2026_11_19_000001_create_roles_permissions_and_user_scopes.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
+// Migration : Crée roles permissions and user scopes.
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -7,10 +7,10 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    // Rôle de la méthode : up — applique les modifications du schéma prévues par cette migration.
+    // Applique les modifications du schéma définies par cette migration.
     public function up(): void
     {
-        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
+        // Crée la table roles et ses contraintes.
         Schema::create('roles', function (Blueprint $table) {
             $table->id();
             $table->string('name')->unique();
@@ -18,7 +18,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
+        // Crée la table permissions et ses contraintes.
         Schema::create('permissions', function (Blueprint $table) {
             $table->id();
             $table->string('name')->unique();
@@ -26,21 +26,21 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
+        // Crée la table role_permission et ses contraintes.
         Schema::create('role_permission', function (Blueprint $table) {
             $table->foreignId('role_id')->constrained()->cascadeOnDelete();
             $table->foreignId('permission_id')->constrained()->cascadeOnDelete();
             $table->primary(['role_id', 'permission_id']);
         });
 
-        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
+        // Crée la table role_user et ses contraintes.
         Schema::create('role_user', function (Blueprint $table) {
             $table->foreignId('role_id')->constrained()->cascadeOnDelete();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->primary(['role_id', 'user_id']);
         });
 
-        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
+        // Crée la table user_scope_assignments et ses contraintes.
         Schema::create('user_scope_assignments', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
@@ -52,18 +52,18 @@ return new class extends Migration
         });
     }
 
-    // Rôle de la méthode : down — annule cette migration lorsque les dépendances permettent un retour sûr.
+    // Annule ces modifications lorsque toutes les dépendances le permettent.
     public function down(): void
     {
-        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
+        // Supprime la table user_scope_assignments lors du retour arrière.
         Schema::dropIfExists('user_scope_assignments');
-        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
+        // Supprime la table role_user lors du retour arrière.
         Schema::dropIfExists('role_user');
-        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
+        // Supprime la table role_permission lors du retour arrière.
         Schema::dropIfExists('role_permission');
-        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
+        // Supprime la table permissions lors du retour arrière.
         Schema::dropIfExists('permissions');
-        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
+        // Supprime la table roles lors du retour arrière.
         Schema::dropIfExists('roles');
     }
 };

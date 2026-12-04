@@ -1,5 +1,4 @@
 <?php
-// Rôle du fichier : app/Http/Controllers/Auth/ConfirmablePasswordController.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Http\Controllers\Auth;
 
@@ -11,22 +10,20 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
-// Rôle de la classe : ConfirmablePasswordController — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Demande et vérifie le mot de passe avant l’exécution d’une action sensible. */
 class ConfirmablePasswordController extends Controller
 {
     /**
-     * Show the confirm password view.
+     * Affiche le formulaire qui confirme à nouveau le mot de passe avant une action sensible.
      */
-    // Rôle de la méthode : show — charge une ressource précise avec ses relations utiles.
     public function show(): Response
     {
         return Inertia::render('Auth/ConfirmPassword');
     }
 
     /**
-     * Confirm the user's password.
+     * Vérifie le mot de passe du compte courant et mémorise l’heure de confirmation dans la session.
      */
-    // Rôle de la méthode : store — valide puis enregistre une nouvelle ressource.
     public function store(Request $request): RedirectResponse
     {
         if (! Auth::guard('web')->validate([

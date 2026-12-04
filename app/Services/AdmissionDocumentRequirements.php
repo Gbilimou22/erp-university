@@ -7,6 +7,7 @@ use App\Models\AdmissionDocument;
 use App\Models\PlatformSetting;
 use UnexpectedValueException;
 
+/** Centralise les pièces exigées et vérifie si un dossier d’admission est complet. */
 class AdmissionDocumentRequirements
 {
     public const SETTING_KEY = 'admission_required_documents';
@@ -16,6 +17,9 @@ class AdmissionDocumentRequirements
         'Acte de naissance',
     ];
 
+    /**
+     * Retourne la liste configurée des pièces obligatoires, ou les exigences par défaut si aucun réglage n’existe; rejette une configuration invalide.
+     */
     public function all(): array
     {
         $value = PlatformSetting::query()->where('key', self::SETTING_KEY)->value('value');
@@ -37,6 +41,9 @@ class AdmissionDocumentRequirements
         return array_map('trim', $documents);
     }
 
+    /**
+     * Enregistre sous forme JSON la liste des types de pièces obligatoires pour les admissions.
+     */
     public function save(array $documents): void
     {
         PlatformSetting::query()->updateOrCreate(
@@ -45,11 +52,17 @@ class AdmissionDocumentRequirements
         );
     }
 
+    /**
+     * Normalise un type de pièce en supprimant les espaces périphériques et en ignorant la casse.
+     */
     public function normalize(string $document): string
     {
         return mb_strtolower(trim($document), 'UTF-8');
     }
 
+    /**
+     * Signale les pièces obligatoires absentes ou non vérifiées parmi les versions les plus récentes du dossier.
+     */
     public function readinessError(Admission $admission): ?string
     {
         $requiredDocuments = $this->all();

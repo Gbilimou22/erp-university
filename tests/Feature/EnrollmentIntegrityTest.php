@@ -1,6 +1,6 @@
 <?php
 
-// Rôle du fichier : vérifier unicité d’inscription par année, immuabilité des événements et matricules.
+// Rôle du fichier : EnrollmentIntegrityTest.php — configuration ou comportement maintenu.
 // Suppose l’existence des factories User, Student, Faculty et AcademicYear.
 
 namespace Tests\Feature;
@@ -24,6 +24,7 @@ class EnrollmentIntegrityTest extends TestCase
 {
     use RefreshDatabase;
 
+    // Fournit le traitement interne utilisé par ce scénario.
     private function enrollmentRow(): array
     {
         $campus = Campus::create([
@@ -73,6 +74,7 @@ class EnrollmentIntegrityTest extends TestCase
         ];
     }
 
+    // Vérifie que registration number uses identity birth year and department format.
     public function test_registration_number_uses_identity_birth_year_and_department_format(): void
     {
         $g = app(RegistrationNumberGenerator::class);
@@ -96,6 +98,7 @@ class EnrollmentIntegrityTest extends TestCase
         );
     }
 
+    // Vérifie que registration number adds a safe suffix for a duplicate identity.
     public function test_registration_number_adds_a_safe_suffix_for_a_duplicate_identity(): void
     {
         $g = app(RegistrationNumberGenerator::class);
@@ -132,6 +135,7 @@ class EnrollmentIntegrityTest extends TestCase
         );
     }
 
+    // Vérifie que database rejects a second enrollment in the same year.
     public function test_database_rejects_a_second_enrollment_in_the_same_year(): void
     {
         $row = $this->enrollmentRow();
@@ -142,6 +146,7 @@ class EnrollmentIntegrityTest extends TestCase
         DB::table('enrollments')->insert($row + ['created_at' => now(), 'updated_at' => now()]);
     }
 
+    // Vérifie que database prevents deleting a user with a student record.
     public function test_database_prevents_deleting_a_user_with_a_student_record(): void
     {
         $row = $this->enrollmentRow();
@@ -151,6 +156,7 @@ class EnrollmentIntegrityTest extends TestCase
         DB::table('users')->where('id', $userId)->delete();
     }
 
+    // Vérifie que cancelled status is accepted.
     public function test_cancelled_status_is_accepted(): void
     {
         $enrollment = Enrollment::create(['status' => 'cancelled'] + $this->enrollmentRow());
@@ -158,6 +164,7 @@ class EnrollmentIntegrityTest extends TestCase
         $this->assertSame('cancelled', $enrollment->fresh()->status);
     }
 
+    // Vérifie que status events cannot be modified in database.
     public function test_status_events_cannot_be_modified_in_database(): void
     {
         $row = $this->enrollmentRow();

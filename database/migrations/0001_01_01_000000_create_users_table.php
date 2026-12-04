@@ -1,5 +1,5 @@
 <?php
-// Rôle du fichier : database/migrations/0001_01_01_000000_create_users_table.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
+// Migration : Crée users table.
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -10,10 +10,10 @@ return new class extends Migration
     /**
      * Run the migrations.
      */
-    // Rôle de la méthode : up — applique les modifications du schéma prévues par cette migration.
+    // Applique les modifications du schéma définies par cette migration.
     public function up(): void
     {
-        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
+        // Crée la table users et ses contraintes.
         Schema::create('users', function (Blueprint $table) {
             $table->id();
             $table->string('name');
@@ -26,14 +26,14 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
+        // Crée la table password_reset_tokens et ses contraintes.
         Schema::create('password_reset_tokens', function (Blueprint $table) {
             $table->string('email')->primary();
             $table->string('token');
             $table->timestamp('created_at')->nullable();
         });
 
-        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
+        // Crée la table sessions et ses contraintes.
         Schema::create('sessions', function (Blueprint $table) {
             $table->string('id')->primary();
             $table->foreignId('user_id')->nullable()->index();
@@ -47,14 +47,14 @@ return new class extends Migration
     /**
      * Reverse the migrations.
      */
-    // Rôle de la méthode : down — annule cette migration lorsque les dépendances permettent un retour sûr.
+    // Annule ces modifications lorsque toutes les dépendances le permettent.
     public function down(): void
     {
-        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
+        // Supprime la table users lors du retour arrière.
         Schema::dropIfExists('users');
-        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
+        // Supprime la table password_reset_tokens lors du retour arrière.
         Schema::dropIfExists('password_reset_tokens');
-        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
+        // Supprime la table sessions lors du retour arrière.
         Schema::dropIfExists('sessions');
     }
 };

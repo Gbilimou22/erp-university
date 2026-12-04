@@ -12,11 +12,13 @@
     }
 }
 
+/* Dark-theme overrides keep the shared Tailwind utility colors readable without duplicating component styles. */
 html[data-theme="dark"] {
     color-scheme: dark;
     background-color: #0b1220;
 }
 
+/* Animate theme changes only when the visitor has not requested reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
     html.theme-transitioning,
     html.theme-transitioning body,
@@ -235,6 +237,7 @@ html[data-theme="dark"] input[type="radio"] {
 }
 
 @layer base {
+    /* Keep wide content and media from creating horizontal overflow on small screens. */
     html {
         min-width: 320px;
         overflow-x: clip;

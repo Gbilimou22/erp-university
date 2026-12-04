@@ -1,17 +1,18 @@
 <?php
-// Rôle du fichier : app/Notifications/GradesPublishedNotification.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Notifications;
 
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Notification;
 
-// Rôle de la classe : GradesPublishedNotification — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Diffuse à l’étudiant les informations des notes qui viennent d’être publiées. */
 class GradesPublishedNotification extends Notification
 {
     use Queueable;
 
-    // Rôle de la méthode : __construct — effectue le traitement métier propre à __construct.
+    /**
+     * Initialise les propriétés à partir des dépendances ou valeurs fournies au constructeur.
+     */
     public function __construct(
         private readonly int $subjectId,
         private readonly string $subjectName,
@@ -21,13 +22,17 @@ class GradesPublishedNotification extends Notification
         private readonly int $gradeCount,
     ) {}
 
-    // Rôle de la méthode : via — effectue le traitement métier propre à via.
+    /**
+     * Choisit les canaux par lesquels cette notification est remise au destinataire.
+     */
     public function via(object $notifiable): array
     {
         return ['database'];
     }
 
-    // Rôle de la méthode : toArray — effectue le traitement métier propre à toArray.
+    /**
+     * Sérialise les données de cette notification pour les canaux qui utilisent un tableau.
+     */
     public function toArray(object $notifiable): array
     {
         $type = match ($this->assessmentType) {

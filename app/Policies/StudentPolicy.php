@@ -1,5 +1,4 @@
 <?php
-// Rôle du fichier : app/Policies/StudentPolicy.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Policies;
 
@@ -7,10 +6,12 @@ use App\Models\Student;
 use App\Models\User;
 use App\Services\AcademicScope;
 
-// Rôle de la classe : StudentPolicy — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Centralise les autorisations de consultation et de gestion des dossiers étudiants. */
 class StudentPolicy
 {
-    // Rôle de la méthode : viewAny — autorise ou refuse l’accès à une collection selon les permissions et périmètres.
+    /**
+     * Autorise l’accès à la liste des étudiants uniquement aux rôles habilités.
+     */
     public function viewAny(User $user): bool
     {
         return $user->hasPermission('students.view')
@@ -18,7 +19,9 @@ class StudentPolicy
             || $user->isAdmin();
     }
 
-    // Rôle de la méthode : view — autorise ou refuse la consultation selon le dossier concerné.
+    /**
+     * Autorise la consultation d’un dossier étudiant selon le rôle et le périmètre académique du compte.
+     */
     public function view(User $user, Student $student): bool
     {
         if ($user->isAdmin() || ($user->isStudent() && $user->student?->is($student))) {
@@ -37,13 +40,17 @@ class StudentPolicy
         return app(AcademicScope::class)->allowsDepartment($user, $department->id);
     }
 
-    // Rôle de la méthode : create — autorise la création d’une ressource selon les rôles et permissions.
+    /**
+     * Vérifie si le rôle du compte permet de créer un dossier étudiant.
+     */
     public function create(User $user): bool
     {
         return $user->hasPermission('students.manage') || $user->isAdmin();
     }
 
-    // Rôle de la méthode : update — autorise une modification selon le périmètre de la donnée.
+    /**
+     * Autorise la modification d’un étudiant si le compte peut gérer son département.
+     */
     public function update(User $user, Student $student): bool
     {
         if ($user->isAdmin()) {
@@ -62,7 +69,9 @@ class StudentPolicy
         return app(AcademicScope::class)->allowsDepartment($user, $department->id);
     }
 
-    // Rôle de la méthode : delete — autorise un archivage ou une suppression selon les protections métier.
+    /**
+     * Autorise la suppression uniquement si le rôle et les relations du dossier le permettent.
+     */
     public function delete(User $user, Student $student): bool
     {
         return $this->update($user, $student);

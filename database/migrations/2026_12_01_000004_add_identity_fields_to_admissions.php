@@ -1,5 +1,5 @@
 <?php
-// Rôle du fichier : conserver à l’admission les champs exigés par la fiche étudiant, pour ne perdre aucune donnée à la conversion.
+// Migration : Ajoute identity fields to admissions.
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -9,6 +9,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // Étend ou adapte la table admissions.
         Schema::table('admissions', function (Blueprint $table) {
             $table->string('gender', 1)->nullable();   // M ou F, comme students.gender
             $table->string('nationality')->nullable();
@@ -18,6 +19,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        // Étend ou adapte la table admissions.
         Schema::table('admissions', function (Blueprint $table) {
             $table->dropColumn(['gender', 'nationality', 'address']);
         });

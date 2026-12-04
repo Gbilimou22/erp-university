@@ -1,18 +1,14 @@
-/* Rôle du fichier : resources/js/Pages/Teacher/Assessments/List.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
-/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import BackButton from '@/Components/BackButton';
 import { Head, Link, router } from '@inertiajs/react';
 import { ClipboardList } from 'lucide-react';
-
-// Contrat TypeScript : Assessment — décrire uniquement les champs réellement exploités par cet écran.
 type Assessment = { id: number; title: string; type: string; status: string; starts_at: string; ends_at: string; subject: { code: string; name: string }; department: { name: string } | null; academic_year: { name: string } | null; attempts_count: number; corrected_attempts_count: number };
-// Contrat TypeScript : PageLink — décrire uniquement les champs réellement exploités par cet écran.
 type PageLink = { url: string | null; label: string; active: boolean };
 
 const typeLabels: Record<string, string> = { qcm: 'QCM', direct: 'Questions directes', mixed: 'Mixte', other: 'Autre' };
-
-// Rôle du composant : List — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
+/**
+ * Affiche l’écran qui gère les évaluations, questions, tentatives et résultats.
+ */
 export default function List({ title, description, assessments }: { title: string; description: string; assessments: { data: Assessment[]; links: PageLink[] } }) {
     return <AuthenticatedLayout header={<div><p className="text-xs font-semibold uppercase tracking-wider text-indigo-600">Espace enseignant</p><h1 className="mt-1 text-2xl font-semibold text-slate-900">{title}</h1><p className="mt-1 text-sm text-slate-500">{description}</p></div>}>
         <Head title={title} />

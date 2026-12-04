@@ -1,5 +1,3 @@
-/* Rôle du fichier : resources/js/Components/TextInput.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
-/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import {
     forwardRef,
     InputHTMLAttributes,
@@ -8,6 +6,9 @@ import {
     useRef,
 } from 'react';
 
+/**
+ * Affiche un champ texte piloté et compatible avec les formulaires accessibles.
+ */
 export default forwardRef(function TextInput(
     {
         type = 'text',
@@ -22,8 +23,6 @@ export default forwardRef(function TextInput(
     useImperativeHandle(ref, () => ({
         focus: () => localRef.current?.focus(),
     }));
-
-    // Effet React : synchroniser l’état de l’écran avec ses dépendances et nettoyer les ressources temporaires.
     useEffect(() => {
         if (isFocused) {
             localRef.current?.focus();

@@ -1,16 +1,12 @@
-/* Rôle du fichier : resources/js/Pages/Admin/AccountRecovery/Index.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
-/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { FormEventHandler, useState } from 'react';
 import ConfirmDialog from '@/Components/ConfirmDialog';
-
-// Contrat TypeScript : Account — décrire uniquement les champs réellement exploités par cet écran.
 type Account = { id: number; name: string; email: string; role: string; is_active: boolean };
-// Contrat TypeScript : Paginated — décrire uniquement les champs réellement exploités par cet écran.
 type Paginated<T> = { data: T[]; links: { url: string | null; label: string; active: boolean }[]; total: number };
-
-// Rôle du composant : Index — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
+/**
+ * Affiche la liste paginée des données et les actions disponibles.
+ */
 export default function Index({ users, filters, temporaryPassword, recoveredUser }: {
     users: Paginated<Account>;
     filters: { search: string };

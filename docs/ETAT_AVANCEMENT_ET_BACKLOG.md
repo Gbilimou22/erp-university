@@ -5,6 +5,14 @@
 
 **Date de l’audit :** 2 décembre 2026
 
+**Documentation du code source — 3 décembre 2026 :** ajout et amélioration de commentaires explicatifs en français dans environ 318 fichiers sources maintenus : application Laravel, interface React/TypeScript, routes, configuration PHP/JavaScript, migrations, seeders, tests et gabarits CSS/Blade. Les commentaires décrivent les responsabilités des composants et fonctions ainsi que les règles métier et blocs non évidents. Aucun comportement applicatif n’a été modifié. Les dépendances tierces, fichiers générés, binaires et formats sans prise en charge des commentaires (notamment JSON et fichiers lock) sont exclus.
+
+**Finalisation Finance & Scolarité — 3 décembre 2026 :** l’espace « Frais et règlements » propose les indicateurs de synthèse (net attendu, encaissé, solde restant, retards), les filtres par statut, année universitaire, type de frais et filière, l’export CSV sécurisé, les reçus numérotés imprimables (`REC-AAAA-NNNNNN`), les annulations ou remboursements tracés sans suppression d’historique, ainsi que le paiement intégral du solde d’une inscription. Les remises manuelles, bourses et exonérations sont saisies dans cette même opération, avec justificatif et audit ; la modification séparée d’un frais est refusée côté serveur. L’ajustement manuel et la remise configurée au barème (`Pourcentage` ou `Montant fixe`) sont exclusifs : un seul mode peut être choisi par règlement intégral. Aucun des deux ne s’applique si un paiement de scolarité par tranche a déjà été enregistré. La situation financière et les actions associées sont également intégrées dans le dossier étudiant pour les rôles autorisés, tout en préservant l’accès en lecture seule pour les rôles limités à `finance.view` (ex. `auditor`).
+
+**Finalisation ciblée de l’espace scolarité — 3 décembre 2026 :** la navigation du registrar mène désormais aux admissions, aux étudiants, à la consultation financière (dans son propre groupe) et à la publication des notes. Les pages Finance et Notes n’affichent les actions d’enregistrement des paiements ou de publication que si le compte possède la permission correspondante ; les routes continuent de contrôler ces permissions côté serveur. Le registrar conserve `finance.view` sans `finance.manage`. Avant chaque décision départementale ou finale, le responsable connecté doit ouvrir le dossier et chaque pièce de candidature ; les ouvertures sont journalisées et contrôlées côté serveur. La décision et la vérification d’une pièce restent bloquées tant que la consultation requise n’est pas enregistrée. Les comptes non étudiants affichent un badge bleu devant le nom lorsque l’adresse e-mail est vérifiée ; pour les étudiants, le badge apparaît uniquement lorsque tous les frais de scolarité sont soldés. Le parcours existant admission → étudiant → inscription vérifie l’examen départemental, les pièces requises vérifiées, le verrouillage contre une double conversion, la génération du matricule/frais et l’historique ; les tests couvrent aussi la réinscription par la scolarité. Le code autorise la décision finale de la scolarité après approbation départementale et la publication des notes : ces responsabilités sont celles déjà encodées par `admissions.manage` et `grades.publish`, à confirmer par l’établissement avant toute évolution. L’initialisation du compte passe par un lien e-mail de définition du mot de passe ; aucun mot de passe en clair n’est remis à l’admin, inclus dans l’audit ou renvoyé dans la liste des comptes.
+
+**Dernière évolution — 2 décembre 2026 :** les admins peuvent créer les comptes des responsables du service scolarité depuis « Responsables scolarité ». Le responsable reçoit un lien sécurisé pour vérifier son adresse et définir lui-même son mot de passe avant d’accéder à son espace dans le portail administratif partagé. La navigation est filtrée par permissions et le rôle n’a pas accès aux paramètres ni à la gestion des comptes.
+
 **Dernière évolution — 2 décembre 2026 :** les admins peuvent créer un responsable de département directement dans « Périmètres académiques » en saisissant son nom, son e-mail et son département. Le compte actif reçoit le rôle et les permissions de revue des admissions, son scope est affecté immédiatement, et l’admin reçoit un mot de passe temporaire à transmettre par un canal sécurisé. Le compte exige la vérification de l’adresse e-mail et le changement du mot de passe à la première connexion ; la livraison du lien nécessite un transport e-mail configuré.
 
 **Dernière évolution — 2 décembre 2026 :** la sidebar filtre ses liens selon les permissions effectives du compte. Les responsables ne voient plus les entrées administratives menant à des pages auxquelles leur rôle n’a pas accès.
@@ -34,6 +42,31 @@
 **Socle des permissions :** migrations rôles/permissions/scopes appliquées, seeder et middleware actifs. Les responsables académiques sont limités à leurs facultés/départements ; les responsables de département voient et examinent seulement les admissions de leur périmètre. La scolarité et les comptes admin conservent l’accès global. Les autres rôles restent contrôlés par leurs permissions métier. Les fichiers privés Laravel exigent une signature.
 
 **Base locale vérifiée :** PostgreSQL, 57 migrations appliquées jusqu’à `2026_12_02_000002_add_department_review_to_admissions` ; les admissions déjà finales sont conservées comme historiques.
+
+### Jeu de données synthétique local
+
+Le seeder `SyntheticErpDatasetSeeder` a ajouté exactement 1 000 enregistrements métiers fictifs à la base locale, répartis ainsi :
+
+| Table | Enregistrements |
+|---|---:|
+| Comptes étudiants et enseignants | 250 |
+| Étudiants | 200 |
+| Inscriptions | 200 |
+| Candidatures d’admission | 100 |
+| Matières | 50 |
+| Affectations enseignant-matière | 100 |
+| Frais étudiants | 100 |
+
+Le seeder `SyntheticAcademicStructureSeeder` a ajouté 20 nouvelles facultés, 20 départements et 20 filières/programmes ; avec la structure initiale, la base compte maintenant 21 de chaque. Les étudiants et inscriptions sont répartis à raison de 9 à 10 par filière, les admissions de 4 à 5 par filière et les matières de 2 à 3 par faculté. Les 1 000 enregistrements métiers restent inchangés ; 20 unités d’enseignement ont été ajoutées pour rattacher les matières aux nouvelles facultés.
+
+Les deux seeders sont additifs, répétables sans doublons, et limités aux environnements `local` et `testing`. Pour créer puis répartir le jeu de données sur une base de développement :
+
+```powershell
+php artisan db:seed --class=SyntheticErpDatasetSeeder
+php artisan db:seed --class=SyntheticAcademicStructureSeeder
+```
+
+Pour ne faire que la répartition sur une base où les 1 000 enregistrements existent déjà, lancer uniquement `php artisan db:seed --class=SyntheticAcademicStructureSeeder`. Ne pas lancer `php artisan db:seed` pour cette opération : le seeder global appelle aussi `CoherentDemoDataSeeder`, qui supprime certains enregistrements de démonstration existants.
 
 ## 1. Synthèse technique
 
@@ -65,7 +98,10 @@
 
 - PostgreSQL 18.6 de test : 57 migrations exécutées
 - Suite complète sur PostgreSQL de test : 108 tests réussis, 1 164 assertions (2 décembre 2026)
-- Build TypeScript, Vite client et SSR réussis
+- Tests ciblés les plus récents : admissions et permissions, 15 tests / 181 assertions ; finance, 11 tests / 326 assertions (3 décembre 2026)
+- Build TypeScript, Vite client et SSR réussis après la passe de commentaires
+- Syntaxe PHP vérifiée sur 228 fichiers et `git diff --check` réussi après les commentaires
+- `Pint --test` signale des règles de formatage PHP (espaces, imports et disposition des classes) ; aucun reformatage automatique n’a été appliqué dans cette passe documentaire
 - 57 migrations locales appliquées ; `php artisan migrate` indique qu’il n’y a rien à migrer
 
 ## 2. État d’avancement estimé

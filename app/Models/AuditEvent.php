@@ -1,5 +1,4 @@
 <?php
-// Rôle du fichier : app/Models/AuditEvent.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Models;
 
@@ -8,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use LogicException;
 
-// Rôle de la classe : AuditEvent — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Conserve une trace immuable des actions, de leur auteur et des changements observés. */
 class AuditEvent extends Model
 {
     protected $fillable = [
@@ -22,7 +21,9 @@ class AuditEvent extends Model
         'user_agent',
     ];
 
-    // Rôle de la méthode : casts — effectue le traitement métier propre à casts.
+    /**
+     * Déclare les conversions de types Eloquent configurées pour les attributs de ce modèle.
+     */
     protected function casts(): array
     {
         return [
@@ -31,20 +32,26 @@ class AuditEvent extends Model
         ];
     }
 
-    // Rôle de la méthode : booted — effectue le traitement métier propre à booted.
+    /**
+     * Rend les traces d’audit immuables en refusant leur modification et leur suppression.
+     */
     protected static function booted(): void
     {
         static::updating(fn () => throw new LogicException('Audit events are immutable.'));
         static::deleting(fn () => throw new LogicException('Audit events are immutable.'));
     }
 
-    // Rôle de la méthode : actor — effectue le traitement métier propre à actor.
+    /**
+     * Expose une relation plusieurs-vers-un entre ce modèle et User.
+     */
     public function actor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'actor_id');
     }
 
-    // Rôle de la méthode : auditable — effectue le traitement métier propre à auditable.
+    /**
+     * Expose une relation polymorphique entre ce modèle et le modèle associé.
+     */
     public function auditable(): MorphTo
     {
         return $this->morphTo();

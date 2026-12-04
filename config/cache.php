@@ -1,5 +1,5 @@
 <?php
-// Rôle du fichier : config/cache.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
+// Rôle du fichier : cache.php — configuration ou comportement maintenu.
 
 use Illuminate\Support\Str;
 

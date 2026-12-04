@@ -17,8 +17,12 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
+/** Gère les affectations de périmètre académique des comptes et transmet leurs droits à l’interface. */
 class UserScopeController extends Controller
 {
+    /**
+     * Charge les informations nécessaires à cette page en respectant les droits du compte courant.
+     */
     public function index(): Response
     {
         $users = User::query()
@@ -30,6 +34,7 @@ class UserScopeController extends Controller
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
+                'email_verified_at' => $user->email_verified_at?->toISOString(),
                 'role' => $user->role,
                 'scope_ids' => $user->scopeAssignments
                     ->where('scope_type', $user->role === 'faculty_head' ? 'faculty' : 'department')
@@ -48,6 +53,9 @@ class UserScopeController extends Controller
         ]);
     }
 
+    /**
+     * Valide la requête puis crée les données métier associées à cette opération.
+     */
     public function store(Request $request): RedirectResponse
     {
         $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);
@@ -111,6 +119,9 @@ class UserScopeController extends Controller
             ]);
     }
 
+    /**
+     * Valide puis enregistre les changements autorisés sur les données concernées.
+     */
     public function update(Request $request, User $user): RedirectResponse
     {
         abort_unless(in_array($user->role, ['faculty_head', 'department_head'], true), 404);

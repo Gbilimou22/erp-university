@@ -1,5 +1,4 @@
 <?php
-// Rôle du fichier : app/Models/Program.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Models;
 
@@ -9,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-// Rôle de la classe : Program — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Représente un programme d’études rattaché à un département et à ses cursus. */
 class Program extends Model
 {
     use HasFactory, HasUuids;
@@ -23,15 +22,16 @@ class Program extends Model
     ];
 
     /**
-     * Relation : Une filière appartient à un département.
+     * Expose une relation plusieurs-vers-un entre ce modèle et Department.
      */
-    // Rôle de la méthode : department — effectue le traitement métier propre à department.
     public function department(): BelongsTo
     {
         return $this->belongsTo(Department::class);
     }
 
-    // Rôle de la méthode : curricula — effectue le traitement métier propre à curricula.
+    /**
+     * Expose une relation un-à-plusieurs entre ce modèle et Curriculum.
+     */
     public function curricula(): HasMany
     {
         return $this->hasMany(Curriculum::class);

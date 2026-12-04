@@ -1,5 +1,5 @@
 <?php
-// Rôle du fichier : app/Http/Controllers/Admin/GradePublicationController.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
+
 
 namespace App\Http\Controllers\Admin;
 
@@ -19,14 +19,17 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
-// Rôle de la classe : GradePublicationController — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Prépare et publie les notes en respectant le périmètre académique et les règles de publication. */
 class GradePublicationController extends Controller
 {
-    public function __construct(private AcademicScope $academicScope)
-    {
-    }
+    /**
+     * Initialise les propriétés à partir des dépendances ou valeurs fournies au constructeur.
+     */
+    public function __construct(private AcademicScope $academicScope) {}
 
-    // Rôle de la méthode : index — charge les données nécessaires à la vue avec les filtres et la pagination attendus.
+    /**
+     * Charge les informations nécessaires à cette page en respectant les droits du compte courant.
+     */
     public function index(): Response
     {
         $assessments = Grade::query()
@@ -61,10 +64,13 @@ class GradePublicationController extends Controller
         return Inertia::render('Admin/Grades/Index', [
             'assessments' => $assessments,
             'flash' => ['success' => session('success'), 'error' => session('error')],
+            'canPublish' => request()->user()?->hasPermission('grades.publish') ?? false,
         ]);
     }
 
-    // Rôle de la méthode : publish — applique le workflow de publication en protégeant les résultats déjà publiés.
+    /**
+     * Publie les notes admissibles du périmètre et notifie les étudiants concernés.
+     */
     public function publish(Request $request): RedirectResponse
     {
         $data = $request->validate([

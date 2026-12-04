@@ -1,12 +1,8 @@
-/* Rôle du fichier : resources/js/Pages/Admin/Students/Create.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
-/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import React from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { Settings, Save } from 'lucide-react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import BackButton from '@/Components/BackButton';
-
-// Contrat TypeScript : Department — décrire uniquement les champs réellement exploités par cet écran.
 interface Department {
     id: number;
     name: string;
@@ -15,8 +11,6 @@ interface Department {
     programs: Array<{ id: string | number; name: string; code: string }>;
     fee_schedules: FeeSchedule[];
 }
-
-// Contrat TypeScript : FeeSchedule — décrire uniquement les champs réellement exploités par cet écran.
 interface FeeSchedule {
     academic_year_id: number;
     registration_amount: string;
@@ -28,15 +22,11 @@ interface FeeSchedule {
     tuition_installment_3_amount: string;
     tuition_installment_3_due_date: string;
 }
-
-// Contrat TypeScript : AcademicYear — décrire uniquement les champs réellement exploités par cet écran.
 interface AcademicYear {
     id: number;
     name: string;
     is_current: boolean;
 }
-
-// Contrat TypeScript : AcademicGroup — décrire uniquement les champs réellement exploités par cet écran.
 interface AcademicGroup {
     id: string;
     program_id: string;
@@ -47,8 +37,6 @@ interface AcademicGroup {
     capacity: number;
     enrollments_count: number;
 }
-
-// Contrat TypeScript : AdmissionSource — décrire uniquement les champs réellement exploités par cet écran.
 interface AdmissionSource {
     id: number;
     candidate_first_name: string;
@@ -60,8 +48,6 @@ interface AdmissionSource {
     desired_program_id?: string;
     desired_level?: string;
 }
-
-// Contrat TypeScript : Props — décrire uniquement les champs réellement exploités par cet écran.
 interface Props {
     departments: Department[];
     academicYears: AcademicYear[];
@@ -69,8 +55,9 @@ interface Props {
     groups: AcademicGroup[];
     admission?: AdmissionSource | null;
 }
-
-// Rôle du composant : CreateStudent — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
+/**
+ * Affiche l’écran qui permet d’inscrire, consulter, modifier et suivre les dossiers étudiants.
+ */
 export default function CreateStudent({ departments = [], academicYears = [], currentYear, groups = [], admission = null }: Props) {
     const admittedDepartmentId = admission?.desired_program_id
         ? departments.find(department => department.programs.some(program => String(program.id) === String(admission.desired_program_id)))?.id

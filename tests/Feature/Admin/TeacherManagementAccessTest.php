@@ -1,5 +1,5 @@
 <?php
-// Rôle du fichier : tests/Feature/Admin/TeacherManagementAccessTest.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
+// Rôle du fichier : TeacherManagementAccessTest.php — configuration ou comportement maintenu.
 
 namespace Tests\Feature\Admin;
 
@@ -8,12 +8,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
-// Rôle de la classe : TeacherManagementAccessTest — encapsuler uniquement les responsabilités propres à ce domaine.
+// TeacherManagementAccessTest encapsule les responsabilités propres à ce composant.
 class TeacherManagementAccessTest extends TestCase
 {
     use RefreshDatabase;
 
-    // Rôle de la méthode : test_admin_can_render_teacher_list — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que admin can render teacher list.
     public function test_admin_can_render_teacher_list(): void
     {
         $admin = User::factory()->create(['role' => 'admin', 'is_active' => true, 'must_change_password' => false]);
@@ -24,7 +24,7 @@ class TeacherManagementAccessTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page->component('Admin/Teachers/Index'));
     }
 
-    // Rôle de la méthode : test_admin_can_open_teacher_dossier — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que admin can open teacher dossier.
     public function test_admin_can_open_teacher_dossier(): void
     {
         $admin = User::factory()->create(['role' => 'admin', 'is_active' => true, 'must_change_password' => false]);

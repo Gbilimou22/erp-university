@@ -1,5 +1,4 @@
 <?php
-// Rôle du fichier : app/Console/Commands/ResetAssessmentData.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Console\Commands;
 
@@ -7,14 +6,16 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
-// Rôle de la classe : ResetAssessmentData — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Réinitialise les données d’évaluation visées et rapporte les enregistrements affectés. */
 class ResetAssessmentData extends Command
 {
     protected $signature = 'assessments:reset {--force : Skip the confirmation prompt} {--dry-run : Show the rows that would be deleted without changing data}';
 
     protected $description = 'Delete assessment data and its attributable assessment grades.';
 
-    // Rôle de la méthode : handle — constitue le point d’entrée du traitement automatisé.
+    /**
+     * Réinitialise les données d’évaluation sélectionnées et retourne le code de réussite ou d’échec de la commande.
+     */
     public function handle(): int
     {
         $gradeIds = $this->attributableGradeIds();
@@ -72,11 +73,9 @@ class ResetAssessmentData extends Command
     }
 
     /**
-     * Find only grade rows whose full assessment-write key is backed by an attempt.
-     *
+     * Identifie les notes produites par les évaluations visées afin de préserver les notes saisies hors de ce parcours.
      * @return Collection<int, int>
      */
-    // Rôle de la méthode : attributableGradeIds — effectue le traitement métier propre à attributableGradeIds.
     private function attributableGradeIds(): Collection
     {
         return DB::table('grades')
@@ -97,9 +96,9 @@ class ResetAssessmentData extends Command
     }
 
     /**
+     * Récapitule le nombre d’enregistrements concernés par la réinitialisation.
      * @return array<string, int>
      */
-    // Rôle de la méthode : recordCounts — effectue le traitement métier propre à recordCounts.
     private function recordCounts(int $gradeCount): array
     {
         return [

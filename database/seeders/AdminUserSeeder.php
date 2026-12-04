@@ -1,5 +1,5 @@
 <?php
-// Rôle du fichier : database/seeders/AdminUserSeeder.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
+// Rôle du fichier : AdminUserSeeder.php — configuration ou comportement maintenu.
 
 namespace Database\Seeders;
 
@@ -7,10 +7,10 @@ use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
-// Rôle de la classe : AdminUserSeeder — encapsuler uniquement les responsabilités propres à ce domaine.
+// AdminUserSeeder encapsule les responsabilités propres à ce composant.
 class AdminUserSeeder extends Seeder
 {
-    // Rôle de la méthode : run — effectue le traitement métier propre à run.
+    // Peuple les données requises ou les données de démonstration.
     public function run(): void
     {
         User::firstOrCreate(

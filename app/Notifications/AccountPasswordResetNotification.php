@@ -5,17 +5,27 @@ namespace App\Notifications;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
+/** Construit le courriel de réinitialisation avec le lien propre au portail universitaire. */
 class AccountPasswordResetNotification extends Notification
 {
+    /**
+     * Initialise les propriétés à partir des dépendances ou valeurs fournies au constructeur.
+     */
     public function __construct(private readonly string $token)
     {
     }
 
+    /**
+     * Choisit les canaux par lesquels cette notification est remise au destinataire.
+     */
     public function via(object $notifiable): array
     {
         return ['mail'];
     }
 
+    /**
+     * Construit le message électronique envoyé au destinataire de la notification.
+     */
     public function toMail(object $notifiable): MailMessage
     {
         $url = route('password.reset', [

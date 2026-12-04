@@ -1,5 +1,4 @@
 <?php
-// Rôle du fichier : app/Models/Assessment.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Models;
 
@@ -7,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-// Rôle de la classe : Assessment — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Définit une évaluation créée pour une matière, une année universitaire et un enseignant. */
 class Assessment extends Model
 {
     protected $fillable = [
@@ -15,22 +14,36 @@ class Assessment extends Model
         'type', 'starts_at', 'ends_at', 'duration_minutes', 'anti_cheat_enabled', 'status', 'launched_at',
     ];
 
-    // Rôle de la méthode : casts — effectue le traitement métier propre à casts.
+    /**
+     * Déclare les conversions de types Eloquent configurées pour les attributs de ce modèle.
+     */
     protected function casts(): array
     {
         return ['starts_at' => 'datetime', 'ends_at' => 'datetime', 'launched_at' => 'datetime', 'anti_cheat_enabled' => 'boolean'];
     }
 
-    // Rôle de la méthode : teacher — effectue le traitement métier propre à teacher.
+    /**
+     * Expose une relation plusieurs-vers-un entre ce modèle et User.
+     */
     public function teacher(): BelongsTo { return $this->belongsTo(User::class, 'teacher_id'); }
-    // Rôle de la méthode : subject — effectue le traitement métier propre à subject.
+    /**
+     * Expose une relation plusieurs-vers-un entre ce modèle et Subject.
+     */
     public function subject(): BelongsTo { return $this->belongsTo(Subject::class); }
-    // Rôle de la méthode : department — effectue le traitement métier propre à department.
+    /**
+     * Expose une relation plusieurs-vers-un entre ce modèle et Department.
+     */
     public function department(): BelongsTo { return $this->belongsTo(Department::class); }
-    // Rôle de la méthode : academicYear — effectue le traitement métier propre à academicYear.
+    /**
+     * Expose une relation plusieurs-vers-un entre ce modèle et AcademicYear.
+     */
     public function academicYear(): BelongsTo { return $this->belongsTo(AcademicYear::class); }
-    // Rôle de la méthode : questions — effectue le traitement métier propre à questions.
+    /**
+     * Expose une relation un-à-plusieurs entre ce modèle et AssessmentQuestion.
+     */
     public function questions(): HasMany { return $this->hasMany(AssessmentQuestion::class)->orderBy('position'); }
-    // Rôle de la méthode : attempts — effectue le traitement métier propre à attempts.
+    /**
+     * Expose une relation un-à-plusieurs entre ce modèle et AssessmentAttempt.
+     */
     public function attempts(): HasMany { return $this->hasMany(AssessmentAttempt::class); }
 }

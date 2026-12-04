@@ -1,5 +1,4 @@
 <?php
-// Rôle du fichier : app/Http/Controllers/Admin/AcademicStructureController.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Http\Controllers\Admin;
 
@@ -14,13 +13,12 @@ use Inertia\Inertia;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
 
-// Rôle de la classe : AcademicStructureController — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Gère les campus, facultés, départements, cours et programmes en protégeant les données liées. */
 class AcademicStructureController extends Controller
 {
     /**
-     * Vue d'ensemble de la structure académique.
+     * Charge les campus, facultés, départements, cours et programmes disponibles dans la structure académique.
      */
-    // Rôle de la méthode : index — charge les données nécessaires à la vue avec les filtres et la pagination attendus.
     public function index()
     {
         $campuses = Campus::with(['faculties.departments.courses', 'faculties.departments.programs'])
@@ -36,7 +34,9 @@ class AcademicStructureController extends Controller
     // CAMPUS
     // ==========================================
 
-    // Rôle de la méthode : storeCampus — valide et crée la ressource demandée.
+    /**
+     * Valide la requête puis crée les données métier associées à cette opération.
+     */
     public function storeCampus(Request $request)
     {
         $validated = $request->validate([
@@ -50,7 +50,9 @@ class AcademicStructureController extends Controller
         return back()->with('success', 'Campus ajouté avec succès.');
     }
 
-    // Rôle de la méthode : updateCampus — applique une modification validée tout en préservant les données reliées.
+    /**
+     * Valide puis enregistre les changements autorisés sur les données concernées.
+     */
     public function updateCampus(Request $request, Campus $campus)
     {
         $validated = $request->validate([
@@ -64,7 +66,9 @@ class AcademicStructureController extends Controller
         return back()->with('success', 'Campus mis à jour.');
     }
 
-    // Rôle de la méthode : destroyCampus — protège les données historiques puis applique l’archivage autorisé.
+    /**
+     * Supprime ou désactive la ressource après contrôle des règles et dépendances métier.
+     */
     public function destroyCampus(Campus $campus)
     {
         if ($campus->faculties()->exists()) {
@@ -80,7 +84,9 @@ class AcademicStructureController extends Controller
     // FACULTÉS / UFR
     // ==========================================
 
-    // Rôle de la méthode : storeFaculty — valide et crée la ressource demandée.
+    /**
+     * Valide la requête puis crée les données métier associées à cette opération.
+     */
     public function storeFaculty(Request $request)
     {
         $validated = $request->validate([
@@ -99,7 +105,9 @@ class AcademicStructureController extends Controller
         return back()->with('success', 'Faculté ajoutée avec succès.');
     }
 
-    // Rôle de la méthode : updateFaculty — applique une modification validée tout en préservant les données reliées.
+    /**
+     * Valide puis enregistre les changements autorisés sur les données concernées.
+     */
     public function updateFaculty(Request $request, Faculty $faculty)
     {
         $validated = $request->validate([
@@ -117,7 +125,9 @@ class AcademicStructureController extends Controller
         return back()->with('success', 'Faculté mise à jour.');
     }
 
-    // Rôle de la méthode : destroyFaculty — protège les données historiques puis applique l’archivage autorisé.
+    /**
+     * Supprime ou désactive la ressource après contrôle des règles et dépendances métier.
+     */
     public function destroyFaculty(Faculty $faculty)
     {
         if ($faculty->departments()->exists() || $faculty->enrollments()->exists() || $faculty->courseUnits()->exists()) {
@@ -133,7 +143,9 @@ class AcademicStructureController extends Controller
     // DÉPARTEMENTS
     // ==========================================
 
-    // Rôle de la méthode : storeDepartment — valide et crée la ressource demandée.
+    /**
+     * Valide la requête puis crée les données métier associées à cette opération.
+     */
     public function storeDepartment(Request $request)
     {
         $validated = $request->validate([
@@ -152,7 +164,9 @@ class AcademicStructureController extends Controller
         return back()->with('success', 'Département ajouté avec succès.');
     }
 
-    // Rôle de la méthode : updateDepartment — applique une modification validée tout en préservant les données reliées.
+    /**
+     * Valide puis enregistre les changements autorisés sur les données concernées.
+     */
     public function updateDepartment(Request $request, Department $department)
     {
         $validated = $request->validate([
@@ -170,7 +184,9 @@ class AcademicStructureController extends Controller
         return back()->with('success', 'Département mis à jour.');
     }
 
-    // Rôle de la méthode : destroyDepartment — protège les données historiques puis applique l’archivage autorisé.
+    /**
+     * Supprime ou désactive la ressource après contrôle des règles et dépendances métier.
+     */
     public function destroyDepartment(Department $department)
     {
         if ($department->courses()->exists() || $department->programs()->exists() || $department->students()->exists()) {
@@ -186,7 +202,9 @@ class AcademicStructureController extends Controller
     // FILIÈRES / COURS
     // ==========================================
 
-    // Rôle de la méthode : storeCourse — valide et crée la ressource demandée.
+    /**
+     * Valide la requête puis crée les données métier associées à cette opération.
+     */
     public function storeCourse(Request $request)
     {
         $validated = $request->validate([
@@ -205,7 +223,9 @@ class AcademicStructureController extends Controller
         return back()->with('success', 'Filière/Cours ajouté avec succès.');
     }
 
-    // Rôle de la méthode : destroyCourse — protège les données historiques puis applique l’archivage autorisé.
+    /**
+     * Supprime ou désactive la ressource après contrôle des règles et dépendances métier.
+     */
     public function destroyCourse(Course $course)
     {
         $course->delete();
@@ -213,7 +233,9 @@ class AcademicStructureController extends Controller
         return back()->with('success', 'Filière/Cours supprimé.');
     }
 
-    // Rôle de la méthode : storeProgram — valide et crée la ressource demandée.
+    /**
+     * Valide la requête puis crée les données métier associées à cette opération.
+     */
     public function storeProgram(Request $request)
     {
         $validated = $request->validate([
@@ -229,7 +251,9 @@ class AcademicStructureController extends Controller
         return back()->with('success', 'Filière ajoutée avec succès.');
     }
 
-    // Rôle de la méthode : destroyProgram — protège les données historiques puis applique l’archivage autorisé.
+    /**
+     * Supprime ou désactive la ressource après contrôle des règles et dépendances métier.
+     */
     public function destroyProgram(Program $program)
     {
         if ($program->curricula()->exists()

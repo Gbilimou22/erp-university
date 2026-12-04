@@ -1,4 +1,5 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import VerifiedAccountBadge from '@/Components/VerifiedAccountBadge';
 import { Head, useForm, usePage } from '@inertiajs/react';
 import { FormEvent, useState } from 'react';
 import { Copy, KeyRound, Save, ShieldCheck, UserPlus } from 'lucide-react';
@@ -14,6 +15,7 @@ type ScopeUser = {
     id: number;
     name: string;
     email: string;
+    email_verified_at: string | null;
     role: 'faculty_head' | 'department_head';
     scope_ids: number[];
 };
@@ -24,6 +26,9 @@ type FlashProps = {
         temporaryCredentials?: { email: string; password: string };
     };
 };
+/**
+ * Affiche les rôles et périmètres attribués et permet de modifier leur affectation.
+ */
 
 function ScopeAssignmentCard({
     user,
@@ -51,7 +56,10 @@ function ScopeAssignmentCard({
     return (
         <form onSubmit={submit} className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
             <div className="min-w-0">
-                <h2 className="break-words font-semibold text-slate-900">{user.name}</h2>
+                <h2 className="flex items-center gap-1.5 break-words font-semibold text-slate-900">
+                    <VerifiedAccountBadge verified={Boolean(user.email_verified_at)} />
+                    {user.name}
+                </h2>
                 <p className="break-words text-sm text-slate-500">{user.email} · {isFacultyHead ? 'Responsable de faculté' : 'Responsable de département'}</p>
             </div>
             <fieldset>
@@ -97,6 +105,9 @@ function ScopeAssignmentCard({
     );
 }
 
+/**
+ * Affiche l’écran qui gère les périmètres d’accès des utilisateurs administratifs.
+ */
 export default function ScopeIndex({
     users = [],
     faculties = [],

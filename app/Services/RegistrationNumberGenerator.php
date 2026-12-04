@@ -9,11 +9,10 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
+/** Construit un numéro d’immatriculation à partir de l’identité, de la date et du département. */
 class RegistrationNumberGenerator
 {
     /**
-     * Format : initiales des prénoms et du nom + mois de naissance + année de naissance
-     * + deux chiffres de l'année d'inscription + code de département sur quatre caractères.
      * Exemple : Mariam Fatou Diallo, née en janvier 2004, inscrite en 2026 en INFO : MFD010426INFO.
      */
     public function generate(string $firstNames, string $lastName, CarbonInterface|string $birthDate, Department $department, ?CarbonInterface $enrolledAt = null): string

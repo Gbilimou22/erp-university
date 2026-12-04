@@ -1,5 +1,4 @@
 <?php
-// Rôle du fichier : app/Http/Requests/Auth/LoginRequest.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Http\Requests\Auth;
 
@@ -11,24 +10,21 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
-// Rôle de la classe : LoginRequest — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Valide et authentifie une connexion en appliquant une limitation des tentatives. */
 class LoginRequest extends FormRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
+     * Détermine si le compte courant peut soumettre cette requête.
      */
-    // Rôle de la méthode : authorize — détermine si l’utilisateur est autorisé à exécuter cette action.
     public function authorize(): bool
     {
         return true;
     }
 
     /**
-     * Get the validation rules that apply to the request.
-     *
+     * Définit les règles de validation des champs transmis par la requête.
      * @return array<string, ValidationRule|array<mixed>|string>
      */
-    // Rôle de la méthode : rules — déclare les contraintes de validation des données reçues.
     public function rules(): array
     {
         return [
@@ -38,11 +34,9 @@ class LoginRequest extends FormRequest
     }
 
     /**
-     * Attempt to authenticate the request's credentials.
-     *
+     * Vérifie les identifiants après contrôle du délai, puis réinitialise ou incrémente le compteur de tentatives.
      * @throws ValidationException
      */
-    // Rôle de la méthode : authenticate — effectue le traitement métier propre à authenticate.
     public function authenticate(): void
     {
         $this->ensureIsNotRateLimited();
@@ -62,11 +56,9 @@ class LoginRequest extends FormRequest
     }
 
     /**
-     * Ensure the login request is not rate limited.
-     *
+     * Refuse temporairement l’authentification lorsque le compte ou l’adresse dépasse le seuil de tentatives.
      * @throws ValidationException
      */
-    // Rôle de la méthode : ensureIsNotRateLimited — effectue le traitement métier propre à ensureIsNotRateLimited.
     public function ensureIsNotRateLimited(): void
     {
         if (! RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
@@ -86,9 +78,8 @@ class LoginRequest extends FormRequest
     }
 
     /**
-     * Get the rate limiting throttle key for the request.
+     * Construit la clé de limitation à partir de l’adresse normalisée et de l’adresse IP.
      */
-    // Rôle de la méthode : throttleKey — effectue le traitement métier propre à throttleKey.
     public function throttleKey(): string
     {
         return Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());

@@ -1,5 +1,5 @@
 <?php
-// Rôle du fichier : tests/Feature/Admin/AcademicGroupManagementTest.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
+// Rôle du fichier : AcademicGroupManagementTest.php — configuration ou comportement maintenu.
 
 namespace Tests\Feature\Admin;
 
@@ -19,19 +19,19 @@ use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
-// Rôle de la classe : AcademicGroupManagementTest — encapsuler uniquement les responsabilités propres à ce domaine.
+// AcademicGroupManagementTest encapsule les responsabilités propres à ce composant.
 class AcademicGroupManagementTest extends TestCase
 {
     use RefreshDatabase;
 
-    // Rôle de la méthode : administrator — effectue le traitement métier propre à administrator.
+    // Fournit le traitement interne utilisé par ce scénario.
     private function administrator(): User
     {
         return User::factory()->create(['role' => 'admin', 'is_active' => true, 'must_change_password' => false]);
     }
 
     /** @return array{Program, AcademicYear} */
-    // Rôle de la méthode : programAndYear — effectue le traitement métier propre à programAndYear.
+    // Fournit le traitement interne utilisé par ce scénario.
     private function programAndYear(): array
     {
         $campus = Campus::create(['code' => 'CAMP-01', 'name' => 'Campus principal']);
@@ -67,7 +67,7 @@ class AcademicGroupManagementTest extends TestCase
         return [$program, $year];
     }
 
-    // Rôle de la méthode : test_admin_can_create_a_group_for_a_program_year_and_level — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que admin can create a group for a program year and level.
     public function test_admin_can_create_a_group_for_a_program_year_and_level(): void
     {
         $this->actingAs($this->administrator());
@@ -95,7 +95,7 @@ class AcademicGroupManagementTest extends TestCase
             ->has('groups.data', 1));
     }
 
-    // Rôle de la méthode : test_group_list_is_paginated_twenty_groups_per_page — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que group list is paginated twenty groups per page.
     public function test_group_list_is_paginated_twenty_groups_per_page(): void
     {
         $this->actingAs($this->administrator());
@@ -130,7 +130,7 @@ class AcademicGroupManagementTest extends TestCase
             ->where('groups.links.3.label', __('pagination.next')));
     }
 
-    // Rôle de la méthode : test_group_level_must_match_its_program_degree — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que group level must match its program degree.
     public function test_group_level_must_match_its_program_degree(): void
     {
         $this->actingAs($this->administrator());
@@ -148,7 +148,7 @@ class AcademicGroupManagementTest extends TestCase
         $this->assertDatabaseCount('classes', 0);
     }
 
-    // Rôle de la méthode : test_student_enrollment_can_be_attached_to_a_matching_group_and_full_group_is_rejected — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que student enrollment can be attached to a matching group and full group is rejected.
     public function test_student_enrollment_can_be_attached_to_a_matching_group_and_full_group_is_rejected(): void
     {
         Notification::fake();
@@ -236,7 +236,7 @@ class AcademicGroupManagementTest extends TestCase
         ])->assertInvalid(['class_id']);
     }
 
-    // Rôle de la méthode : test_student_enrollment_requires_a_department_schedule_for_the_selected_year — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que student enrollment requires a department schedule for the selected year.
     public function test_student_enrollment_requires_a_department_schedule_for_the_selected_year(): void
     {
         $this->actingAs($this->administrator());

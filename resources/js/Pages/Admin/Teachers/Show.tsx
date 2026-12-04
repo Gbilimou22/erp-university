@@ -1,30 +1,27 @@
-/* Rôle du fichier : resources/js/Pages/Admin/Teachers/Show.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
-/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import BackButton from '@/Components/BackButton';
+import VerifiedAccountBadge from '@/Components/VerifiedAccountBadge';
 import { Head } from '@inertiajs/react';
 import { BookOpen, CalendarDays, Mail, ShieldCheck } from 'lucide-react';
-
-// Contrat TypeScript : Assignment — décrire uniquement les champs réellement exploités par cet écran.
 interface Assignment {
     id: number;
     planned_hours: number;
     subject: { code: string; name: string };
     academic_year: { name: string };
 }
-
-// Contrat TypeScript : Teacher — décrire uniquement les champs réellement exploités par cet écran.
 interface Teacher {
     id: number;
     name: string;
     email: string;
+    email_verified_at: string | null;
     is_active: boolean;
     must_change_password: boolean;
     created_at: string;
     taught_subject_assignments: Assignment[];
 }
-
-// Rôle du composant : TeacherShow — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
+/**
+ * Affiche l’écran qui permet de gérer les enseignants, leurs salles, entrées et emplois du temps.
+ */
 export default function TeacherShow({ teacher }: { teacher: Teacher }) {
     return <AuthenticatedLayout header={<div><p className="text-xs font-semibold uppercase tracking-[0.14em] text-indigo-600">Administration · Pédagogie</p><h1 className="mt-1 text-2xl font-semibold text-slate-900">Dossier enseignant</h1></div>}>
         <Head title={`Enseignant ${teacher.name}`} />
@@ -32,7 +29,7 @@ export default function TeacherShow({ teacher }: { teacher: Teacher }) {
             <BackButton href={route('admin.teachers.index')} label="Retour aux enseignants" />
             <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
                 <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-5">
-                    <div><p className="font-mono text-xs text-slate-400">COMPTE #{teacher.id}</p><h2 className="mt-1 text-2xl font-bold text-slate-900">{teacher.name}</h2><p className="mt-2 inline-flex items-center gap-2 text-sm text-slate-600"><Mail className="h-4 w-4" />{teacher.email}</p></div>
+                    <div><p className="font-mono text-xs text-slate-400">COMPTE #{teacher.id}</p><h2 className="mt-1 flex items-center gap-2 text-2xl font-bold text-slate-900"><VerifiedAccountBadge verified={Boolean(teacher.email_verified_at)} />{teacher.name}</h2><p className="mt-2 inline-flex items-center gap-2 text-sm text-slate-600"><Mail className="h-4 w-4" />{teacher.email}</p></div>
                     <span className={`rounded-full px-3 py-1 text-xs font-semibold ${teacher.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}`}>{teacher.is_active ? 'Compte actif' : 'Compte désactivé'}</span>
                 </div>
                 <div className="grid gap-4 pt-5 sm:grid-cols-3">

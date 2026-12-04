@@ -1,17 +1,10 @@
-/* Rôle du fichier : resources/js/Pages/Admin/Admissions/Index.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
-/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, router, useForm, usePage, Link } from '@inertiajs/react';
-import { Ban, CheckCircle2, Clock3, FileCheck2, FilePlus2, Plus, Search, Upload, X } from 'lucide-react';
+import { Ban, CheckCircle2, Clock3, Eye, FileCheck2, FilePlus2, Plus, RefreshCw, Search, Upload, X } from 'lucide-react';
 import { FormEvent, useState } from 'react';
-
-// Contrat TypeScript : Program — décrire uniquement les champs réellement exploités par cet écran.
 interface Program { id: number; name: string; code: string }
-// Contrat TypeScript : AdmissionDocument — décrire uniquement les champs réellement exploités par cet écran.
-interface AdmissionDocument { id: number; document_type: string; original_name: string; is_required: boolean; verification_status: string; file_url: string }
-// Contrat TypeScript : Admission — décrire uniquement les champs réellement exploités par cet écran.
-interface Admission { id: number; candidate_first_name: string; candidate_last_name: string; email: string; phone?: string; desired_level?: string; status: string; decision?: string; decision_reason?: string; department_review_status: 'pending' | 'approved' | 'rejected' | 'grandfathered'; department_review_reason?: string | null; student_id?: number | null; program?: Program; documents: AdmissionDocument[] }
-// Contrat TypeScript : Paginator — décrire uniquement les champs réellement exploités par cet écran.
+interface AdmissionDocument { id: number; document_type: string; original_name: string; is_required: boolean; verification_status: string; file_url: string; viewed_by_user: boolean }
+interface Admission { id: number; candidate_first_name: string; candidate_last_name: string; email: string; phone?: string; birth_date?: string | null; birth_place?: string | null; desired_level?: string; status: string; decision?: string; decision_reason?: string; department_review_status: 'pending' | 'approved' | 'rejected' | 'grandfathered'; department_review_reason?: string | null; review_complete_by_user: boolean; student_id?: number | null; program?: Program; documents: AdmissionDocument[] }
 interface Paginator<T> { data: T[]; links: Array<{ url: string | null; label: string; active: boolean }> }
 
 const normalizeDocumentType = (documentType: string) => documentType.trim().toLocaleLowerCase();
@@ -42,8 +35,9 @@ const admissionReadyForEnrollment = (admission: Admission, requiredDocuments: st
         return document?.verification_status === 'verified';
     });
 };
-
-// Rôle du composant : AdmissionsIndex — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
+/**
+ * Affiche l’écran qui présente les dossiers d’admission, leurs documents et les décisions de validation.
+ */
 export default function AdmissionsIndex({ admissions, programs, filters, requiredDocuments, canManageAdmissions, canReviewDepartment }: { admissions: Paginator<Admission>; programs: Program[]; filters: { search?: string; status?: string }; requiredDocuments: string[]; canManageAdmissions: boolean; canReviewDepartment: boolean }) {
     const { flash } = usePage().props as unknown as { flash?: { success?: string } };
     const [open, setOpen] = useState(false);
@@ -53,7 +47,9 @@ export default function AdmissionsIndex({ admissions, programs, filters, require
     const [decisionReason, setDecisionReason] = useState('');
     const [decisionError, setDecisionError] = useState<string | null>(null);
     const [decisionProcessing, setDecisionProcessing] = useState(false);
+    const [reviewAdmissionId, setReviewAdmissionId] = useState<number | null>(null);
     const [uploadAdmission, setUploadAdmission] = useState<Admission | null>(null);
+    const reviewAdmission = admissions.data.find(admission => admission.id === reviewAdmissionId) ?? null;
     const uploadForm = useForm({ document_type: '', file: null as File | null });
     const form = useForm({
         candidate_first_name: '', candidate_last_name: '', email: '', phone: '', birth_date: '', birth_place: '',
@@ -74,6 +70,20 @@ export default function AdmissionsIndex({ admissions, programs, filters, require
             : admission.decision_reason ?? '');
         setDecisionError(null);
         setDecisionModal({ admission, decision, stage });
+    };
+
+    const openReview = (admission: Admission) => {
+        setReviewAdmissionId(admission.id);
+        router.post(route('admin.admissions.viewed', admission.id), {}, {
+            preserveScroll: true,
+            preserveState: true,
+        });
+    };
+
+    const refreshReviewStatus = () => {
+        router.reload({
+            only: ['admissions'],
+        });
     };
 
     const submitDecision = (event: FormEvent) => {
@@ -184,19 +194,28 @@ export default function AdmissionsIndex({ admissions, programs, filters, require
                                             {admission.department_review_reason && <p className="mt-1 text-xs text-slate-600">Motif départemental : {admission.department_review_reason}</p>}
                                         </div>
                                         <div className="flex flex-wrap gap-2">
+                                            <button onClick={() => openReview(admission)} className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-800">
+                                                <Eye className="h-3.5 w-3.5" />
+                                                Voir candidature et docs
+                                            </button>
                                             {canManageAdmissions && admission.status === 'admitted' && !admission.student_id && readyForEnrollment && <Link href={route('admin.students.create', { admission: admission.id })} className="rounded-lg bg-blue-700 px-3 py-2 text-xs font-semibold text-white">Inscrire cet étudiant</Link>}
                                             {canReviewDepartment && admission.department_review_status === 'pending' && ['pending', 'processing'].includes(admission.status) && !admission.student_id && <>
-                                                <button onClick={() => openDecision(admission, 'approved', 'department')} className="rounded-lg bg-blue-700 px-3 py-2 text-xs font-semibold text-white">Valider au département</button>
-                                                <button onClick={() => openDecision(admission, 'rejected', 'department')} className="rounded-lg border border-red-300 px-3 py-2 text-xs font-semibold text-red-700">Refuser définitivement</button>
+                                                <button disabled={!admission.review_complete_by_user} title={!admission.review_complete_by_user ? 'Consultez le dossier et toutes les pièces avant de décider.' : undefined} onClick={() => openDecision(admission, 'approved', 'department')} className="rounded-lg bg-blue-700 px-3 py-2 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">Valider au département</button>
+                                                <button disabled={!admission.review_complete_by_user} title={!admission.review_complete_by_user ? 'Consultez le dossier et toutes les pièces avant de décider.' : undefined} onClick={() => openDecision(admission, 'rejected', 'department')} className="rounded-lg border border-red-300 px-3 py-2 text-xs font-semibold text-red-700 disabled:cursor-not-allowed disabled:opacity-50">Refuser définitivement</button>
                                             </>}
                                             {canManageAdmissions && admission.department_review_status === 'approved' && ['pending', 'processing'].includes(admission.status) && !admission.student_id && <>
-                                                <button onClick={() => openDecision(admission, 'accepted')} className="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-semibold text-white">Admettre</button>
-                                                <button onClick={() => openDecision(admission, 'waiting')} className="rounded-lg border border-amber-300 px-3 py-2 text-xs font-semibold text-amber-800">Mettre en étude</button>
-                                                <button onClick={() => openDecision(admission, 'additional_documents')} className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700">Pièces complémentaires</button>
-                                                <button onClick={() => openDecision(admission, 'rejected')} className="rounded-lg border border-red-300 px-3 py-2 text-xs font-semibold text-red-700">Refuser</button>
+                                                <button disabled={!admission.review_complete_by_user} title={!admission.review_complete_by_user ? 'Consultez le dossier et toutes les pièces avant de décider.' : undefined} onClick={() => openDecision(admission, 'accepted')} className="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">Admettre</button>
+                                                <button disabled={!admission.review_complete_by_user} title={!admission.review_complete_by_user ? 'Consultez le dossier et toutes les pièces avant de décider.' : undefined} onClick={() => openDecision(admission, 'waiting')} className="rounded-lg border border-amber-300 px-3 py-2 text-xs font-semibold text-amber-800 disabled:cursor-not-allowed disabled:opacity-50">Mettre en étude</button>
+                                                <button disabled={!admission.review_complete_by_user} title={!admission.review_complete_by_user ? 'Consultez le dossier et toutes les pièces avant de décider.' : undefined} onClick={() => openDecision(admission, 'additional_documents')} className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-50">Pièces complémentaires</button>
+                                                <button disabled={!admission.review_complete_by_user} title={!admission.review_complete_by_user ? 'Consultez le dossier et toutes les pièces avant de décider.' : undefined} onClick={() => openDecision(admission, 'rejected')} className="rounded-lg border border-red-300 px-3 py-2 text-xs font-semibold text-red-700 disabled:cursor-not-allowed disabled:opacity-50">Refuser</button>
                                             </>}
                                         </div>
                                     </div>
+                                    <p className={`text-xs ${admission.review_complete_by_user ? 'text-emerald-700' : 'text-amber-800'}`}>
+                                        {admission.review_complete_by_user
+                                            ? 'Dossier et pièces consultés par votre compte.'
+                                            : 'Consultez le dossier et ouvrez chaque pièce avant toute décision.'}
+                                    </p>
                                     <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
                                         <div className="flex flex-wrap items-center justify-between gap-2">
                                             <h3 className="text-sm font-semibold text-slate-800">Pièces du dossier</h3>
@@ -217,8 +236,8 @@ export default function AdmissionsIndex({ admissions, programs, filters, require
                                                             </span>
                                                             {canManageAdmissions && !admission.student_id && document.verification_status === 'pending' && (
                                                                 <>
-                                                                    <button onClick={() => router.patch(route('admin.admissions.documents.verify', document.id), { verification_status: 'verified' }, { preserveScroll: true })} className="inline-flex items-center gap-1 rounded-md bg-emerald-700 px-2 py-1 text-white"><FileCheck2 className="h-3.5 w-3.5" />Vérifier</button>
-                                                                    <button onClick={() => router.patch(route('admin.admissions.documents.verify', document.id), { verification_status: 'rejected' }, { preserveScroll: true })} className="rounded-md border border-red-200 px-2 py-1 text-red-700">Refuser</button>
+                                                                    <button disabled={!document.viewed_by_user} title={!document.viewed_by_user ? 'Ouvrez la pièce avant de la vérifier.' : undefined} onClick={() => router.patch(route('admin.admissions.documents.verify', document.id), { verification_status: 'verified' }, { preserveScroll: true })} className="inline-flex items-center gap-1 rounded-md bg-emerald-700 px-2 py-1 text-white disabled:cursor-not-allowed disabled:opacity-50"><FileCheck2 className="h-3.5 w-3.5" />Vérifier</button>
+                                                                    <button disabled={!document.viewed_by_user} title={!document.viewed_by_user ? 'Ouvrez la pièce avant de la vérifier.' : undefined} onClick={() => router.patch(route('admin.admissions.documents.verify', document.id), { verification_status: 'rejected' }, { preserveScroll: true })} className="rounded-md border border-red-200 px-2 py-1 text-red-700 disabled:cursor-not-allowed disabled:opacity-50">Refuser</button>
                                                                 </>
                                                             )}
                                                         </div>
@@ -233,6 +252,63 @@ export default function AdmissionsIndex({ admissions, programs, filters, require
                     </div>
                 </section>
             </div>
+
+            {reviewAdmission && <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setReviewAdmissionId(null); }}>
+                <section role="dialog" aria-modal="true" aria-labelledby="review-admission-title" className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl">
+                    <div className="flex items-start justify-between gap-4 border-b border-slate-100 p-5">
+                        <div>
+                            <h2 id="review-admission-title" className="text-lg font-semibold text-slate-900">Consulter la candidature</h2>
+                            <p className="mt-1 text-sm text-slate-500">{reviewAdmission.candidate_first_name} {reviewAdmission.candidate_last_name}</p>
+                        </div>
+                        <button type="button" aria-label="Fermer" onClick={() => setReviewAdmissionId(null)} className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"><X className="h-5 w-5" /></button>
+                    </div>
+                    <div className="space-y-5 p-5">
+                        <dl className="grid gap-3 text-sm sm:grid-cols-2">
+                            <div><dt className="text-xs text-slate-500">Adresse e-mail</dt><dd className="font-medium text-slate-800">{reviewAdmission.email}</dd></div>
+                            <div><dt className="text-xs text-slate-500">Téléphone</dt><dd className="font-medium text-slate-800">{reviewAdmission.phone || 'Non renseigné'}</dd></div>
+                            <div><dt className="text-xs text-slate-500">Date de naissance</dt><dd className="font-medium text-slate-800">{reviewAdmission.birth_date || 'Non renseignée'}</dd></div>
+                            <div><dt className="text-xs text-slate-500">Lieu de naissance</dt><dd className="font-medium text-slate-800">{reviewAdmission.birth_place || 'Non renseigné'}</dd></div>
+                            <div><dt className="text-xs text-slate-500">Filière demandée</dt><dd className="font-medium text-slate-800">{reviewAdmission.program?.name || 'Non renseignée'}</dd></div>
+                            <div><dt className="text-xs text-slate-500">Niveau demandé</dt><dd className="font-medium text-slate-800">{reviewAdmission.desired_level || 'Non renseigné'}</dd></div>
+                            <div><dt className="text-xs text-slate-500">Statut</dt><dd className="font-medium text-slate-800">{reviewAdmission.status}</dd></div>
+                            <div><dt className="text-xs text-slate-500">Examen départemental</dt><dd className="font-medium text-slate-800">{reviewAdmission.department_review_status}</dd></div>
+                            {reviewAdmission.department_review_reason && <div className="sm:col-span-2"><dt className="text-xs text-slate-500">Motif départemental</dt><dd className="font-medium text-slate-800">{reviewAdmission.department_review_reason}</dd></div>}
+                            {reviewAdmission.decision_reason && <div className="sm:col-span-2"><dt className="text-xs text-slate-500">Motif de la décision</dt><dd className="font-medium text-slate-800">{reviewAdmission.decision_reason}</dd></div>}
+                        </dl>
+                        <section className="rounded-xl border border-slate-200 p-4">
+                            <h3 className="font-semibold text-slate-900">Documents de candidature ({reviewAdmission.documents.length})</h3>
+                            {reviewAdmission.documents.length === 0 ? (
+                                <p className="mt-2 text-sm text-amber-800">Aucun document n’a été déposé.</p>
+                            ) : (
+                                <ul className="mt-3 space-y-2">
+                                    {reviewAdmission.documents.map(document => (
+                                        <li key={document.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 p-3 text-sm">
+                                            <div>
+                                                <p className="font-medium text-slate-800">{document.document_type}{document.is_required ? ' · Obligatoire' : ''}</p>
+                                                <p className="text-xs text-slate-500">{document.original_name} · {document.verification_status}</p>
+                                            </div>
+                                            <a href={document.file_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-white px-3 py-1.5 text-xs font-semibold text-blue-800">
+                                                <Eye className="h-3.5 w-3.5" />Ouvrir la pièce
+                                            </a>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </section>
+                        <p role="status" className={`rounded-lg p-3 text-sm ${reviewAdmission.review_complete_by_user ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-900'}`}>
+                            {reviewAdmission.review_complete_by_user
+                                ? 'Le dossier et toutes les pièces ont été consultés par votre compte.'
+                                : 'Pour débloquer la décision, ouvrez toutes les pièces ci-dessus puis actualisez cet état.'}
+                        </p>
+                    </div>
+                    <div className="flex flex-wrap justify-end gap-3 border-t border-slate-100 bg-slate-50 px-5 py-4">
+                        <button type="button" onClick={refreshReviewStatus} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700">
+                            <RefreshCw className="h-4 w-4" />Actualiser l’état de consultation
+                        </button>
+                        <button type="button" onClick={() => setReviewAdmissionId(null)} className="rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white">Fermer</button>
+                    </div>
+                </section>
+            </div>}
 
             {uploadAdmission && <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setUploadAdmission(null); }}>
                 <form onSubmit={submitUpload} role="dialog" aria-modal="true" aria-labelledby="upload-document-title" className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white shadow-2xl">

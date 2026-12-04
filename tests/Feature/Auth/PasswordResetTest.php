@@ -1,5 +1,5 @@
 <?php
-// Rôle du fichier : tests/Feature/Auth/PasswordResetTest.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
+// Rôle du fichier : PasswordResetTest.php — configuration ou comportement maintenu.
 
 namespace Tests\Feature\Auth;
 
@@ -11,12 +11,12 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Tests\TestCase;
 
-// Rôle de la classe : PasswordResetTest — encapsuler uniquement les responsabilités propres à ce domaine.
+// PasswordResetTest encapsule les responsabilités propres à ce composant.
 class PasswordResetTest extends TestCase
 {
     use RefreshDatabase;
 
-    // Rôle de la méthode : test_password_recovery_instructions_can_be_rendered — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que password recovery instructions can be rendered.
     public function test_password_recovery_instructions_can_be_rendered(): void
     {
         $this->get('/forgot-password')
@@ -24,7 +24,7 @@ class PasswordResetTest extends TestCase
             ->assertInertia(fn ($page) => $page->component('Auth/ForgotPassword'));
     }
 
-    // Rôle de la méthode : test_guests_can_request_a_password_reset_without_disclosing_account_existence — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que guests can request a password reset without disclosing account existence.
     public function test_guests_can_request_a_password_reset_without_disclosing_account_existence(): void
     {
         Notification::fake();
@@ -40,7 +40,7 @@ class PasswordResetTest extends TestCase
             ->assertSessionHas('status', 'Si un compte est associé à cette adresse, un lien de réinitialisation lui a été envoyé.');
     }
 
-    // Rôle de la méthode : test_a_valid_reset_token_sets_password_and_verifies_email — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que a valid reset token sets password and verifies email.
     public function test_a_valid_reset_token_sets_password_and_verifies_email(): void
     {
         $user = User::factory()->create([
@@ -77,7 +77,7 @@ class PasswordResetTest extends TestCase
         ])->assertSessionHasErrors('email');
     }
 
-    // Rôle de la méthode : test_an_administrator_can_issue_a_temporary_password_without_email — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que an administrator can issue a temporary password without email.
     public function test_an_administrator_can_issue_a_temporary_password_without_email(): void
     {
         Notification::fake();

@@ -1,5 +1,4 @@
 <?php
-// Rôle du fichier : app/Models/CourseUnit.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Models;
 
@@ -9,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
-// Rôle de la classe : CourseUnit — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Représente une unité de cours pédagogique rattachée à une faculté et utilisée dans les cursus. */
 class CourseUnit extends Model
 {
     use HasFactory;
@@ -22,24 +21,24 @@ class CourseUnit extends Model
     ];
 
     /**
-     * L'UE appartient à une faculté.
+     * Expose une relation plusieurs-vers-un entre ce modèle et Faculty.
      */
-    // Rôle de la méthode : faculty — effectue le traitement métier propre à faculty.
     public function faculty(): BelongsTo
     {
         return $this->belongsTo(Faculty::class);
     }
 
     /**
-     * Une UE est composée de plusieurs matières (ECUE).
+     * Expose une relation un-à-plusieurs entre ce modèle et Subject.
      */
-    // Rôle de la méthode : subjects — effectue le traitement métier propre à subjects.
     public function subjects(): HasMany
     {
         return $this->hasMany(Subject::class);
     }
 
-    // Rôle de la méthode : curriculumSemesters — effectue le traitement métier propre à curriculumSemesters.
+    /**
+     * Expose une relation plusieurs-à-plusieurs entre ce modèle et CurriculumSemester.
+     */
     public function curriculumSemesters(): BelongsToMany
     {
         return $this->belongsToMany(CurriculumSemester::class, 'curriculum_course_units')

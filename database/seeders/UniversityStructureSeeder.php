@@ -1,5 +1,6 @@
 <?php
-// Rôle du fichier : database/seeders/UniversityStructureSeeder.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
+
+// Rôle du fichier : UniversityStructureSeeder.php — configuration ou comportement maintenu.
 
 namespace Database\Seeders;
 
@@ -23,10 +24,10 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use RuntimeException;
 
-// Rôle de la classe : UniversityStructureSeeder — encapsuler uniquement les responsabilités propres à ce domaine.
+// UniversityStructureSeeder encapsule les responsabilités propres à ce composant.
 class UniversityStructureSeeder extends Seeder
 {
-    // Rôle de la méthode : run — effectue le traitement métier propre à run.
+    // Peuple les données requises ou les données de démonstration.
     public function run(): void
     {
         if (! app()->environment('local', 'testing')) {
@@ -39,10 +40,23 @@ class UniversityStructureSeeder extends Seeder
                 ->first() ?? AcademicYear::query()->orderByDesc('start_date')->first();
 
             if (! $year) {
-                throw new RuntimeException('Crée d’abord une année universitaire.');
+                $startYear = now()->month >= 8 ? now()->year : now()->year - 1;
+                $yearName = sprintf('%d-%d', $startYear, $startYear + 1);
+                $year = AcademicYear::query()->firstOrCreate(
+                    ['code' => 'AY-'.$yearName],
+                    [
+                        'name' => $yearName,
+                        'start_date' => sprintf('%d-09-01', $startYear),
+                        'end_date' => sprintf('%d-07-31', $startYear + 1),
+                        'is_current' => true,
+                    ],
+                );
             }
 
             $campusSpecs = [
+                ['code' => 'CAMP-01', 'name' => 'Campus de démonstration 01', 'address' => 'Guinée'],
+                ['code' => 'CAMP-02', 'name' => 'Campus de démonstration 02', 'address' => 'Guinée'],
+                ['code' => 'CAMP-03', 'name' => 'Campus de démonstration 03', 'address' => 'Guinée'],
                 ['code' => 'CAMP-04', 'name' => 'Campus de Labé', 'address' => 'Labé, Guinée'],
             ];
 
@@ -53,6 +67,9 @@ class UniversityStructureSeeder extends Seeder
             $campuses = Campus::query()->get()->keyBy('code');
 
             $facultySpecs = [
+                ['code' => 'FST', 'name' => 'Faculté des sciences et technologies', 'campus' => 'CAMP-01'],
+                ['code' => 'FSTA', 'name' => 'Faculté des sciences et techniques appliquées', 'campus' => 'CAMP-02'],
+                ['code' => 'FSTA 2', 'name' => 'Faculté des sciences et techniques avancées', 'campus' => 'CAMP-03'],
                 ['code' => 'FSEG', 'name' => 'Faculté des sciences économiques et de gestion', 'campus' => 'CAMP-01'],
                 ['code' => 'FDJ', 'name' => 'Faculté de droit et des sciences juridiques', 'campus' => 'CAMP-01'],
                 ['code' => 'FMED', 'name' => 'Faculté des sciences de la santé', 'campus' => 'CAMP-02'],

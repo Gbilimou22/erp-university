@@ -18,12 +18,19 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
+/** Gère les réinscriptions, changements de programme et transitions d’état d’un étudiant. */
 class StudentLifecycleController extends Controller
 {
+    /**
+     * Initialise les propriétés à partir des dépendances ou valeurs fournies au constructeur.
+     */
     public function __construct(private AcademicScope $academicScope)
     {
     }
 
+    /**
+     * Crée une nouvelle inscription à partir du parcours existant, vérifie le groupe et le barème puis journalise la transition.
+     */
     public function reEnroll(Request $request, Student $student): RedirectResponse
     {
         $this->authorize('update', $student);
@@ -84,6 +91,9 @@ class StudentLifecycleController extends Controller
         return back()->with('success', 'Réinscription créée. Les frais de réinscription et les trois tranches ont été générés.');
     }
 
+    /**
+     * Modifie le programme ou le groupe d’une inscription admissible, puis journalise le changement avec son motif.
+     */
     public function changeProgram(Request $request, Student $student): RedirectResponse
     {
         $this->authorize('update', $student);
@@ -127,6 +137,9 @@ class StudentLifecycleController extends Controller
         return back()->with('success', 'Parcours académique mis à jour et historisé.');
     }
 
+    /**
+     * Enregistre un changement d’état étudiant et son motif dans l’historique immuable du parcours.
+     */
     public function changeStatus(Request $request, Student $student): RedirectResponse
     {
         $this->authorize('update', $student);
@@ -173,6 +186,9 @@ class StudentLifecycleController extends Controller
         return back()->with('success', 'Statut du dossier modifié et ajouté à l’historique.');
     }
 
+    /**
+     * Valide que le groupe appartient au programme et à l’année concernés avant de l’associer à une inscription.
+     */
     private function validatedClassGroup(array $data, Program $program, ?int $ignoreEnrollmentId = null): ?ClassGroup
     {
         if (empty($data['class_id'])) return null;
@@ -188,6 +204,9 @@ class StudentLifecycleController extends Controller
         return $classGroup;
     }
 
+    /**
+     * Crée les échéances depuis le barème du département en distinguant une réinscription.
+     */
     private function createFees(Enrollment $enrollment, DepartmentFeeSchedule $schedule, bool $isReEnrollment): void
     {
         StudentFee::create(['enrollment_id' => $enrollment->id, 'title' => $isReEnrollment ? 'Frais de réinscription' : 'Frais d’inscription', 'fee_type' => 'registration', 'amount' => $schedule->registration_amount, 'due_date' => $schedule->registration_due_date]);
@@ -196,6 +215,9 @@ class StudentLifecycleController extends Controller
         }
     }
 
+    /**
+     * Ajoute au journal une action de parcours avec son auteur, son contexte réseau et les données résultantes.
+     */
     private function audit(Request $request, Student $student, string $action, array $after): void
     {
         AuditEvent::create(['actor_id' => $request->user()->id, 'action' => $action, 'auditable_type' => Student::class, 'auditable_id' => $student->id, 'after' => $after, 'ip_address' => $request->ip(), 'user_agent' => $request->userAgent()]);

@@ -1,5 +1,4 @@
 <?php
-// Rôle du fichier : app/Providers/AppServiceProvider.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Providers;
 
@@ -7,22 +6,20 @@ use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
-// Rôle de la classe : AppServiceProvider — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Enregistre les services applicatifs et les configurations partagées au démarrage. */
 class AppServiceProvider extends ServiceProvider
 {
     /**
-     * Register any application services.
+     * Aucune liaison de service additionnelle n’est nécessaire dans cette application.
      */
-    // Rôle de la méthode : register — effectue le traitement métier propre à register.
     public function register(): void
     {
         //
     }
 
     /**
-     * Bootstrap any application services.
+     * Associe la politique d’autorisation des étudiants et active la prélecture des ressources Vite.
      */
-    // Rôle de la méthode : boot — initialise les paramètres applicatifs nécessaires au démarrage.
     public function boot(): void
     {
         Gate::policy(\App\Models\Student::class, \App\Policies\StudentPolicy::class);
