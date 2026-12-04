@@ -25,7 +25,7 @@ class RolePermissionSeeder extends Seeder
             'scheduling.view', 'scheduling.manage',
             'attendance.view', 'attendance.manage',
             'grades.view', 'grades.manage', 'grades.publish',
-            'finance.view', 'finance.manage',
+            'finance.view', 'finance.manage', 'finance.approve',
             'accounting.view', 'accounting.manage',
             'library.view', 'library.manage',
             'hr.view', 'hr.manage',
@@ -40,11 +40,11 @@ class RolePermissionSeeder extends Seeder
         // Associe chaque rôle aux permissions disponibles et synchronise ses utilisateurs.
         $rolePermissions = [
             'admin' => $permissions,
-            'registrar' => ['institution.view', 'admissions.view', 'admissions.manage', 'students.view', 'students.manage', 'academic.view', 'scheduling.view', 'grades.view', 'grades.publish', 'finance.view', 'finance.manage', 'communication.view'],
+            'registrar' => ['institution.view', 'admissions.view', 'admissions.manage', 'students.view', 'students.manage', 'academic.view', 'scheduling.view', 'grades.view', 'grades.publish', 'finance.view', 'communication.view'],
             'faculty_head' => ['institution.view', 'students.view', 'teachers.view', 'academic.view', 'academic.manage', 'scheduling.view', 'grades.view', 'grades.publish'],
             'department_head' => ['institution.view', 'admissions.view', 'admissions.review', 'students.view', 'teachers.view', 'academic.view', 'academic.manage', 'scheduling.view', 'grades.view'],
             'teacher' => ['academic.view', 'scheduling.view', 'attendance.view', 'attendance.manage', 'grades.view', 'grades.manage', 'communication.view'],
-            'finance' => ['students.view', 'finance.view', 'finance.manage', 'accounting.view', 'accounting.manage'],
+            'finance' => ['students.view', 'finance.view', 'finance.manage', 'finance.approve', 'accounting.view', 'accounting.manage'],
             'librarian' => ['library.view', 'library.manage'],
             'student' => ['academic.view', 'scheduling.view', 'grades.view', 'finance.view'],
             'parent' => [],

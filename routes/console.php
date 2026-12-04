@@ -1,4 +1,5 @@
 <?php
+
 // Rôle du fichier : console.php — configuration ou comportement maintenu.
 
 use Illuminate\Foundation\Inspiring;
@@ -13,4 +14,8 @@ Artisan::command('inspire', function () {
 // Soumet automatiquement les évaluations expirées sans chevauchement d’exécution.
 Schedule::command('assessments:submit-expired')
     ->everyMinute()
+    ->withoutOverlapping();
+
+Schedule::command('finance:send-overdue-reminders')
+    ->dailyAt(config('finance.overdue_reminders.send_at', '09:00'))
     ->withoutOverlapping();
