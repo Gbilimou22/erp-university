@@ -1,5 +1,4 @@
 <?php
-// Rôle du fichier : app/Http/Controllers/Admin/CurriculumController.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Http\Controllers\Admin;
 
@@ -18,14 +17,19 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
-// Rôle de la classe : CurriculumController — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Gère les cursus, leurs semestres et les unités de cours rattachées. */
 class CurriculumController extends Controller
 {
+    /**
+     * Initialise les propriétés à partir des dépendances ou valeurs fournies au constructeur.
+     */
     public function __construct(private AcademicScope $academicScope)
     {
     }
 
-    // Rôle de la méthode : index — charge les données nécessaires à la vue avec les filtres et la pagination attendus.
+    /**
+     * Charge les informations nécessaires à cette page en respectant les droits du compte courant.
+     */
     public function index(): Response
     {
         return Inertia::render('Admin/Curricula/Index', [
@@ -46,7 +50,9 @@ class CurriculumController extends Controller
         ]);
     }
 
-    // Rôle de la méthode : store — valide puis enregistre une nouvelle ressource.
+    /**
+     * Valide la requête puis crée les données métier associées à cette opération.
+     */
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([
@@ -77,7 +83,9 @@ class CurriculumController extends Controller
         return redirect()->route('admin.curricula.index')->with('success', 'Maquette pédagogique créée.');
     }
 
-    // Rôle de la méthode : storeSemester — valide et crée la ressource demandée.
+    /**
+     * Valide la requête puis crée les données métier associées à cette opération.
+     */
     public function storeSemester(Request $request, Curriculum $curriculum): RedirectResponse
     {
         $this->ensureCurriculumAccess($curriculum);
@@ -94,7 +102,9 @@ class CurriculumController extends Controller
         return redirect()->route('admin.curricula.index')->with('success', 'Semestre ajouté à la maquette.');
     }
 
-    // Rôle de la méthode : destroy — archive ou supprime la ressource selon les protections métier.
+    /**
+     * Supprime ou désactive la ressource après contrôle des règles et dépendances métier.
+     */
     public function destroy(Curriculum $curriculum): RedirectResponse
     {
         $this->ensureCurriculumAccess($curriculum);
@@ -108,7 +118,9 @@ class CurriculumController extends Controller
         return redirect()->route('admin.curricula.index')->with('success', 'Maquette pédagogique supprimée.');
     }
 
-    // Rôle de la méthode : destroySemester — protège les données historiques puis applique l’archivage autorisé.
+    /**
+     * Supprime ou désactive la ressource après contrôle des règles et dépendances métier.
+     */
     public function destroySemester(CurriculumSemester $semester): RedirectResponse
     {
         $semester->loadMissing('curriculum.program');
@@ -123,7 +135,9 @@ class CurriculumController extends Controller
         return redirect()->route('admin.curricula.index')->with('success', 'Période supprimée de la maquette.');
     }
 
-    // Rôle de la méthode : attachCourseUnit — effectue le traitement métier propre à attachCourseUnit.
+    /**
+     * Ajoute une unité de cours au semestre après contrôle du périmètre et des doublons.
+     */
     public function attachCourseUnit(Request $request, CurriculumSemester $semester): RedirectResponse
     {
         $semester->loadMissing('curriculum.program');
@@ -157,7 +171,9 @@ class CurriculumController extends Controller
         return redirect()->route('admin.curricula.index')->with('success', 'UE ajoutée au semestre.');
     }
 
-    // Rôle de la méthode : detachCourseUnit — effectue le traitement métier propre à detachCourseUnit.
+    /**
+     * Retire une unité de cours du semestre sans modifier les autres éléments du cursus.
+     */
     public function detachCourseUnit(CurriculumSemester $semester, CourseUnit $courseUnit): RedirectResponse
     {
         $semester->loadMissing('curriculum.program');
@@ -168,6 +184,9 @@ class CurriculumController extends Controller
         return redirect()->route('admin.curricula.index')->with('success', 'UE retirée du semestre.');
     }
 
+    /**
+     * Refuse le traitement lorsque les données ou le périmètre ne satisfont pas les règles métier attendues.
+     */
     private function ensureCurriculumAccess(Curriculum $curriculum): void
     {
         $curriculum->loadMissing('program');

@@ -1,5 +1,5 @@
 <?php
-// Rôle du fichier : config/mail.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
+// Rôle du fichier : mail.php — configuration ou comportement maintenu.
 
 return [
 

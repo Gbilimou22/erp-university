@@ -1,5 +1,5 @@
 <?php
-// Rôle du fichier : app/Http/Controllers/Auth/AuthenticatedSessionController.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
+
 
 namespace App\Http\Controllers\Auth;
 
@@ -12,13 +12,12 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Inertia\Response;
 
-// Rôle de la classe : AuthenticatedSessionController — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Gère l’affichage de connexion, l’authentification et la fermeture de session. */
 class AuthenticatedSessionController extends Controller
 {
     /**
-     * Display the login view.
+     * Affiche le formulaire de connexion et transmet l’état du portail ainsi que le rôle présélectionné.
      */
-    // Rôle de la méthode : create — autorise la création d’une ressource selon les rôles et permissions.
     public function create(Request $request): Response
     {
         return Inertia::render('Auth/Login', [
@@ -29,9 +28,8 @@ class AuthenticatedSessionController extends Controller
     }
 
     /**
-     * Handle an incoming authentication request.
+     * Authentifie le compte, régénère sa session et redirige selon son rôle et ses obligations de sécurité.
      */
-    // Rôle de la méthode : store — valide puis enregistre une nouvelle ressource.
     public function store(LoginRequest $request): RedirectResponse
     {
         $request->authenticate();
@@ -42,18 +40,18 @@ class AuthenticatedSessionController extends Controller
 
         // Redirection conditionnelle selon le rôle de l'utilisateur
         return match ($user->role) {
-            'admin'   => redirect()->intended(route('admin.dashboard')),
+            'admin' => redirect()->intended(route('admin.dashboard')),
+            'registrar' => redirect()->intended(route('admin.dashboard')),
             'teacher' => redirect()->intended(route('teacher.dashboard')),
             'student' => redirect()->intended(route('student.dashboard')),
-            'parent'  => redirect()->intended(route('parent.dashboard')),
-            default   => redirect()->intended(route('dashboard')),
+            'parent' => redirect()->intended(route('parent.dashboard')),
+            default => redirect()->intended(route('dashboard')),
         };
     }
 
     /**
-     * Destroy an authenticated session.
+     * Ferme la session, invalide son jeton et renouvelle le jeton CSRF.
      */
-    // Rôle de la méthode : destroy — archive ou supprime la ressource selon les protections métier.
     public function destroy(Request $request): RedirectResponse
     {
         Auth::guard('web')->logout();

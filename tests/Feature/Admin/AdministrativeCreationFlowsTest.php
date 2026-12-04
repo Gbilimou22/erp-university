@@ -1,5 +1,5 @@
 <?php
-// Rôle du fichier : tests/Feature/Admin/AdministrativeCreationFlowsTest.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
+// Rôle du fichier : AdministrativeCreationFlowsTest.php — configuration ou comportement maintenu.
 
 namespace Tests\Feature\Admin;
 
@@ -18,12 +18,12 @@ use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
-// Rôle de la classe : AdministrativeCreationFlowsTest — encapsuler uniquement les responsabilités propres à ce domaine.
+// AdministrativeCreationFlowsTest encapsule les responsabilités propres à ce composant.
 class AdministrativeCreationFlowsTest extends TestCase
 {
     use RefreshDatabase;
 
-    // Rôle de la méthode : administrator — effectue le traitement métier propre à administrator.
+    // Fournit le traitement interne utilisé par ce scénario.
     private function administrator(): User
     {
         return User::factory()->create([
@@ -33,7 +33,7 @@ class AdministrativeCreationFlowsTest extends TestCase
         ]);
     }
 
-    // Rôle de la méthode : test_creating_a_subject_redirects_to_its_dedicated_list — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que creating a subject redirects to its dedicated list.
     public function test_creating_a_subject_redirects_to_its_dedicated_list(): void
     {
         $this->actingAs($this->administrator());
@@ -58,7 +58,7 @@ class AdministrativeCreationFlowsTest extends TestCase
             ->where('subjects.data.0.name', 'Algorithmique'));
     }
 
-    // Rôle de la méthode : test_creating_a_room_redirects_to_the_dedicated_room_list — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que creating a room redirects to the dedicated room list.
     public function test_creating_a_room_redirects_to_the_dedicated_room_list(): void
     {
         $this->actingAs($this->administrator());
@@ -80,7 +80,7 @@ class AdministrativeCreationFlowsTest extends TestCase
             ->where('rooms.data.0.name', 'Amphithéâtre A'));
     }
 
-    // Rôle de la méthode : test_adding_a_timetable_entry_redirects_to_the_dedicated_timetable_list — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que adding a timetable entry redirects to the dedicated timetable list.
     public function test_adding_a_timetable_entry_redirects_to_the_dedicated_timetable_list(): void
     {
         $this->actingAs($this->administrator());
@@ -113,7 +113,7 @@ class AdministrativeCreationFlowsTest extends TestCase
             ->where('entries.0.assignment.subject.name', 'Algorithmique'));
     }
 
-    // Rôle de la méthode : test_creating_a_teacher_sends_a_password_setup_link — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que creating a teacher sends a password setup link.
     public function test_creating_a_teacher_sends_a_password_setup_link(): void
     {
         Notification::fake();
@@ -139,6 +139,7 @@ class AdministrativeCreationFlowsTest extends TestCase
             ->where('teachers.data.0.email', 'aminata@example.test'));
     }
 
+    // Vérifie que teacher creation rejects an invalid email address.
     public function test_teacher_creation_rejects_an_invalid_email_address(): void
     {
         Notification::fake();
@@ -153,7 +154,7 @@ class AdministrativeCreationFlowsTest extends TestCase
         Notification::assertNothingSent();
     }
 
-    // Rôle de la méthode : test_admin_lists_are_paginated_twenty_items_per_page — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que admin lists are paginated twenty items per page.
     public function test_admin_lists_are_paginated_twenty_items_per_page(): void
     {
         $this->actingAs($this->administrator());

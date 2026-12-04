@@ -1,5 +1,5 @@
 <?php
-// Rôle du fichier : database/migrations/2026_09_19_171000_create_campuses_table.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
+// Migration : Crée campuses table.
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -10,10 +10,10 @@ return new class extends Migration
     /**
      * Run the migrations.
      */
-    // Rôle de la méthode : up — applique les modifications du schéma prévues par cette migration.
+    // Applique les modifications du schéma définies par cette migration.
     public function up(): void
     {
-        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
+        // Crée la table campuses et ses contraintes.
         Schema::create('campuses', function (Blueprint $table) {
             $table->id();
             $table->string('code', 20)->unique();
@@ -26,10 +26,10 @@ return new class extends Migration
     /**
      * Reverse the migrations.
      */
-    // Rôle de la méthode : down — annule cette migration lorsque les dépendances permettent un retour sûr.
+    // Annule ces modifications lorsque toutes les dépendances le permettent.
     public function down(): void
     {
-        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
+        // Supprime la table campuses lors du retour arrière.
         Schema::dropIfExists('campuses');
     }
 };

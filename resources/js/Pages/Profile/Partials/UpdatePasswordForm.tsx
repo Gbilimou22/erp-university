@@ -1,5 +1,3 @@
-/* Rôle du fichier : resources/js/Pages/Profile/Partials/UpdatePasswordForm.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
-/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import InputError from '@/Components/InputError';
 import InputLabel from '@/Components/InputLabel';
 import PrimaryButton from '@/Components/PrimaryButton';
@@ -7,8 +5,9 @@ import TextInput from '@/Components/TextInput';
 import { Transition } from '@headlessui/react';
 import { useForm } from '@inertiajs/react';
 import { FormEventHandler, useRef } from 'react';
-
-// Rôle du composant : UpdatePasswordForm — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
+/**
+ * Affiche l’écran qui permet à l’utilisateur de modifier son profil, mot de passe ou compte.
+ */
 export default function UpdatePasswordForm({
     className = '',
 }: {

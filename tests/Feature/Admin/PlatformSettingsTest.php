@@ -1,5 +1,6 @@
 <?php
-// Rôle du fichier : tests/Feature/Admin/PlatformSettingsTest.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
+
+// Rôle du fichier : PlatformSettingsTest.php — configuration ou comportement maintenu.
 
 namespace Tests\Feature\Admin;
 
@@ -16,12 +17,12 @@ use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
-// Rôle de la classe : PlatformSettingsTest — encapsuler uniquement les responsabilités propres à ce domaine.
+// PlatformSettingsTest encapsule les responsabilités propres à ce composant.
 class PlatformSettingsTest extends TestCase
 {
     use RefreshDatabase;
 
-    // Rôle de la méthode : fakePng — effectue le traitement métier propre à fakePng.
+    // Fournit le traitement interne utilisé par ce scénario.
     private function fakePng(string $name): UploadedFile
     {
         return UploadedFile::fake()->createWithContent(
@@ -30,14 +31,14 @@ class PlatformSettingsTest extends TestCase
         );
     }
 
-    // Rôle de la méthode : administrator — effectue le traitement métier propre à administrator.
+    // Fournit le traitement interne utilisé par ce scénario.
     private function administrator(): User
     {
         return User::factory()->create(['role' => 'admin', 'is_active' => true, 'must_change_password' => false]);
     }
 
     /** @return array{Department, AcademicYear} */
-    // Rôle de la méthode : departmentAndYear — effectue le traitement métier propre à departmentAndYear.
+    // Fournit le traitement interne utilisé par ce scénario.
     private function departmentAndYear(): array
     {
         $campus = Campus::create(['code' => 'CAMP-01', 'name' => 'Campus principal']);
@@ -54,7 +55,7 @@ class PlatformSettingsTest extends TestCase
         return [$department, $year];
     }
 
-    // Rôle de la méthode : test_admin_can_manage_platform_information_and_department_fee_schedule — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que admin can manage platform information and department fee schedule.
     public function test_admin_can_manage_platform_information_and_department_fee_schedule(): void
     {
         $this->actingAs($this->administrator());
@@ -113,6 +114,7 @@ class PlatformSettingsTest extends TestCase
             ->where('platformSettings.website', 'https://example.test'));
     }
 
+    // Vérifie que admin can configure global admission required documents.
     public function test_admin_can_configure_global_admission_required_documents(): void
     {
         $this->actingAs($this->administrator());
@@ -146,7 +148,7 @@ class PlatformSettingsTest extends TestCase
         ));
     }
 
-    // Rôle de la méthode : test_admin_can_upload_and_replace_university_logo_and_emblem — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que admin can upload and replace university logo and emblem.
     public function test_admin_can_upload_and_replace_university_logo_and_emblem(): void
     {
         Storage::fake('public');
@@ -203,7 +205,7 @@ class PlatformSettingsTest extends TestCase
         Storage::disk('public')->assertExists($emblemPath);
     }
 
-    // Rôle de la méthode : test_department_fee_schedule_dates_must_be_inside_the_academic_year_and_in_order — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que department fee schedule dates must be inside the academic year and in order.
     public function test_department_fee_schedule_dates_must_be_inside_the_academic_year_and_in_order(): void
     {
         $this->actingAs($this->administrator());
@@ -222,5 +224,61 @@ class PlatformSettingsTest extends TestCase
         ])->assertInvalid(['registration_due_date']);
 
         $this->assertDatabaseCount('department_fee_schedules', 0);
+    }
+
+    // Vérifie que admin can configure and validate full payment discount in fee schedule.
+    public function test_admin_can_configure_and_validate_full_payment_discount_in_fee_schedule(): void
+    {
+        $this->actingAs($this->administrator());
+        [$department, $year] = $this->departmentAndYear();
+
+        $this->put(route('admin.settings.departments.fee-schedule.update', $department), [
+            'academic_year_id' => $year->id,
+            'registration_amount' => 100,
+            'registration_due_date' => '2026-09-10',
+            'tuition_installment_1_amount' => 300,
+            'tuition_installment_1_due_date' => '2026-10-10',
+            'tuition_installment_2_amount' => 300,
+            'tuition_installment_2_due_date' => '2027-01-10',
+            'tuition_installment_3_amount' => 300,
+            'tuition_installment_3_due_date' => '2027-04-10',
+            'full_payment_discount_type' => 'percentage',
+            'full_payment_discount_value' => 120,
+        ])->assertSessionHasErrors('full_payment_discount_value');
+
+        $this->put(route('admin.settings.departments.fee-schedule.update', $department), [
+            'academic_year_id' => $year->id,
+            'registration_amount' => 100,
+            'registration_due_date' => '2026-09-10',
+            'tuition_installment_1_amount' => 300,
+            'tuition_installment_1_due_date' => '2026-10-10',
+            'tuition_installment_2_amount' => 300,
+            'tuition_installment_2_due_date' => '2027-01-10',
+            'tuition_installment_3_amount' => 300,
+            'tuition_installment_3_due_date' => '2027-04-10',
+            'full_payment_discount_type' => 'fixed',
+            'full_payment_discount_value' => 1500,
+        ])->assertSessionHasErrors('full_payment_discount_value');
+
+        $this->put(route('admin.settings.departments.fee-schedule.update', $department), [
+            'academic_year_id' => $year->id,
+            'registration_amount' => 100,
+            'registration_due_date' => '2026-09-10',
+            'tuition_installment_1_amount' => 300,
+            'tuition_installment_1_due_date' => '2026-10-10',
+            'tuition_installment_2_amount' => 300,
+            'tuition_installment_2_due_date' => '2027-01-10',
+            'tuition_installment_3_amount' => 300,
+            'tuition_installment_3_due_date' => '2027-04-10',
+            'full_payment_discount_type' => 'percentage',
+            'full_payment_discount_value' => 10,
+        ])->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('department_fee_schedules', [
+            'department_id' => $department->id,
+            'academic_year_id' => $year->id,
+            'full_payment_discount_type' => 'percentage',
+            'full_payment_discount_value' => 10.00,
+        ]);
     }
 }

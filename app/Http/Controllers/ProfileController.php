@@ -1,5 +1,4 @@
 <?php
-// Rôle du fichier : app/Http/Controllers/ProfileController.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Http\Controllers;
 
@@ -13,13 +12,12 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
-// Rôle de la classe : ProfileController — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Gère la consultation, la mise à jour et la suppression du profil du compte connecté. */
 class ProfileController extends Controller
 {
     /**
-     * Display the user's profile form.
+     * Affiche le profil du compte connecté et indique si son adresse électronique doit être vérifiée.
      */
-    // Rôle de la méthode : edit — prépare une ressource existante pour sa modification.
     public function edit(Request $request): Response
     {
         return Inertia::render('Profile/Edit', [
@@ -29,9 +27,8 @@ class ProfileController extends Controller
     }
 
     /**
-     * Update the user's profile information.
+     * Enregistre les champs de profil validés et invalide la vérification courriel si l’adresse a changé.
      */
-    // Rôle de la méthode : update — autorise une modification selon le périmètre de la donnée.
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
         $request->user()->fill($request->validated());
@@ -46,9 +43,8 @@ class ProfileController extends Controller
     }
 
     /**
-     * Delete the user's account.
+     * Supprime le compte après confirmation du mot de passe, sauf s’il est rattaché à un dossier étudiant.
      */
-    // Rôle de la méthode : destroy — archive ou supprime la ressource selon les protections métier.
     public function destroy(Request $request): RedirectResponse
     {
         $request->validate([

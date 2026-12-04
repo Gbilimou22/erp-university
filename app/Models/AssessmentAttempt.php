@@ -1,5 +1,4 @@
 <?php
-// Rôle du fichier : app/Models/AssessmentAttempt.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Models;
 
@@ -7,16 +6,24 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-// Rôle de la classe : AssessmentAttempt — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Représente la tentative d’un étudiant, ses réponses, son échéance et son résultat. */
 class AssessmentAttempt extends Model
 {
     protected $fillable = ['assessment_id', 'enrollment_id', 'started_at', 'submitted_at', 'score', 'status', 'submission_reason', 'focus_violations'];
-    // Rôle de la méthode : casts — effectue le traitement métier propre à casts.
+    /**
+     * Déclare les conversions de types Eloquent configurées pour les attributs de ce modèle.
+     */
     protected function casts(): array { return ['started_at' => 'datetime', 'submitted_at' => 'datetime', 'score' => 'decimal:2']; }
-    // Rôle de la méthode : assessment — effectue le traitement métier propre à assessment.
+    /**
+     * Expose une relation plusieurs-vers-un entre ce modèle et Assessment.
+     */
     public function assessment(): BelongsTo { return $this->belongsTo(Assessment::class); }
-    // Rôle de la méthode : enrollment — effectue le traitement métier propre à enrollment.
+    /**
+     * Expose une relation plusieurs-vers-un entre ce modèle et Enrollment.
+     */
     public function enrollment(): BelongsTo { return $this->belongsTo(Enrollment::class); }
-    // Rôle de la méthode : answers — effectue le traitement métier propre à answers.
+    /**
+     * Expose une relation un-à-plusieurs entre ce modèle et AssessmentAnswer.
+     */
     public function answers(): HasMany { return $this->hasMany(AssessmentAnswer::class, 'attempt_id'); }
 }

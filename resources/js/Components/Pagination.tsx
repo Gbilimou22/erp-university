@@ -1,11 +1,5 @@
-/* Rôle du fichier : resources/js/Components/Pagination.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
-/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import { Link } from '@inertiajs/react';
-
-// Contrat TypeScript : PaginationLink — décrire uniquement les champs réellement exploités par cet écran.
 type PaginationLink = { url: string | null; label: string; active: boolean };
-
-// Contrat TypeScript : Props — décrire uniquement les champs réellement exploités par cet écran.
 type Props = {
     links: PaginationLink[];
     from: number | null;
@@ -13,8 +7,9 @@ type Props = {
     total: number;
     itemLabel: string;
 };
-
-// Rôle du composant : Pagination — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
+/**
+ * Affiche les liens de navigation de liste et indique les éléments actuellement visibles.
+ */
 export default function Pagination({ links, from, to, total, itemLabel }: Props) {
     if (total <= 20) return null;
 

@@ -1,5 +1,4 @@
 <?php
-// Rôle du fichier : app/Http/Controllers/Teacher/WorkspaceController.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Http\Controllers\Teacher;
 
@@ -12,10 +11,12 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
-// Rôle de la classe : WorkspaceController — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Prépare l’espace enseignant avec ses matières et groupes autorisés. */
 class WorkspaceController extends Controller
 {
-    // Rôle de la méthode : subjects — effectue le traitement métier propre à subjects.
+    /**
+     * Charge les matières affectées à l’enseignant pour l’année courante.
+     */
     public function subjects(Request $request): Response
     {
         $year = AcademicYear::where('is_current', true)->first();
@@ -31,7 +32,9 @@ class WorkspaceController extends Controller
         ]);
     }
 
-    // Rôle de la méthode : groups — effectue le traitement métier propre à groups.
+    /**
+     * Charge les groupes des inscriptions correspondant aux matières affectées à l’enseignant.
+     */
     public function groups(Request $request): Response
     {
         $year = AcademicYear::where('is_current', true)->first();

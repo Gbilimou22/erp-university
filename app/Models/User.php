@@ -1,5 +1,4 @@
 <?php
-// Rôle du fichier : app/Models/User.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Models;
 
@@ -13,14 +12,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Laravel\Sanctum\HasApiTokens;
 
-// Rôle de la classe : User — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Représente un compte authentifiable et ses rôles, permissions, périmètres et rattachements métier. */
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
 
     /**
-     * The attributes that are mass assignable.
+     * Attributs qui peuvent être renseignés lors de la création ou de la mise à jour en masse.
      *
      * @var list<string>
      */
@@ -34,7 +33,7 @@ class User extends Authenticatable implements MustVerifyEmail
     ];
 
     /**
-     * The attributes that should be hidden for serialization.
+     * Attributs sensibles exclus des représentations sérialisées du compte.
      *
      * @var list<string>
      */
@@ -44,11 +43,9 @@ class User extends Authenticatable implements MustVerifyEmail
     ];
 
     /**
-     * Get the attributes that should be cast.
-     *
+     * Déclare les conversions de types Eloquent configurées pour les attributs de ce modèle.
      * @return array<string, string>
      */
-    // Rôle de la méthode : casts — effectue le traitement métier propre à casts.
     protected function casts(): array
     {
         return [
@@ -59,32 +56,43 @@ class User extends Authenticatable implements MustVerifyEmail
         ];
     }
 
+    /**
+     * Envoie la notification personnalisée de réinitialisation au compte utilisateur.
+     */
     public function sendPasswordResetNotification($token): void
     {
         $this->notify(new AccountPasswordResetNotification($token));
     }
 
-    // Helper functions pour vérifier le rôle
-    // Rôle de la méthode : roles — effectue le traitement métier propre à roles.
+    // Ces vérifications sont réutilisées par les contrôles d’accès des différents espaces.
+    /**
+     * Expose une relation plusieurs-à-plusieurs entre ce modèle et Role.
+     */
     public function roles(): BelongsToMany
     {
         return $this->belongsToMany(Role::class, 'role_user');
     }
 
-    // Rôle de la méthode : scopeAssignments — définit une portée Eloquent réutilisable pour filtrer les données.
+    /**
+     * Expose une relation un-à-plusieurs entre ce modèle et UserScopeAssignment.
+     */
     public function scopeAssignments(): HasMany
     {
         return $this->hasMany(UserScopeAssignment::class);
     }
 
-    // Rôle de la méthode : hasRole — effectue le traitement métier propre à hasRole.
+    /**
+     * Vérifie le rôle principal et les rôles attribués au compte, y compris les associations de rôle.
+     */
     public function hasRole(string $role): bool
     {
         return $this->role === $role
             || $this->roles()->where('name', $role)->exists();
     }
 
-    // Rôle de la méthode : hasPermission — effectue le traitement métier propre à hasPermission.
+    /**
+     * Autorise les administrateurs par défaut; pour les autres comptes, cherche la permission dans les rôles attribués.
+     */
     public function hasPermission(string $permission): bool
     {
         if ($this->hasRole('admin')) {
@@ -96,7 +104,9 @@ class User extends Authenticatable implements MustVerifyEmail
             ->exists();
     }
 
-    // Rôle de la méthode : hasScope — effectue le traitement métier propre à hasScope.
+    /**
+     * Autorise les administrateurs et la scolarité sans affectation, sinon vérifie le périmètre exact du compte.
+     */
     public function hasScope(string $scopeType, int|string $scopeId): bool
     {
         return $this->hasRole('admin')
@@ -107,44 +117,57 @@ class User extends Authenticatable implements MustVerifyEmail
                 ->exists();
     }
 
-    // Rôle de la méthode : isAdmin — effectue le traitement métier propre à isAdmin.
+    /**
+     * Indique si le compte possède le rôle administrateur.
+     */
     public function isAdmin(): bool
     {
         return $this->hasRole('admin');
     }
 
-    // Rôle de la méthode : isTeacher — effectue le traitement métier propre à isTeacher.
+    /**
+     * Indique si le compte possède le rôle enseignant.
+     */
     public function isTeacher(): bool
     {
         return $this->hasRole('teacher');
     }
 
-    // Rôle de la méthode : isStudent — effectue le traitement métier propre à isStudent.
+    /**
+     * Indique si le compte possède le rôle étudiant.
+     */
     public function isStudent(): bool
     {
         return $this->hasRole('student');
     }
 
-    // Rôle de la méthode : isParent — effectue le traitement métier propre à isParent.
+    /**
+     * Indique si le compte possède le rôle parent.
+     */
     public function isParent(): bool
     {
         return $this->hasRole('parent');
     }
 
-    // Relation avec l'étudiant
-    // Rôle de la méthode : student — effectue le traitement métier propre à student.
+    /**
+     * Expose une relation un-à-un entre ce modèle et Student.
+     */
     public function student(): HasOne
     {
         return $this->hasOne(Student::class);
     }
 
-    // Rôle de la méthode : taughtSubjectAssignments — effectue le traitement métier propre à taughtSubjectAssignments.
+    /**
+     * Expose une relation un-à-plusieurs entre ce modèle et SubjectTeacherAssignment.
+     */
     public function taughtSubjectAssignments(): HasMany
     {
         return $this->hasMany(SubjectTeacherAssignment::class, 'teacher_id');
     }
 
-    // Rôle de la méthode : taughtSubjects — effectue le traitement métier propre à taughtSubjects.
+    /**
+     * Expose une relation plusieurs-à-plusieurs entre ce modèle et Subject.
+     */
     public function taughtSubjects(): BelongsToMany
     {
         return $this->belongsToMany(Subject::class, 'subject_teacher_assignments', 'teacher_id', 'subject_id')

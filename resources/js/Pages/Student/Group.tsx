@@ -1,19 +1,16 @@
-/* Rôle du fichier : resources/js/Pages/Student/Group.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
-/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import { Head } from '@inertiajs/react';
 import { BookOpen, CalendarDays, GraduationCap, UsersRound } from 'lucide-react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import BackButton from '@/Components/BackButton';
-
-// Contrat TypeScript : Enrollment — décrire uniquement les champs réellement exploités par cet écran.
 type Enrollment = {
     level: string;
     program: { code: string; name: string; degree_level: string } | null;
     academicYear: { name: string } | null;
     group: { code: string; name: string; level_code: string; capacity: number } | null;
 };
-
-// Rôle du composant : StudentGroup — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
+/**
+ * Affiche le composant StudentGroup et coordonne ses interactions avec les données et actions disponibles.
+ */
 export default function StudentGroup({ studentName, enrollment }: { studentName: string | null; enrollment: Enrollment | null }) {
     return <AuthenticatedLayout header={<div><p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-700">Portail étudiant</p><h1 className="mt-1 text-2xl font-semibold text-slate-900">Mon groupe pédagogique</h1></div>}>
         <Head title="Mon groupe" />

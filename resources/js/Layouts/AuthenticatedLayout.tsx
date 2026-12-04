@@ -1,6 +1,5 @@
-/* Rôle du fichier : resources/js/Layouts/AuthenticatedLayout.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
-/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import UniversityLogo from '@/Components/UniversityLogo';
+import VerifiedAccountBadge from '@/Components/VerifiedAccountBadge';
 import BackButton from '@/Components/BackButton';
 import { Link, usePage } from '@inertiajs/react';
 import { PropsWithChildren, ReactNode, useEffect, useState } from 'react';
@@ -13,11 +12,10 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import FlashNotifications from '@/Components/FlashNotifications';
 import ThemeToggle from '@/Components/ThemeToggle';
-
-// Contrat TypeScript : NavItem — décrire uniquement les champs réellement exploités par cet écran.
 type NavItem = { label: string; href: string; active: boolean; icon: LucideIcon; permission?: string };
-
-// Rôle du composant : Authenticated — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
+/**
+ * Compose la navigation privée commune, le menu utilisateur et l’en-tête des écrans authentifiés.
+ */
 export default function Authenticated({ header, children }: PropsWithChildren<{ header?: ReactNode }>) {
     const page = usePage();
     const user = page.props.auth.user;
@@ -40,7 +38,7 @@ export default function Authenticated({ header, children }: PropsWithChildren<{ 
             { label: 'Groupes pédagogiques', href: route('admin.academic-groups.index'), active: route().current('admin.academic-groups.*'), icon: School, permission: 'academic.manage' },
             { label: 'Admissions', href: route('admin.admissions.index'), active: route().current('admin.admissions.*'), icon: ClipboardCheck, permission: 'admissions.view' },
             { label: 'Étudiants', href: route('admin.students.index'), active: route().current('admin.students.*'), icon: Users, permission: 'students.view' },
-            { label: 'Service scolarité', href: route('admin.finance.index'), active: route().current('admin.finance.*'), icon: CreditCard, permission: 'finance.view' },
+            { label: canView('finance.manage') ? 'Frais et règlements' : 'Consultation financière', href: route('admin.finance.index'), active: route().current('admin.finance.*'), icon: CreditCard, permission: 'finance.view' },
             { label: 'Enseignants', href: route('admin.teachers.index'), active: route().current('admin.teachers.*'), icon: GraduationCap, permission: 'teachers.view' },
             { label: 'Unités d’enseignement', href: route('admin.teaching.index'), active: route().current('admin.teaching.index'), icon: BookMarked, permission: 'academic.manage' },
             { label: 'Matières', href: route('admin.teaching.subjects.index'), active: route().current('admin.teaching.subjects.index'), icon: BookOpen, permission: 'academic.manage' },
@@ -51,6 +49,7 @@ export default function Authenticated({ header, children }: PropsWithChildren<{ 
             { label: 'Publication des notes', href: route('admin.grades.index'), active: route().current('admin.grades.*'), icon: ClipboardList, permission: 'grades.view' },
             { label: 'Paramètres', href: route('admin.settings.index'), active: route().current('admin.settings.*'), icon: Settings, permission: 'settings.manage' },
             ...(role === 'admin' ? [{ label: 'Périmètres académiques', href: route('admin.scopes.index'), active: route().current('admin.scopes.*'), icon: ShieldCheck }] : []),
+            ...(role === 'admin' ? [{ label: 'Responsables scolarité', href: route('admin.registrars.index'), active: route().current('admin.registrars.*'), icon: Users }] : []),
             { label: 'Récupération des comptes', href: route('admin.account-recovery.index'), active: route().current('admin.account-recovery.*'), icon: ShieldCheck, permission: 'settings.manage' },
         ].filter(item => !item.permission || canView(item.permission)) : []),
         ...(isStudent ? [
@@ -78,20 +77,19 @@ export default function Authenticated({ header, children }: PropsWithChildren<{ 
     const adminGroups = [
         { title: 'Vue générale', labels: ['Tableau de bord'] },
         { title: 'Organisation académique', labels: ['Structure académique', 'Années universitaires', 'Programmes et maquettes', 'Groupes pédagogiques'] },
-        { title: 'Scolarité', labels: ['Admissions', 'Étudiants', 'Service scolarité'] },
+        { title: 'Scolarité', labels: ['Admissions', 'Étudiants'] },
+        { title: 'Finance', labels: ['Frais et règlements', 'Consultation financière'] },
         { title: 'Enseignements', labels: ['Enseignants', 'Unités d’enseignement', 'Matières', 'Affectations enseignants'] },
         { title: 'Planning', labels: ['Emploi du temps', 'Salles', 'Séances planifiées'] },
         { title: 'Évaluations et résultats', labels: ['Publication des notes'] },
-        { title: 'Administration', labels: ['Paramètres', 'Périmètres académiques', 'Récupération des comptes'] },
+        { title: 'Administration', labels: ['Paramètres', 'Périmètres académiques', 'Responsables scolarité', 'Récupération des comptes'] },
     ].map(group => ({ ...group, items: navItems.filter(item => group.labels.includes(item.label)) }))
         .filter(group => group.items.length > 0);
     const activeGroup = adminGroups.find(group => group.items.some(item => item.active))?.title ?? 'Vue générale';
     const [expandedGroup, setExpandedGroup] = useState(activeGroup);
     const [teacherAssessmentsOpen, setTeacherAssessmentsOpen] = useState(route().current('teacher.assessments.*'));
     const [mobileNavOpen, setMobileNavOpen] = useState(false);
-    // Effet React : synchroniser l’état de l’écran avec ses dépendances et nettoyer les ressources temporaires.
     useEffect(() => setExpandedGroup(activeGroup), [activeGroup]);
-    // Effet React : synchroniser l’état de l’écran avec ses dépendances et nettoyer les ressources temporaires.
     useEffect(() => { if (route().current('teacher.assessments.*')) setTeacherAssessmentsOpen(true); }, [route().current('teacher.assessments.*')]);
 
     const hasContextualBack = [
@@ -110,7 +108,7 @@ export default function Authenticated({ header, children }: PropsWithChildren<{ 
         </Link>;
     };
 
-    const portalLabel = isAdmin ? 'Administration' : isTeacher ? 'Espace pédagogique' : isStudent ? 'Espace étudiant' : 'Espace parent';
+    const portalLabel = role === 'registrar' ? 'Espace scolarité' : isAdmin ? 'Administration' : isTeacher ? 'Espace pédagogique' : isStudent ? 'Espace étudiant' : 'Espace parent';
 
     return <>
         <FlashNotifications />
@@ -145,7 +143,13 @@ export default function Authenticated({ header, children }: PropsWithChildren<{ 
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-semibold text-blue-700" aria-hidden="true">{user.name.trim().charAt(0).toUpperCase()}</div>
                     <div className="min-w-0">
                         <p className="text-[10px] uppercase tracking-[0.16em] text-slate-500">Connecté</p>
-                        <p className="mt-1 truncate text-sm font-semibold text-slate-900">{user.name}</p>
+                        <p className="mt-1 flex min-w-0 items-center gap-1.5 truncate text-sm font-semibold text-slate-900">
+                            <VerifiedAccountBadge
+                                verified={isStudent ? page.props.auth.tuitionSettled : Boolean(user.email_verified_at)}
+                                label={isStudent ? 'Scolarité soldée' : undefined}
+                            />
+                            <span className="truncate">{user.name}</span>
+                        </p>
                         <p className="truncate text-xs text-slate-500">{user.email}</p>
                     </div>
                 </div>

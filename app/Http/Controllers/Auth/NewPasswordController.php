@@ -12,8 +12,12 @@ use Illuminate\Validation\Rules\Password as PasswordRule;
 use Inertia\Inertia;
 use Inertia\Response;
 
+/** Valide le jeton de réinitialisation et enregistre un nouveau mot de passe. */
 class NewPasswordController extends Controller
 {
+    /**
+     * Affiche le formulaire avec le jeton reçu et l’adresse courriel fournie dans la requête.
+     */
     public function create(Request $request, string $token): Response
     {
         $email = $request->query('email');
@@ -24,6 +28,9 @@ class NewPasswordController extends Controller
         ]);
     }
 
+    /**
+     * Réinitialise le mot de passe avec un jeton valide, confirme l’adresse et lève l’obligation de changement initial.
+     */
     public function store(Request $request): RedirectResponse
     {
         $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);

@@ -1,16 +1,17 @@
 <?php
-// Rôle du fichier : app/Services/SubjectEligibility.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Services;
 
 use App\Models\Curriculum;
 use App\Models\Subject;
 
-// Rôle de la classe : SubjectEligibility — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Détermine les programmes auxquels une matière peut être proposée pour une année universitaire. */
 class SubjectEligibility
 {
-    /** @return list<int|string> */
-    // Rôle de la méthode : programIds — effectue le traitement métier propre à programIds.
+    /**
+     * Retourne les identifiants de programmes pour lesquels la matière est admissible durant l’année demandée.
+     * @return list<int|string>
+     */
     public function programIds(Subject $subject, int $academicYearId): array
     {
         if (! $subject->courseUnit) {

@@ -18,6 +18,7 @@ class AdminDashboardTest extends TestCase
 {
     use RefreshDatabase;
 
+    // Vérifie que admin dashboard uses real academic counts and labeled student trend.
     public function test_admin_dashboard_uses_real_academic_counts_and_labeled_student_trend(): void
     {
         $admin = User::factory()->create([

@@ -1,13 +1,10 @@
-/* Rôle du fichier : resources/js/Pages/Admin/Students/Index.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
-/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import React from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import { Search, UserPlus, Pencil, Archive, Eye } from 'lucide-react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { useConfirm } from '@/Components/ConfirmProvider';
+import VerifiedAccountBadge from '@/Components/VerifiedAccountBadge';
 import StatusBadge from '@/Components/StatusBadge';
-
-// Contrat TypeScript : Student — décrire uniquement les champs réellement exploités par cet écran.
 interface Student {
     id: number;
     first_name: string;
@@ -15,14 +12,12 @@ interface Student {
     email: string;
     registration_number: string;
     status: string;
+    tuition_settled?: boolean;
     department?: { name: string; faculty?: { name: string } };
     enrollments?: Array<{ academic_year?: { name: string }; program?: { name: string } }>;
 }
-// Contrat TypeScript : Option — décrire uniquement les champs réellement exploités par cet écran.
 interface Option { id: number | string; name: string; faculty_id?: number; department_id?: number }
-// Contrat TypeScript : Paginator — décrire uniquement les champs réellement exploités par cet écran.
 interface Paginator<T> { data: T[]; links: Array<{ url: string | null; label: string; active: boolean }> }
-// Contrat TypeScript : Props — décrire uniquement les champs réellement exploités par cet écran.
 interface Props {
     students: Paginator<Student>;
     faculties: Option[];
@@ -31,8 +26,9 @@ interface Props {
     programs: Option[];
     filters: Record<string, string | undefined>;
 }
-
-// Rôle du composant : StudentsIndex — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
+/**
+ * Affiche l’écran qui permet d’inscrire, consulter, modifier et suivre les dossiers étudiants.
+ */
 export default function StudentsIndex({ students, faculties, departments, programs, academicYears, filters }: Props) {
     const [search, setSearch] = React.useState(filters.search ?? '');
     const confirm = useConfirm();
@@ -72,7 +68,7 @@ export default function StudentsIndex({ students, faculties, departments, progra
                 </form>
                 <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
                     <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead className="bg-slate-100 text-xs uppercase text-slate-600"><tr><th className="p-4">Étudiant</th><th className="p-4">Matricule</th><th className="p-4">Département</th><th className="p-4">Filière</th><th className="p-4">Année</th><th className="p-4">Statut</th><th className="p-4">Actions</th></tr></thead><tbody className="divide-y divide-slate-100">
-                        {students.data.length === 0 ? <tr><td colSpan={7} className="p-8 text-center text-slate-500">Aucun étudiant trouvé.</td></tr> : students.data.map((student) => <tr key={student.id} className="hover:bg-slate-50"><td className="p-4"><Link className="font-medium text-blue-700 hover:underline" href={route('admin.students.show', student.id)}>{student.first_name} {student.last_name}</Link><div className="text-xs text-slate-500">{student.email}</div></td><td className="p-4 font-mono text-xs">{student.registration_number}</td><td className="p-4">{student.department?.name ?? '—'}<div className="text-xs text-slate-500">{student.department?.faculty?.name}</div></td><td className="p-4">{student.enrollments?.[0]?.program?.name ?? '—'}</td><td className="p-4">{student.enrollments?.[0]?.academic_year?.name ?? '—'}</td><td className="p-4"><StatusBadge status={student.status as 'active' | 'pending' | 'suspended' | 'graduated' | 'archived'} /></td><td className="p-4"><div className="flex items-center gap-1"><Link href={route('admin.students.show', student.id)} title="Voir le dossier" className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"><Eye className="h-4 w-4" />Voir</Link><Link href={route('admin.students.edit', student.id)} title="Modifier le dossier" className="rounded-lg p-2 text-blue-700 hover:bg-blue-50"><Pencil className="h-4 w-4" /></Link>{student.status !== 'archived' && <button type="button" title="Archiver l’étudiant" onClick={async () => { if (await confirm({ title: 'Archiver cet étudiant ?', description: `Le dossier de ${student.first_name} ${student.last_name} sera archivé. Son historique académique sera conservé.`, confirmLabel: 'Archiver', tone: 'warning' })) router.delete(route('admin.students.destroy', student.id)); }} className="rounded-lg p-2 text-amber-700 hover:bg-amber-50"><Archive className="h-4 w-4" /></button>}</div></td></tr>)}
+                        {students.data.length === 0 ? <tr><td colSpan={7} className="p-8 text-center text-slate-500">Aucun étudiant trouvé.</td></tr> : students.data.map((student) => <tr key={student.id} className="hover:bg-slate-50"><td className="p-4"><Link className="inline-flex items-center gap-1.5 font-medium text-blue-700 hover:underline" href={route('admin.students.show', student.id)}><VerifiedAccountBadge verified={Boolean(student.tuition_settled)} label="Scolarité soldée" />{student.first_name} {student.last_name}</Link><div className="text-xs text-slate-500">{student.email}</div></td><td className="p-4 font-mono text-xs">{student.registration_number}</td><td className="p-4">{student.department?.name ?? '—'}<div className="text-xs text-slate-500">{student.department?.faculty?.name}</div></td><td className="p-4">{student.enrollments?.[0]?.program?.name ?? '—'}</td><td className="p-4">{student.enrollments?.[0]?.academic_year?.name ?? '—'}</td><td className="p-4"><StatusBadge status={student.status as 'active' | 'pending' | 'suspended' | 'graduated' | 'archived'} /></td><td className="p-4"><div className="flex items-center gap-1"><Link href={route('admin.students.show', student.id)} title="Voir le dossier" className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"><Eye className="h-4 w-4" />Voir</Link><Link href={route('admin.students.edit', student.id)} title="Modifier le dossier" className="rounded-lg p-2 text-blue-700 hover:bg-blue-50"><Pencil className="h-4 w-4" /></Link>{student.status !== 'archived' && <button type="button" title="Archiver l’étudiant" onClick={async () => { if (await confirm({ title: 'Archiver cet étudiant ?', description: `Le dossier de ${student.first_name} ${student.last_name} sera archivé. Son historique académique sera conservé.`, confirmLabel: 'Archiver', tone: 'warning' })) router.delete(route('admin.students.destroy', student.id)); }} className="rounded-lg p-2 text-amber-700 hover:bg-amber-50"><Archive className="h-4 w-4" /></button>}</div></td></tr>)}
                     </tbody></table></div>
                     <nav className="flex flex-wrap gap-2 border-t p-4" aria-label="Pagination">{students.links.map((link, index) => <button key={index} disabled={!link.url} onClick={() => link.url && router.visit(link.url)} className={`rounded border px-3 py-1 text-sm disabled:opacity-40 ${link.active ? 'bg-blue-600 text-white' : 'bg-white text-slate-700'}`} dangerouslySetInnerHTML={{ __html: link.label }} />)}</nav>
                 </div>

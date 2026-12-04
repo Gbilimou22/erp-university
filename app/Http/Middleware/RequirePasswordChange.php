@@ -1,5 +1,4 @@
 <?php
-// Rôle du fichier : app/Http/Middleware/RequirePasswordChange.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Http\Middleware;
 
@@ -7,10 +6,12 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-// Rôle de la classe : RequirePasswordChange — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Redirige les comptes concernés vers le changement obligatoire de mot de passe. */
 class RequirePasswordChange
 {
-    // Rôle de la méthode : handle — constitue le point d’entrée du traitement automatisé.
+    /**
+     * Redirige vers le changement obligatoire de mot de passe, sauf sur les routes nécessaires à ce parcours.
+     */
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();

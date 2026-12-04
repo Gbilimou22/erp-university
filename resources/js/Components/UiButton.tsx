@@ -13,6 +13,9 @@ const variants = {
     ghost: 'btn-ghost',
 };
 
+/**
+ * Centralise l’apparence des boutons selon leur variante et leur taille.
+ */
 export default function UiButton({
     variant = 'primary',
     icon,

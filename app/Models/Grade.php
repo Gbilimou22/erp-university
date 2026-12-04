@@ -1,5 +1,4 @@
 <?php
-// Rôle du fichier : app/Models/Grade.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Models;
 
@@ -7,7 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-// Rôle de la classe : Grade — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Stocke une note d’inscription et sa matière, son évaluation, son auteur et son état de publication. */
 class Grade extends Model
 {
     use HasFactory;
@@ -30,31 +29,41 @@ class Grade extends Model
         'published_at' => 'datetime',
     ];
 
-    // Rôle de la méthode : enrollment — effectue le traitement métier propre à enrollment.
+    /**
+     * Expose une relation plusieurs-vers-un entre ce modèle et Enrollment.
+     */
     public function enrollment(): BelongsTo
     {
         return $this->belongsTo(Enrollment::class);
     }
 
-    // Rôle de la méthode : subject — effectue le traitement métier propre à subject.
+    /**
+     * Expose une relation plusieurs-vers-un entre ce modèle et Subject.
+     */
     public function subject(): BelongsTo
     {
         return $this->belongsTo(Subject::class);
     }
 
-    // Rôle de la méthode : assessment — effectue le traitement métier propre à assessment.
+    /**
+     * Expose une relation plusieurs-vers-un entre ce modèle et Assessment.
+     */
     public function assessment(): BelongsTo
     {
         return $this->belongsTo(Assessment::class);
     }
 
-    // Rôle de la méthode : enteredBy — effectue le traitement métier propre à enteredBy.
+    /**
+     * Expose une relation plusieurs-vers-un entre ce modèle et User.
+     */
     public function enteredBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'entered_by');
     }
 
-    // Rôle de la méthode : publishedBy — effectue le traitement métier propre à publishedBy.
+    /**
+     * Expose une relation plusieurs-vers-un entre ce modèle et User.
+     */
     public function publishedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'published_by');

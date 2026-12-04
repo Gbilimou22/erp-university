@@ -1,5 +1,5 @@
 <?php
-// Rôle du fichier : tests/Feature/Auth/PasswordUpdateTest.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
+// Rôle du fichier : PasswordUpdateTest.php — configuration ou comportement maintenu.
 
 namespace Tests\Feature\Auth;
 
@@ -8,12 +8,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
-// Rôle de la classe : PasswordUpdateTest — encapsuler uniquement les responsabilités propres à ce domaine.
+// PasswordUpdateTest encapsule les responsabilités propres à ce composant.
 class PasswordUpdateTest extends TestCase
 {
     use RefreshDatabase;
 
-    // Rôle de la méthode : test_password_can_be_updated — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que password can be updated.
     public function test_password_can_be_updated(): void
     {
         $user = User::factory()->create();
@@ -34,7 +34,7 @@ class PasswordUpdateTest extends TestCase
         $this->assertTrue(Hash::check('new-password', $user->refresh()->password));
     }
 
-    // Rôle de la méthode : test_correct_password_must_be_provided_to_update_password — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que correct password must be provided to update password.
     public function test_correct_password_must_be_provided_to_update_password(): void
     {
         $user = User::factory()->create();

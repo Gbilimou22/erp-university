@@ -11,6 +11,7 @@ use App\Models\Faculty;
 use App\Models\Program;
 use App\Models\Student;
 use App\Models\User;
+use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -20,6 +21,7 @@ class StudentLifecycleTest extends TestCase
     use RefreshDatabase;
 
     /** @return array{User, Student, Enrollment, Program, AcademicYear, AcademicYear} */
+    // Fournit le traitement interne utilisé par ce scénario.
     private function context(): array
     {
         $admin = User::factory()->create(['role' => 'admin', 'is_active' => true, 'must_change_password' => false]);
@@ -37,11 +39,14 @@ class StudentLifecycleTest extends TestCase
         return [$admin, $student, $enrollment, $program, $oldYear, $newYear];
     }
 
-    public function test_admin_can_reenroll_student_and_generate_all_fees(): void
+    // Vérifie que registrar can reenroll student and generate all fees.
+    public function test_registrar_can_reenroll_student_and_generate_all_fees(): void
     {
         [$admin, $student, , $program, , $newYear] = $this->context();
+        $registrar = User::factory()->create(['role' => 'registrar', 'is_active' => true, 'must_change_password' => false]);
+        $this->seed(RolePermissionSeeder::class);
 
-        $this->actingAs($admin)->post(route('admin.students.re-enroll', $student), [
+        $this->actingAs($registrar)->post(route('admin.students.re-enroll', $student), [
             'academic_year_id' => $newYear->id,
             'program_id' => $program->id,
             'level' => 'L2',
@@ -54,6 +59,7 @@ class StudentLifecycleTest extends TestCase
         $this->assertDatabaseHas('student_status_events', ['student_id' => $student->id, 'enrollment_id' => $newEnrollment->id, 'event_type' => 're_enrollment']);
     }
 
+    // Vérifie que abandon cancels current enrollment and preserves event.
     public function test_abandon_cancels_current_enrollment_and_preserves_event(): void
     {
         [$admin, $student, $enrollment] = $this->context();
@@ -70,6 +76,7 @@ class StudentLifecycleTest extends TestCase
         $this->assertFalse((bool) $student->user()->value('is_active'));
     }
 
+    // Vérifie que admin can change program and view the event in history.
     public function test_admin_can_change_program_and_view_the_event_in_history(): void
     {
         [$admin, $student, $enrollment] = $this->context();
@@ -89,6 +96,7 @@ class StudentLifecycleTest extends TestCase
         $this->assertDatabaseHas('student_status_events', ['student_id' => $student->id, 'enrollment_id' => $enrollment->id, 'event_type' => 'transfer', 'to_value' => 'LIC-TARGET']);
     }
 
+    // Vérifie que student file exposes lifecycle actions data.
     public function test_student_file_exposes_lifecycle_actions_data(): void
     {
         [$admin, $student] = $this->context();

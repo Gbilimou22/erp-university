@@ -1,12 +1,11 @@
-/* Rôle du fichier : resources/js/Pages/Admin/Teachers/Create.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
-/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import React from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import BackButton from '@/Components/BackButton';
 import { UserPlus } from 'lucide-react';
-
-// Rôle du composant : CreateTeacher — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
+/**
+ * Affiche l’écran qui permet de gérer les enseignants, leurs salles, entrées et emplois du temps.
+ */
 export default function CreateTeacher() {
     const form = useForm({ name: '', email: '' });
     const submit = (event: React.FormEvent) => {

@@ -1,11 +1,7 @@
-/* Rôle du fichier : resources/js/Pages/Admin/Settings/Index.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
-/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, useForm } from '@inertiajs/react';
 import { FormEvent, useEffect, useState } from 'react';
 import { Building2, FileCheck2, Plus, Save, Trash2, Wallet } from 'lucide-react';
-
-// Contrat TypeScript : AcademicYear — décrire uniquement les champs réellement exploités par cet écran.
 type AcademicYear = {
     id: number;
     name: string;
@@ -13,8 +9,6 @@ type AcademicYear = {
     end_date: string;
     is_current: boolean;
 };
-
-// Contrat TypeScript : FeeSchedule — décrire uniquement les champs réellement exploités par cet écran.
 type FeeSchedule = {
     id: number;
     academic_year_id: number;
@@ -26,9 +20,9 @@ type FeeSchedule = {
     tuition_installment_2_due_date: string;
     tuition_installment_3_amount: string;
     tuition_installment_3_due_date: string;
+    full_payment_discount_type?: 'percentage' | 'fixed';
+    full_payment_discount_value?: string;
 };
-
-// Contrat TypeScript : Department — décrire uniquement les champs réellement exploités par cet écran.
 type Department = {
     id: number;
     code: string;
@@ -36,8 +30,6 @@ type Department = {
     faculty: { name: string };
     fee_schedules: FeeSchedule[];
 };
-
-// Contrat TypeScript : PlatformSettings — décrire uniquement les champs réellement exploités par cet écran.
 type PlatformSettings = {
     platform_name?: string;
     contact_email?: string;
@@ -49,8 +41,6 @@ type PlatformSettings = {
     emblem_url?: string | null;
     admission_required_documents?: string[];
 };
-
-// Contrat TypeScript : Props — décrire uniquement les champs réellement exploités par cet écran.
 type Props = {
     platformSettings: PlatformSettings;
     departments: Department[];
@@ -62,8 +52,9 @@ type Props = {
 };
 
 const fieldClass = 'mt-1 w-full rounded-lg border-slate-300 text-sm focus:border-indigo-500 focus:ring-indigo-500';
-
-// Rôle du composant : ScheduleEditor — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
+/**
+ * Permet de modifier les échéances du barème selon l’année académique sélectionnée.
+ */
 function ScheduleEditor({
     department,
     academicYear,
@@ -83,7 +74,21 @@ function ScheduleEditor({
         tuition_installment_2_due_date: schedule?.tuition_installment_2_due_date ?? '',
         tuition_installment_3_amount: schedule?.tuition_installment_3_amount ?? '',
         tuition_installment_3_due_date: schedule?.tuition_installment_3_due_date ?? '',
+        full_payment_discount_type: schedule?.full_payment_discount_type ?? 'percentage',
+        full_payment_discount_value: schedule?.full_payment_discount_value ?? '0',
     });
+
+    const totalTuition = [
+        data.tuition_installment_1_amount,
+        data.tuition_installment_2_amount,
+        data.tuition_installment_3_amount,
+    ].reduce((sum, val) => sum + (Number(val) || 0), 0);
+
+    const configuredDiscountValue = Math.max(0, Number(data.full_payment_discount_value) || 0);
+    const previewDiscount = data.full_payment_discount_type === 'percentage'
+        ? Math.min(totalTuition, (totalTuition * Math.min(100, configuredDiscountValue)) / 100)
+        : Math.min(totalTuition, configuredDiscountValue);
+    const previewNet = Math.max(0, totalTuition - previewDiscount);
 
     const submit = (event: FormEvent) => {
         event.preventDefault();
@@ -151,6 +156,58 @@ function ScheduleEditor({
                         </div>
                     );
                 })}
+                <div className="min-w-0 space-y-3 rounded-xl border border-indigo-100 bg-indigo-50/50 p-4 sm:col-span-2">
+                    <div>
+                        <h4 className="font-semibold text-slate-800">Option paiement en une fois — Remise barème</h4>
+                        <p className="mt-0.5 text-xs text-slate-600">
+                            Remise proposée uniquement lors du règlement de la totalité de la scolarité sans paiement par tranches (laisser à 0 pour désactiver).
+                        </p>
+                    </div>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                        <label className="block text-sm font-medium text-slate-700">
+                            Type de remise
+                            <select
+                                value={data.full_payment_discount_type}
+                                onChange={event => setData('full_payment_discount_type', event.target.value as 'percentage' | 'fixed')}
+                                className={fieldClass}
+                            >
+                                <option value="percentage">Pourcentage (%)</option>
+                                <option value="fixed">Montant fixe</option>
+                            </select>
+                            {errors.full_payment_discount_type && <span className="mt-1 block text-xs text-red-600">{errors.full_payment_discount_type}</span>}
+                        </label>
+                        <label className="block text-sm font-medium text-slate-700">
+                            {data.full_payment_discount_type === 'percentage' ? 'Taux de remise (%)' : 'Montant de la remise'}
+                            <input
+                                type="number"
+                                min="0"
+                                max={data.full_payment_discount_type === 'percentage' ? 100 : undefined}
+                                step="0.01"
+                                value={data.full_payment_discount_value}
+                                onChange={event => setData('full_payment_discount_value', event.target.value)}
+                                className={fieldClass}
+                            />
+                            {errors.full_payment_discount_value && <span className="mt-1 block text-xs text-red-600">{errors.full_payment_discount_value}</span>}
+                        </label>
+                    </div>
+                    {totalTuition > 0 && (
+                        <p className="text-xs text-slate-700">
+                            Total scolarité (3 tranches) : <strong>{new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 }).format(totalTuition)}</strong>
+                            {previewDiscount > 0 && (
+                                <>
+                                    {' '}· Remise paiement intégral :{' '}
+                                    <strong className="text-indigo-700">
+                                        -{new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 }).format(previewDiscount)}
+                                    </strong>
+                                    {' '}· Net scolarité :{' '}
+                                    <strong className="text-emerald-700">
+                                        {new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 }).format(previewNet)}
+                                    </strong>
+                                </>
+                            )}
+                        </p>
+                    )}
+                </div>
             </div>
             <p className="break-words text-xs text-slate-500">Les échéances doivent être successives et comprises entre le {academicYear.start_date} et le {academicYear.end_date}. Les changements ne modifient pas les frais déjà créés pour les étudiants.</p>
             <button disabled={processing} className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-800 disabled:opacity-50 sm:w-auto">
@@ -160,8 +217,9 @@ function ScheduleEditor({
         </form>
     );
 }
-
-// Rôle du composant : SettingsIndex — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
+/**
+ * Affiche l’écran qui configure les paramètres de la plateforme et les barèmes financiers.
+ */
 export default function SettingsIndex({ platformSettings = {}, departments = [], academicYears = [], flash }: Props) {
     const currentYear = academicYears.find(year => year.is_current) ?? academicYears[0];
     const [departmentId, setDepartmentId] = useState(String(departments[0]?.id ?? ''));
@@ -181,8 +239,6 @@ export default function SettingsIndex({ platformSettings = {}, departments = [],
     const admissionRequirementsForm = useForm({
         admission_required_documents: platformSettings.admission_required_documents ?? [],
     });
-
-    // Effet React : synchroniser l’état de l’écran avec ses dépendances et nettoyer les ressources temporaires.
     useEffect(() => {
         setData({
             platform_name: platformSettings.platform_name ?? '',

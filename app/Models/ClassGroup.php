@@ -1,5 +1,4 @@
 <?php
-// Rôle du fichier : app/Models/ClassGroup.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Models;
 
@@ -8,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-// Rôle de la classe : ClassGroup — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Représente un groupe de classe associé à un programme et à une année universitaire. */
 class ClassGroup extends Model
 {
     use HasUuids;
@@ -25,25 +24,33 @@ class ClassGroup extends Model
         'capacity',
     ];
 
-    // Rôle de la méthode : casts — effectue le traitement métier propre à casts.
+    /**
+     * Déclare les conversions de types Eloquent configurées pour les attributs de ce modèle.
+     */
     protected function casts(): array
     {
         return ['level' => 'integer', 'capacity' => 'integer'];
     }
 
-    // Rôle de la méthode : program — effectue le traitement métier propre à program.
+    /**
+     * Expose une relation plusieurs-vers-un entre ce modèle et Program.
+     */
     public function program(): BelongsTo
     {
         return $this->belongsTo(Program::class);
     }
 
-    // Rôle de la méthode : academicYear — effectue le traitement métier propre à academicYear.
+    /**
+     * Expose une relation plusieurs-vers-un entre ce modèle et AcademicYear.
+     */
     public function academicYear(): BelongsTo
     {
         return $this->belongsTo(AcademicYear::class);
     }
 
-    // Rôle de la méthode : enrollments — effectue le traitement métier propre à enrollments.
+    /**
+     * Expose une relation un-à-plusieurs entre ce modèle et Enrollment.
+     */
     public function enrollments(): HasMany
     {
         return $this->hasMany(Enrollment::class, 'class_id');

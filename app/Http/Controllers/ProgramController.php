@@ -1,15 +1,16 @@
 <?php
-// Rôle du fichier : app/Http/Controllers/ProgramController.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 
-// Rôle de la classe : ProgramController — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Applique les règles applicatives propres à ProgramController. */
 class ProgramController extends Controller
 {
     //
-    // Rôle de la méthode : store — valide puis enregistre une nouvelle ressource.
+    /**
+     * Valide la requête puis crée les données métier associées à cette opération.
+     */
     public function store(Request $request)
     {
         $validated = $request->validate([

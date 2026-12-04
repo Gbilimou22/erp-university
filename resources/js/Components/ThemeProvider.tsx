@@ -11,6 +11,9 @@ type ThemeContextValue = {
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 const storageKey = 'university-erp-theme';
 
+/**
+ * Partage le thème clair ou sombre et conserve le choix de l’utilisateur.
+ */
 export function ThemeProvider({ children }: PropsWithChildren) {
     const [theme, setTheme] = useState<Theme>('light');
     const [ready, setReady] = useState(false);
@@ -72,6 +75,9 @@ export function ThemeProvider({ children }: PropsWithChildren) {
     );
 }
 
+/**
+ * Expose le thème courant et la fonction de changement pour les composants visuels.
+ */
 export function useTheme(): ThemeContextValue {
     const context = useContext(ThemeContext);
     if (!context) {

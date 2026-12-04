@@ -1,5 +1,5 @@
 <?php
-// Rôle du fichier : bootstrap/providers.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
+// Rôle du fichier : providers.php — configuration ou comportement maintenu.
 
 use App\Providers\AppServiceProvider;
 

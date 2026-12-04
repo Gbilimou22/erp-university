@@ -1,5 +1,5 @@
 <?php
-// Rôle du fichier : tests/Feature/Admin/ScopedStudentAccessTest.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
+// Rôle du fichier : ScopedStudentAccessTest.php — configuration ou comportement maintenu.
 
 namespace Tests\Feature\Admin;
 
@@ -15,12 +15,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Tests\TestCase;
 
-// Rôle de la classe : ScopedStudentAccessTest — encapsuler uniquement les responsabilités propres à ce domaine.
+// ScopedStudentAccessTest encapsule les responsabilités propres à ce composant.
 class ScopedStudentAccessTest extends TestCase
 {
     use RefreshDatabase;
 
-    // Rôle de la méthode : department — effectue le traitement métier propre à department.
+    // Fournit le traitement interne utilisé par ce scénario.
     private function department(string $code): Department
     {
         $campus = Campus::create(['code' => 'CAMP-' . $code, 'name' => 'Campus ' . $code]);
@@ -28,7 +28,7 @@ class ScopedStudentAccessTest extends TestCase
         return Department::create(['faculty_id' => $faculty->id, 'code' => 'D-' . $code, 'name' => 'Département ' . $code]);
     }
 
-    // Rôle de la méthode : studentInDepartment — effectue le traitement métier propre à studentInDepartment.
+    // Fournit le traitement interne utilisé par ce scénario.
     private function studentInDepartment(Department $department, string $email): Student
     {
         $user = User::factory()->create(['role' => 'student', 'email' => $email]);
@@ -46,7 +46,7 @@ class ScopedStudentAccessTest extends TestCase
         ]);
     }
 
-    // Rôle de la méthode : test_department_head_is_limited_to_assigned_department — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que department head is limited to assigned department.
     public function test_department_head_is_limited_to_assigned_department(): void
     {
         $departmentA = $this->department('A');
@@ -66,7 +66,7 @@ class ScopedStudentAccessTest extends TestCase
         $this->assertFalse(Gate::forUser($head)->allows('view', $studentB));
     }
 
-    // Rôle de la méthode : test_student_can_only_view_own_student_profile — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que student can only view own student profile.
     public function test_student_can_only_view_own_student_profile(): void
     {
         $department = $this->department('STUDENT');
@@ -77,7 +77,7 @@ class ScopedStudentAccessTest extends TestCase
         $this->assertFalse(Gate::forUser($studentA->user)->allows('view', $studentB));
     }
 
-    // Rôle de la méthode : test_administrator_has_global_student_access — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que administrator has global student access.
     public function test_administrator_has_global_student_access(): void
     {
         $department = $this->department('ADMIN');

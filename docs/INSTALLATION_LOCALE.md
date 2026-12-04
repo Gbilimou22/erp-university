@@ -48,15 +48,30 @@ npm install
 npm run build
 ```
 
-`CoherentDemoDataSeeder` renouvelle les dossiers synthétiques uniquement dans les environnements `local` et `testing`. Il remplace les anciennes données `DEMO-2026-*`, `UNIV-*`, `ETU20260001`, `enseignant.demo*` et les anciennes références `DEM-*`, puis crée 120 étudiants `UNI-2026-*` répartis sur les filières `LIC-*`, avec un département, une faculté, une année et un groupe correspondants. Chaque semestre des maquettes `LIC-*` totalise 30 crédits (cinq UE de 6 crédits). Les comptes étudiants et enseignants de démonstration ont des mots de passe aléatoires inconnus et exigent une réinitialisation explicite avant toute connexion de test.
+### Peupler la base pour un test rapide
+
+`php artisan migrate --seed` crée le compte administrateur, les permissions, la structure académique de départ et 120 étudiants de démonstration. La structure et l’année universitaire manquantes sont initialisées automatiquement sur une base vide.
+
+Pour ajouter le jeu de test étendu (1 000 enregistrements métiers répartis entre 20 facultés, départements et filières), exécute depuis le dossier du projet :
+
+```powershell
+php artisan db:seed --class=SyntheticErpDatasetSeeder
+php artisan db:seed --class=SyntheticAcademicStructureSeeder
+```
+
+Ces commandes sont réservées aux environnements `local` et `testing` et sont répétables sans créer de doublons. N’utilise pas le jeu de test étendu sur une base de production.
+
+Pour supprimer ces données de test tout en conservant la structure initiale et les autres données de la base :
+
+```powershell
+php artisan db:seed --class=ClearSyntheticErpDatasetSeeder
+```
+
+Le nettoyage est limité aux enregistrements du jeu de test étendu; il s’exécute dans une transaction et s’arrête si des données académiques dépendantes nécessitent une vérification. Il conserve les données de démonstration initiales et les autres données de la base. N’utilise pas `php artisan migrate:fresh` pour ce nettoyage : cette commande supprime toutes les tables et leurs données.
 
 À la création d’un compte étudiant ou enseignant, l’application envoie un lien de définition du mot de passe à l’adresse fournie. L’utilisateur choisit son mot de passe depuis ce lien ; cette action confirme qu’il a accès à la boîte mail. Le lien expire après 60 minutes (valeur `expire` de `config/auth.php`) et ne peut être utilisé qu’une seule fois. La même procédure est disponible depuis « Mot de passe oublié ? » et la réponse ne révèle pas si l’adresse correspond à un compte.
 
 En local, `.env` utilise `MAIL_MAILER=log` : aucun e-mail ne part réellement et le lien est écrit dans `storage/logs/laravel.log`. Pour envoyer des messages réels, configurez le transport du fournisseur choisi dans `.env` (`MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS` et `APP_URL`), puis exécutez `php artisan config:clear` ou reconstruisez le cache de configuration. Ne placez jamais les identifiants SMTP dans Git. Le portail parent est encore une maquette et ne possède pas de parcours de création de compte.
-
-Ce rafraîchissement supprime les notes, frais et paiements associés aux dossiers synthétiques ciblés. Il ne réinitialise pas le mot de passe administrateur et préserve les créneaux d’emploi du temps qui ne dépendent pas des anciennes matières/enseignants de démonstration. Ne pas l’exécuter sur une base contenant des données institutionnelles.
-
-Le seeder `DatabaseSeeder` appelle `CoherentDemoDataSeeder`, qui construit aussi la structure via `UniversityStructureSeeder`. Pour renouveler ultérieurement les données synthétiques en local, lancer explicitement `php artisan db:seed --class=CoherentDemoDataSeeder` ; cette opération remplace le jeu étudiant synthétique et les cours/UE/ECUE de démonstration.
 
 Le fichier `.env` est ignoré par Git. Il contient les paramètres locaux et la clé de chiffrement de l’application ; ne le partage pas.
 

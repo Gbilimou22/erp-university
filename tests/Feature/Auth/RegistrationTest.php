@@ -1,17 +1,17 @@
 <?php
-// Rôle du fichier : tests/Feature/Auth/RegistrationTest.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
+// Rôle du fichier : RegistrationTest.php — configuration ou comportement maintenu.
 
 namespace Tests\Feature\Auth;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-// Rôle de la classe : RegistrationTest — encapsuler uniquement les responsabilités propres à ce domaine.
+// RegistrationTest encapsule les responsabilités propres à ce composant.
 class RegistrationTest extends TestCase
 {
     use RefreshDatabase;
 
-    // Rôle de la méthode : test_registration_information_screen_can_be_rendered — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que registration information screen can be rendered.
     public function test_registration_information_screen_can_be_rendered(): void
     {
         $this->get('/register')
@@ -19,7 +19,7 @@ class RegistrationTest extends TestCase
             ->assertInertia(fn ($page) => $page->component('Auth/Register'));
     }
 
-    // Rôle de la méthode : test_guests_cannot_create_accounts_through_public_registration — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que guests cannot create accounts through public registration.
     public function test_guests_cannot_create_accounts_through_public_registration(): void
     {
         $response = $this->post('/register', [

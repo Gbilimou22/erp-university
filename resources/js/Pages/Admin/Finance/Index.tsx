@@ -1,81 +1,448 @@
-/* Rôle du fichier : resources/js/Pages/Admin/Finance/Index.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
-/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
+import {
+    EnrollmentSettlement,
+    FinanceFee,
+    FinancialSummary,
+    FullBalancePaymentEntry,
+    PaymentEntry,
+    PaymentHistoryList,
+    discountTypeLabels,
+    feeStatusStyles,
+    formatDueDate,
+    formatMoney,
+} from '@/Components/Finance/FeeOperations';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
+import { ArrowLeft, CheckCircle2, Download, RotateCcw, Search } from 'lucide-react';
 import { FormEvent, useState } from 'react';
-import { ArrowLeft, Banknote, Search } from 'lucide-react';
-
-// Contrat TypeScript : Payment — décrire uniquement les champs réellement exploités par cet écran.
-type Payment = { id: number; reference_number: string; amount: string | number; payment_method: string; paid_at: string };
-// Contrat TypeScript : Fee — décrire uniquement les champs réellement exploités par cet écran.
-type Fee = { id: number; title: string; fee_type: string; installment_number: number | null; amount: string | number; due_date: string | null; paid_amount: number; balance: number; computed_status: 'paid' | 'overdue' | 'partial' | 'due'; enrollment: { student: { registration_number: string; first_name: string; last_name: string; email: string }; academic_year: { name: string } }; payments: Payment[] };
-// Contrat TypeScript : Paginated — décrire uniquement les champs réellement exploités par cet écran.
 type Paginated<T> = { data: T[]; links: Array<{ url: string | null; label: string; active: boolean }> };
-const money = (value: number) => new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 }).format(value);
-const states = { paid: ['Soldé', 'bg-emerald-50 text-emerald-800'], overdue: ['En retard', 'bg-red-50 text-red-800'], partial: ['Partiel', 'bg-amber-50 text-amber-800'], due: ['À payer', 'bg-slate-100 text-slate-700'] } as const;
+type AcademicYearOption = { id: number; name: string; is_current: boolean };
+type ProgramOption = { id: string; code: string; name: string };
+type FinanceFilters = {
+    search?: string;
+    status?: string;
+    academic_year_id?: string;
+    fee_type?: string;
+    program_id?: string;
+};
 
-// Rôle du composant : formatDueDate — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
-function formatDueDate(value: string | null): string {
-    if (!value) return 'Non définie';
+type EnrollmentGroup = {
+    key: string;
+    student?: { id: number; registration_number: string; first_name: string; last_name: string; email: string };
+    academicYear?: string;
+    programCode?: string | null;
+    settlement?: EnrollmentSettlement | null;
+    fees: FinanceFee[];
+};
+/**
+ * Regroupe les frais par inscription afin d’afficher les soldes et opérations cohérents.
+ */
 
-    const datePart = value.slice(0, 10);
-    const date = new Date(`${datePart}T00:00:00Z`);
-    if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== datePart) return 'Date invalide';
+function groupFeesByEnrollment(fees: FinanceFee[]): EnrollmentGroup[] {
+    const groups: EnrollmentGroup[] = [];
+    const byKey = new Map<string, EnrollmentGroup>();
 
-    return new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeZone: 'UTC' }).format(date);
+    for (const fee of fees) {
+        const key = String(fee.enrollment_settlement?.enrollment_id ?? `fee-${fee.id}`);
+        let group = byKey.get(key);
+        if (!group) {
+            group = {
+                key,
+                student: fee.enrollment?.student,
+                academicYear: fee.enrollment?.academic_year.name,
+                programCode: fee.enrollment?.program?.code,
+                settlement: fee.enrollment_settlement,
+                fees: [],
+            };
+            byKey.set(key, group);
+            groups.push(group);
+        }
+        group.fees.push(fee);
+    }
+
+    return groups;
 }
+/**
+ * Présente les frais d’une inscription et les actions autorisées de paiement ou d’annulation.
+ */
+function FeeCard({ fee, canManagePayments }: { fee: FinanceFee; canManagePayments: boolean }) {
+    const discountAmount = Number(fee.discount_amount || 0);
+    const isSettled = Number(fee.balance) <= 0;
 
-// Rôle du composant : PaymentEntry — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
-function PaymentEntry({ fee }: { fee: Fee }) {
-    const [open, setOpen] = useState(false);
-    const { data, setData, post, processing, errors, reset } = useForm({ amount: '', payment_method: 'cash', reference_number: '' });
-    const submit = (event: FormEvent) => { event.preventDefault(); post(route('admin.finance.payments.store', fee.id), { onSuccess: () => { reset(); setOpen(false); } }); };
-    if (fee.balance <= 0) return <span className="text-sm font-semibold text-emerald-700">Échéance soldée</span>;
-    return <div>{!open ? <button onClick={() => setOpen(true)} className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-800"><Banknote className="h-4 w-4" />Enregistrer un paiement</button> : <form onSubmit={submit} className="grid gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:grid-cols-2">
-        <label className="text-xs font-medium text-slate-600">Montant (solde : {money(fee.balance)})<input required type="number" min="0.01" max={fee.balance} step="0.01" value={data.amount} onChange={e => setData('amount', e.target.value)} className="mt-1 w-full rounded-lg border-slate-300 text-sm" />{errors.amount && <span className="text-red-600">{errors.amount}</span>}</label>
-        <label className="text-xs font-medium text-slate-600">Mode de paiement<select value={data.payment_method} onChange={e => setData('payment_method', e.target.value)} className="mt-1 w-full rounded-lg border-slate-300 text-sm"><option value="cash">Espèces</option><option value="bank_transfer">Virement</option><option value="mobile_money">Mobile money</option><option value="card">Carte bancaire</option><option value="other">Autre</option></select></label>
-        <label className="text-xs font-medium text-slate-600 sm:col-span-2">Référence (facultative)<input value={data.reference_number} onChange={e => setData('reference_number', e.target.value)} className="mt-1 w-full rounded-lg border-slate-300 text-sm" /></label>
-        <div className="flex gap-2 sm:col-span-2"><button disabled={processing} className="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">{processing ? 'Enregistrement…' : 'Confirmer le règlement'}</button><button type="button" onClick={() => setOpen(false)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm">Annuler</button></div>
-    </form>}</div>;
-}
-
-// Rôle du composant : FeeCard — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
-function FeeCard({ fee }: { fee: Fee }) {
-    return <article className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-        <div>
-            <p className="font-semibold text-slate-900">{fee.enrollment.student.first_name} {fee.enrollment.student.last_name}</p>
-            <p className="text-xs text-slate-500">{fee.enrollment.student.registration_number} · {fee.enrollment.academic_year.name}</p>
-            <p className="mt-3 font-medium text-slate-800">{fee.title}</p>
-            {fee.installment_number && <p className="text-xs text-slate-500">Tranche {fee.installment_number} sur 3</p>}
-        </div>
-        <dl className="grid grid-cols-2 gap-3 text-sm">
-            <div><dt className="text-xs text-slate-500">Date limite</dt><dd className="mt-1 font-medium">{formatDueDate(fee.due_date)}</dd></div>
-            <div><dt className="text-xs text-slate-500">Montant dû</dt><dd className="mt-1 font-medium">{money(Number(fee.amount))}</dd></div>
-            <div><dt className="text-xs text-slate-500">Déjà payé</dt><dd className="mt-1 font-medium text-emerald-700">{money(fee.paid_amount)}</dd></div>
-            <div><dt className="text-xs text-slate-500">Solde restant</dt><dd className="mt-1 font-bold">{money(fee.balance)} <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${states[fee.computed_status][1]}`}>{states[fee.computed_status][0]}</span></dd></div>
-        </dl>
-        <div className="border-t border-slate-100 pt-3">
-            <PaymentEntry fee={fee} />
-            {fee.payments.length > 0 && <details className="mt-2"><summary className="cursor-pointer text-xs font-semibold text-blue-700">{fee.payments.length} règlement(s) enregistré(s)</summary><ul className="mt-2 space-y-1 text-xs text-slate-600">{fee.payments.map(payment => <li key={payment.id}>{money(Number(payment.amount))} · {payment.reference_number}</li>)}</ul></details>}
-        </div>
-    </article>;
-}
-
-// Rôle du composant : FinanceAdminIndex — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
-export default function FinanceAdminIndex({ fees, filters }: { fees: Paginated<Fee>; filters: { search?: string } }) {
-    const [search, setSearch] = useState(filters.search ?? '');
-    return <AuthenticatedLayout header={<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><p className="text-xs font-semibold tracking-widest text-blue-700 uppercase">Administration · Service scolarité</p><h1 className="mt-1 text-2xl font-bold text-slate-900">Frais et règlements</h1><p className="mt-1 text-sm text-slate-500">Suivez les frais d’inscription et les trois échéances de scolarité.</p></div><Link href={route('admin.students.index')} className="inline-flex self-start shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 sm:self-auto"><ArrowLeft className="h-4 w-4" />Étudiants</Link></div>}>
-        <Head title="Service scolarité" />
-        <main className="min-h-screen bg-slate-50 p-4 sm:p-7"><div className="mx-auto max-w-7xl space-y-5">
-            <section className="rounded-2xl bg-gradient-to-r from-slate-950 to-blue-800 p-6 text-white"><h2 className="text-xl font-bold">Suivi des échéances</h2><p className="mt-1 max-w-3xl text-sm text-blue-100">Les frais sont créés à l’inscription. Enregistrez ici chaque règlement reçu; les retards sont signalés dès le lendemain de la date limite et les paiements sont plafonnés au solde dû.</p></section>
-            <form onSubmit={e => { e.preventDefault(); router.get(route('admin.finance.index'), { search }, { preserveState: true }); }} className="flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row"><div className="relative min-w-0 flex-1"><Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Rechercher un étudiant ou un matricule" className="w-full rounded-lg border-slate-300 pl-9" /></div><button className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white">Rechercher</button></form>
-        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div className="space-y-3 p-3 md:hidden">
-                {fees.data.length === 0 ? <p className="p-6 text-center text-sm text-slate-500">Aucun frais à afficher.</p> : fees.data.map(fee => <FeeCard key={fee.id} fee={fee} />)}
+    return (
+        <article className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+            <div>
+                <p className="font-medium text-slate-800">{fee.title}</p>
+                {fee.installment_number && <p className="text-xs text-slate-500">Tranche {fee.installment_number} sur 3</p>}
+                {discountAmount > 0 && (
+                    <p className="mt-1 text-xs text-indigo-700">
+                        {discountTypeLabels[fee.discount_type ?? 'discount'] ?? 'Remise'} : -{formatMoney(discountAmount)}
+                        {fee.discount_reason ? ` (${fee.discount_reason})` : ''}
+                    </p>
+                )}
             </div>
-            <div className="hidden overflow-x-auto md:block"><table className="w-full min-w-[1000px] text-left text-sm"><thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="p-4">Étudiant</th><th className="p-4">Frais / échéance</th><th className="p-4">Date limite</th><th className="p-4">Montant dû</th><th className="p-4">Payé</th><th className="p-4">Solde / état</th><th className="p-4">Règlement</th></tr></thead><tbody className="divide-y divide-slate-100">{fees.data.length === 0 ? <tr><td colSpan={7} className="p-10 text-center text-slate-500">Aucun frais à afficher.</td></tr> : fees.data.map(fee => <tr key={fee.id} className="align-top hover:bg-slate-50"><td className="p-4"><p className="font-semibold text-slate-900">{fee.enrollment.student.first_name} {fee.enrollment.student.last_name}</p><p className="text-xs text-slate-500">{fee.enrollment.student.registration_number} · {fee.enrollment.academic_year.name}</p></td><td className="p-4"><p className="font-medium text-slate-800">{fee.title}</p>{fee.installment_number && <p className="text-xs text-slate-500">Tranche {fee.installment_number} sur 3</p>}</td><td className="p-4">{formatDueDate(fee.due_date)}</td><td className="p-4">{money(Number(fee.amount))}</td><td className="p-4 text-emerald-700">{money(fee.paid_amount)}</td><td className="p-4"><p className="font-bold">{money(fee.balance)}</p><span className={`mt-1 inline-flex rounded-full px-2 py-1 text-xs font-semibold ${states[fee.computed_status][1]}`}>{states[fee.computed_status][0]}</span></td><td className="p-4"><PaymentEntry fee={fee} />{fee.payments.length > 0 && <details className="mt-2"><summary className="cursor-pointer text-xs font-semibold text-blue-700">{fee.payments.length} règlement(s) enregistré(s)</summary><ul className="mt-2 space-y-1 text-xs text-slate-600">{fee.payments.map(p => <li key={p.id}>{money(Number(p.amount))} · {p.reference_number}</li>)}</ul></details>}</td></tr>)}</tbody></table></div>
-            <div className="flex flex-wrap gap-2 border-t border-slate-100 p-4">{fees.links.map((link, index) => <button key={index} disabled={!link.url} onClick={() => link.url && router.visit(link.url)} className={`rounded-lg px-3 py-1.5 text-sm ${link.active ? 'bg-blue-700 text-white' : 'border border-slate-200 text-slate-600'} disabled:opacity-40`}>{link.label.replace('&laquo;', '«').replace('&raquo;', '»')}</button>)}</div>
-        </section>
-        </div></main>
-    </AuthenticatedLayout>;
+            <dl className="grid grid-cols-2 gap-3 text-sm">
+                <div>
+                    <dt className="text-xs text-slate-500">Date limite</dt>
+                    <dd className="mt-1 font-medium">{formatDueDate(fee.due_date)}</dd>
+                </div>
+                <div>
+                    <dt className="text-xs text-slate-500">Montant net dû</dt>
+                    <dd className="mt-1 font-medium">
+                        {formatMoney(fee.net_amount)}
+                        {discountAmount > 0 && <span className="ml-1 text-xs text-slate-400 line-through">{formatMoney(fee.amount)}</span>}
+                    </dd>
+                </div>
+                <div>
+                    <dt className="text-xs text-slate-500">Déjà payé</dt>
+                    <dd className="mt-1 font-medium text-emerald-700">{formatMoney(fee.paid_amount)}</dd>
+                </div>
+                <div>
+                    <dt className="text-xs text-slate-500">Solde restant</dt>
+                    <dd className="mt-1 font-bold">
+                        {formatMoney(fee.balance)}{' '}
+                        <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${feeStatusStyles[fee.computed_status][1]}`}>
+                            {feeStatusStyles[fee.computed_status][0]}
+                        </span>
+                    </dd>
+                </div>
+            </dl>
+            <div className="border-t border-slate-100 pt-3">
+                {isSettled ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        Échéance soldée
+                    </span>
+                ) : canManagePayments ? (
+                    <PaymentEntry fee={fee} />
+                ) : (
+                    <span className="text-sm text-slate-500">Consultation uniquement</span>
+                )}
+                <PaymentHistoryList payments={fee.payments} canManagePayments={canManagePayments} />
+            </div>
+        </article>
+    );
+}
+/**
+ * Affiche l’écran qui présente les opérations financières, paiements, soldes et reçus.
+ */
+export default function FinanceAdminIndex({
+    fees,
+    summary,
+    filters,
+    academicYears = [],
+    programs = [],
+    canManagePayments,
+}: {
+    fees: Paginated<FinanceFee>;
+    summary?: FinancialSummary;
+    filters: FinanceFilters;
+    academicYears?: AcademicYearOption[];
+    programs?: ProgramOption[];
+    canManagePayments: boolean;
+}) {
+    const [search, setSearch] = useState(filters.search ?? '');
+    const [status, setStatus] = useState(filters.status ?? '');
+    const [academicYearId, setAcademicYearId] = useState(filters.academic_year_id ?? '');
+    const [feeType, setFeeType] = useState(filters.fee_type ?? '');
+    const [programId, setProgramId] = useState(filters.program_id ?? '');
+
+    const buildQueryParams = () => {
+        const params: Record<string, string> = {};
+        if (search.trim()) params.search = search.trim();
+        if (status) params.status = status;
+        if (academicYearId) params.academic_year_id = academicYearId;
+        if (feeType) params.fee_type = feeType;
+        if (programId) params.program_id = programId;
+        return params;
+    };
+
+    const applyFilters = (event: FormEvent) => {
+        event.preventDefault();
+        router.get(route('admin.finance.index'), buildQueryParams(), { preserveState: true });
+    };
+
+    const resetFilters = () => {
+        setSearch('');
+        setStatus('');
+        setAcademicYearId('');
+        setFeeType('');
+        setProgramId('');
+        router.get(route('admin.finance.index'));
+    };
+
+    const exportUrl = route('admin.finance.export', buildQueryParams());
+    const enrollmentGroups = groupFeesByEnrollment(fees.data);
+
+    return (
+        <AuthenticatedLayout
+            header={
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0">
+                        <p className="text-xs font-semibold tracking-widest text-blue-700 uppercase">
+                            Administration · {canManagePayments ? 'Finance et scolarité' : 'Consultation financière'}
+                        </p>
+                        <h1 className="mt-1 text-2xl font-bold text-slate-900">Frais et règlements</h1>
+                        <p className="mt-1 text-sm text-slate-500">Suivez les frais d’inscription, les échéances, les remises et les reçus.</p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <a
+                            href={exportUrl}
+                            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                        >
+                            <Download className="h-4 w-4" />
+                            Exporter CSV
+                        </a>
+                        <Link
+                            href={route('admin.students.index')}
+                            className="inline-flex self-start shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 sm:self-auto"
+                        >
+                            <ArrowLeft className="h-4 w-4" />
+                            Étudiants
+                        </Link>
+                    </div>
+                </div>
+            }
+        >
+            <Head title="Frais et règlements" />
+            <main className="min-h-screen bg-slate-50 p-4 sm:p-7">
+                <div className="mx-auto max-w-7xl space-y-5">
+                    <section className="rounded-2xl bg-gradient-to-r from-slate-950 to-blue-800 p-6 text-white">
+                        <h2 className="text-xl font-bold">Suivi des échéances et encaissements</h2>
+                        <p className="mt-1 max-w-3xl text-sm text-blue-100">
+                            {canManagePayments
+                                ? 'Les frais sont créés à l’inscription et à la réinscription. Enregistrez les paiements, appliquez les remises ou bourses, éditez les reçus numérotés et tracez toute annulation ou remboursement.'
+                                : 'Consultez les frais, les soldes, les remises et les reçus enregistrés. Votre rôle ne permet pas de modifier les règlements.'}
+                        </p>
+                    </section>
+
+                    {summary && (
+                        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Synthèse financière">
+                            <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                                <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Montant net attendu</p>
+                                <p className="mt-2 text-2xl font-bold text-slate-900">{formatMoney(summary.total_net_amount)}</p>
+                                <p className="mt-1 text-xs text-slate-500">
+                                    {summary.fees_count} échéance(s)
+                                    {summary.total_discount_amount > 0 ? ` · ${formatMoney(summary.total_discount_amount)} de remises` : ''}
+                                </p>
+                            </article>
+                            <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                                <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Total encaissé</p>
+                                <p className="mt-2 text-2xl font-bold text-emerald-700">{formatMoney(summary.total_paid_amount)}</p>
+                                <p className="mt-1 text-xs text-slate-500">Paiements confirmés</p>
+                            </article>
+                            <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                                <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Solde restant</p>
+                                <p className="mt-2 text-2xl font-bold text-slate-900">{formatMoney(summary.total_balance)}</p>
+                                <p className="mt-1 text-xs text-slate-500">Reste à recouvrer sur la sélection</p>
+                            </article>
+                            <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                                <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Échéances en retard</p>
+                                <p className={`mt-2 text-2xl font-bold ${summary.overdue_count > 0 ? 'text-red-700' : 'text-slate-900'}`}>
+                                    {summary.overdue_count}
+                                </p>
+                                <p className="mt-1 text-xs text-slate-500">Montant en retard : {formatMoney(summary.overdue_balance)}</p>
+                            </article>
+                        </section>
+                    )}
+
+                    <form onSubmit={applyFilters} className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-6">
+                        <div className="relative min-w-0 sm:col-span-2">
+                            <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+                            <input
+                                value={search}
+                                onChange={e => setSearch(e.target.value)}
+                                placeholder="Étudiant, matricule, référence ou n° de reçu"
+                                className="w-full rounded-lg border-slate-300 pl-9 text-sm"
+                            />
+                        </div>
+                        <select value={status} onChange={e => setStatus(e.target.value)} className="rounded-lg border-slate-300 text-sm" aria-label="Filtrer par statut">
+                            <option value="">Tous les statuts</option>
+                            <option value="due">À payer</option>
+                            <option value="partial">Partiel</option>
+                            <option value="overdue">En retard</option>
+                            <option value="paid">Soldé</option>
+                        </select>
+                        <select value={academicYearId} onChange={e => setAcademicYearId(e.target.value)} className="rounded-lg border-slate-300 text-sm" aria-label="Filtrer par année universitaire">
+                            <option value="">Toutes les années</option>
+                            {academicYears.map(year => (
+                                <option key={year.id} value={year.id}>
+                                    {year.name}
+                                    {year.is_current ? ' (en cours)' : ''}
+                                </option>
+                            ))}
+                        </select>
+                        <select value={feeType} onChange={e => setFeeType(e.target.value)} className="rounded-lg border-slate-300 text-sm" aria-label="Filtrer par type de frais">
+                            <option value="">Tous les types</option>
+                            <option value="registration">Inscription / réinscription</option>
+                            <option value="tuition">Scolarité</option>
+                            <option value="other">Autre</option>
+                        </select>
+                        <select value={programId} onChange={e => setProgramId(e.target.value)} className="rounded-lg border-slate-300 text-sm" aria-label="Filtrer par filière">
+                            <option value="">Toutes les filières</option>
+                            {programs.map(program => (
+                                <option key={program.id} value={program.id}>
+                                    {program.code} — {program.name}
+                                </option>
+                            ))}
+                        </select>
+                        <div className="flex flex-wrap gap-2 sm:col-span-2 lg:col-span-6">
+                            <button className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800">
+                                Filtrer
+                            </button>
+                            <button
+                                type="button"
+                                onClick={resetFilters}
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
+                            >
+                                <RotateCcw className="h-4 w-4" />
+                                Réinitialiser
+                            </button>
+                        </div>
+                    </form>
+
+                    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                        {enrollmentGroups.length === 0 ? (
+                            <p className="p-10 text-center text-sm text-slate-500">Aucun frais à afficher.</p>
+                        ) : (
+                            <div className="divide-y divide-slate-200">
+                                {enrollmentGroups.map(group => {
+                                    const settlement = group.settlement;
+                                    const allPaid = Boolean(settlement?.all_paid);
+
+                                    return (
+                                        <div key={group.key} className="bg-white">
+                                            <header className="flex flex-col gap-3 border-b border-slate-100 bg-slate-50/90 px-4 py-4 sm:flex-row sm:items-start sm:justify-between">
+                                                <div className="min-w-0">
+                                                    {group.student && (
+                                                        <div className="flex flex-wrap items-center gap-2">
+                                                            <Link
+                                                                href={route('admin.students.show', group.student.id)}
+                                                                className="text-base font-bold text-slate-900 hover:text-blue-700 hover:underline"
+                                                            >
+                                                                {group.student.first_name} {group.student.last_name}
+                                                            </Link>
+                                                            <span className="rounded-md bg-white px-2 py-0.5 font-mono text-xs text-slate-600 ring-1 ring-slate-200">
+                                                                {group.student.registration_number}
+                                                            </span>
+                                                            {allPaid && (
+                                                                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
+                                                                    <CheckCircle2 className="h-3.5 w-3.5" />
+                                                                    Tout payé · Scolarité soldée
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                    )}
+                                                    <p className="mt-1 text-xs text-slate-500">
+                                                        {group.academicYear ?? '—'}
+                                                        {group.programCode ? ` · ${group.programCode}` : ''}
+                                                        {settlement ? (
+                                                            <>
+                                                                {' · '}Net inscription : <strong>{formatMoney(settlement.enrollment_net_amount ?? 0)}</strong>
+                                                                {' · '}Payé : <strong className="text-emerald-700">{formatMoney(settlement.enrollment_paid_amount ?? 0)}</strong>
+                                                                {' · '}Solde : <strong>{formatMoney(settlement.total_remaining_amount)}</strong>
+                                                            </>
+                                                        ) : null}
+                                                    </p>
+                                                </div>
+                                                {!allPaid && canManagePayments && settlement && (
+                                                    <div className="shrink-0 sm:max-w-md">
+                                                        <FullBalancePaymentEntry settlement={settlement} />
+                                                    </div>
+                                                )}
+                                            </header>
+
+                                            <div className="space-y-3 p-3 md:hidden">
+                                                {group.fees.map(fee => (
+                                                    <FeeCard key={fee.id} fee={fee} canManagePayments={canManagePayments} />
+                                                ))}
+                                            </div>
+
+                                            <div className="hidden overflow-x-auto md:block">
+                                                <table className="w-full min-w-[960px] text-left text-sm">
+                                                    <thead className="bg-white text-xs uppercase tracking-wide text-slate-400">
+                                                        <tr className="border-b border-slate-100">
+                                                            <th className="px-4 py-2.5">Frais / échéance</th>
+                                                            <th className="px-4 py-2.5">Date limite</th>
+                                                            <th className="px-4 py-2.5">Montant net</th>
+                                                            <th className="px-4 py-2.5">Payé</th>
+                                                            <th className="px-4 py-2.5">Solde / état</th>
+                                                            <th className="px-4 py-2.5">Opérations et reçus</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody className="divide-y divide-slate-100">
+                                                        {group.fees.map(fee => {
+                                                            const discountAmount = Number(fee.discount_amount || 0);
+                                                            const isSettled = Number(fee.balance) <= 0;
+
+                                                            return (
+                                                                <tr key={fee.id} className="align-top hover:bg-slate-50/70">
+                                                                    <td className="p-4">
+                                                                        <p className="font-medium text-slate-800">{fee.title}</p>
+                                                                        {fee.installment_number && (
+                                                                            <p className="text-xs text-slate-500">Tranche {fee.installment_number} sur 3</p>
+                                                                        )}
+                                                                        {discountAmount > 0 && (
+                                                                            <p className="mt-1 text-xs text-indigo-700">
+                                                                                {discountTypeLabels[fee.discount_type ?? 'discount'] ?? 'Remise'} : -{formatMoney(discountAmount)}
+                                                                                {fee.discount_reason ? ` — ${fee.discount_reason}` : ''}
+                                                                            </p>
+                                                                        )}
+                                                                    </td>
+                                                                    <td className="p-4">{formatDueDate(fee.due_date)}</td>
+                                                                    <td className="p-4">
+                                                                        <p className="font-medium text-slate-900">{formatMoney(fee.net_amount)}</p>
+                                                                        {discountAmount > 0 && (
+                                                                            <p className="text-xs text-slate-400 line-through">{formatMoney(fee.amount)}</p>
+                                                                        )}
+                                                                    </td>
+                                                                    <td className="p-4 font-medium text-emerald-700">{formatMoney(fee.paid_amount)}</td>
+                                                                    <td className="p-4">
+                                                                        <p className="font-bold">{formatMoney(fee.balance)}</p>
+                                                                        <span
+                                                                            className={`mt-1 inline-flex rounded-full px-2 py-1 text-xs font-semibold ${feeStatusStyles[fee.computed_status][1]}`}
+                                                                        >
+                                                                            {feeStatusStyles[fee.computed_status][0]}
+                                                                        </span>
+                                                                    </td>
+                                                                    <td className="p-4">
+                                                                        {isSettled ? (
+                                                                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+                                                                                <CheckCircle2 className="h-3.5 w-3.5" />
+                                                                                Échéance soldée
+                                                                            </span>
+                                                                        ) : canManagePayments ? (
+                                                                            <PaymentEntry fee={fee} />
+                                                                        ) : (
+                                                                            <span className="text-sm text-slate-500">Consultation uniquement</span>
+                                                                        )}
+                                                                        <PaymentHistoryList payments={fee.payments} canManagePayments={canManagePayments} />
+                                                                    </td>
+                                                                </tr>
+                                                            );
+                                                        })}
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        )}
+                        <div className="flex flex-wrap gap-2 border-t border-slate-100 p-4">
+                            {fees.links.map((link, index) => (
+                                <button
+                                    key={index}
+                                    disabled={!link.url}
+                                    onClick={() => link.url && router.visit(link.url)}
+                                    className={`rounded-lg px-3 py-1.5 text-sm ${link.active ? 'bg-blue-700 text-white' : 'border border-slate-200 text-slate-600'} disabled:opacity-40`}
+                                >
+                                    {link.label.replace('&laquo;', '«').replace('&raquo;', '»')}
+                                </button>
+                            ))}
+                        </div>
+                    </section>
+                </div>
+            </main>
+        </AuthenticatedLayout>
+    );
 }

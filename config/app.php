@@ -1,5 +1,5 @@
 <?php
-// Rôle du fichier : config/app.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
+// Rôle du fichier : app.php — configuration ou comportement maintenu.
 
 return [
 
