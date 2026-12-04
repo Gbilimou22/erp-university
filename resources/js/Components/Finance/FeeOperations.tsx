@@ -149,6 +149,19 @@ export function formatDateTime(value: string | null | undefined): string {
 }
 
 /**
+ * Crée une clé UUID cryptographiquement aléatoire pour rendre un envoi rejouable sans doublon.
+ */
+function createIdempotencyKey(): string {
+    const bytes = new Uint8Array(16);
+    window.crypto.getRandomValues(bytes);
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+
+    return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
+/**
  * Permet d’enregistrer un paiement pour une échéance avec méthode et référence.
  */
 export function PaymentEntry({ fee }: { fee: FinanceFee }) {
@@ -158,6 +171,7 @@ export function PaymentEntry({ fee }: { fee: FinanceFee }) {
         amount: '',
         payment_method: 'cash',
         reference_number: '',
+        idempotency_key: '',
     });
 
     const submit = (event: FormEvent) => {
@@ -185,7 +199,10 @@ export function PaymentEntry({ fee }: { fee: FinanceFee }) {
             {!open ? (
                 <button
                     type="button"
-                    onClick={() => setOpen(true)}
+                    onClick={() => {
+                        setData('idempotency_key', createIdempotencyKey());
+                        setOpen(true);
+                    }}
                     className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-800"
                 >
                     <Banknote className="h-4 w-4" />
@@ -193,6 +210,8 @@ export function PaymentEntry({ fee }: { fee: FinanceFee }) {
                 </button>
             ) : (
                 <form onSubmit={submit} className="grid gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:grid-cols-2">
+                    <input type="hidden" name="idempotency_key" value={data.idempotency_key} />
+                    {errors.idempotency_key && <p className="text-xs text-red-600 sm:col-span-2">{errors.idempotency_key}</p>}
                     <label className="text-xs font-medium text-slate-600">
                         Montant (solde : {formatMoney(balance)})
                         <input
@@ -239,7 +258,10 @@ export function PaymentEntry({ fee }: { fee: FinanceFee }) {
                         </button>
                         <button
                             type="button"
-                            onClick={() => setOpen(false)}
+                            onClick={() => {
+                                reset();
+                                setOpen(false);
+                            }}
                             className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs"
                         >
                             Annuler
@@ -259,6 +281,7 @@ export function FullBalancePaymentEntry({ settlement }: { settlement: Enrollment
     const { data, setData, post, processing, errors, reset } = useForm({
         payment_method: 'cash',
         reference_number: '',
+        idempotency_key: '',
         apply_schedule_discount: settlement.discount_available,
         manual_discounts: [] as Array<{
             student_fee_id: string;
@@ -354,7 +377,10 @@ export function FullBalancePaymentEntry({ settlement }: { settlement: Enrollment
             {!open ? (
                 <button
                     type="button"
-                    onClick={() => setOpen(true)}
+                    onClick={() => {
+                        setData('idempotency_key', createIdempotencyKey());
+                        setOpen(true);
+                    }}
                     className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800"
                 >
                     <CheckCircle2 className="h-3.5 w-3.5" />
@@ -365,6 +391,7 @@ export function FullBalancePaymentEntry({ settlement }: { settlement: Enrollment
                 </button>
             ) : (
                 <form onSubmit={submit} className="grid gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/60 p-3 sm:grid-cols-2">
+                    <input type="hidden" name="idempotency_key" value={data.idempotency_key} />
                     <div className="sm:col-span-2">
                         <p className="text-xs font-semibold text-emerald-950">
                             Règlement intégral de l’inscription ({settlement.unpaid_fees_count} échéance(s))
@@ -375,6 +402,7 @@ export function FullBalancePaymentEntry({ settlement }: { settlement: Enrollment
                             {' · '}Net à payer : <strong className="text-emerald-800">{formatMoney(netAmount)}</strong>
                         </p>
                     </div>
+                    {errors.idempotency_key && <p className="text-xs text-red-600 sm:col-span-2">{errors.idempotency_key}</p>}
                     {settlement.discount_available ? (
                         <label className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-white p-2 text-xs text-slate-700 sm:col-span-2">
                             <input
@@ -577,7 +605,10 @@ export function FullBalancePaymentEntry({ settlement }: { settlement: Enrollment
                         </button>
                         <button
                             type="button"
-                            onClick={() => setOpen(false)}
+                            onClick={() => {
+                                reset();
+                                setOpen(false);
+                            }}
                             className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs"
                         >
                             Annuler

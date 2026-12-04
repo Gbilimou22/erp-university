@@ -1,6 +1,5 @@
 <?php
 
-
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -14,6 +13,7 @@ class Payment extends Model
 
     protected $fillable = [
         'student_fee_id',
+        'payment_request_id',
         'reference_number',
         'receipt_number',
         'amount',
@@ -43,6 +43,14 @@ class Payment extends Model
     public function studentFee(): BelongsTo
     {
         return $this->belongsTo(StudentFee::class);
+    }
+
+    /**
+     * Expose la demande idempotente qui a créé ce paiement.
+     */
+    public function paymentRequest(): BelongsTo
+    {
+        return $this->belongsTo(PaymentRequest::class);
     }
 
     /**

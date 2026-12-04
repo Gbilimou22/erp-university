@@ -29,7 +29,6 @@ class RegistrarAccountController extends Controller
         'grades.view',
         'grades.publish',
         'finance.view',
-        'finance.manage',
         'communication.view',
     ];
 
