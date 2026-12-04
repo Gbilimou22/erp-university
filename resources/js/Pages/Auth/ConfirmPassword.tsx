@@ -1,5 +1,3 @@
-/* Rôle du fichier : resources/js/Pages/Auth/ConfirmPassword.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
-/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import InputError from '@/Components/InputError';
 import InputLabel from '@/Components/InputLabel';
 import PrimaryButton from '@/Components/PrimaryButton';
@@ -7,8 +5,9 @@ import TextInput from '@/Components/TextInput';
 import GuestLayout from '@/Layouts/GuestLayout';
 import { Head, useForm } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
-
-// Rôle du composant : ConfirmPassword — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
+/**
+ * Affiche l’écran qui exécute le parcours d’authentification ou de récupération du compte.
+ */
 export default function ConfirmPassword() {
     const { data, setData, post, processing, errors, reset } = useForm({
         password: '',

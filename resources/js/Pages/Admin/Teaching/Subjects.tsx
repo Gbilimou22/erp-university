@@ -1,5 +1,3 @@
-/* Rôle du fichier : resources/js/Pages/Admin/Teaching/Subjects.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
-/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import React from 'react';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
@@ -7,21 +5,15 @@ import BackButton from '@/Components/BackButton';
 import Pagination from '@/Components/Pagination';
 import { BookOpen, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useConfirm } from '@/Components/ConfirmProvider';
-
-// Contrat TypeScript : Department — décrire uniquement les champs réellement exploités par cet écran.
 type Department = { id: number; faculty_id: number; name: string; code: string };
-// Contrat TypeScript : Unit — décrire uniquement les champs réellement exploités par cet écran.
 type Unit = { id: number; faculty_id: number; code: string; name: string; credits: number };
-// Contrat TypeScript : Subject — décrire uniquement les champs réellement exploités par cet écran.
 type Subject = { id: number; course_unit_id: number; department_id: number | null; department?: Department | null; code: string; name: string; coefficient: string | number; course_unit: Unit & { faculty: { name: string } } };
-// Contrat TypeScript : SubjectGroup — décrire uniquement les champs réellement exploités par cet écran.
 type SubjectGroup = { unit: Subject['course_unit']; subjects: Subject[] };
-// Contrat TypeScript : Paginator — décrire uniquement les champs réellement exploités par cet écran.
 type Paginator<T> = { data: T[]; links: Array<{ url: string | null; label: string; active: boolean }>; from: number | null; to: number | null; total: number };
-// Contrat TypeScript : PageProps — décrire uniquement les champs réellement exploités par cet écran.
 type PageProps = { flash?: { success?: string } };
-
-// Rôle du composant : Subjects — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
+/**
+ * Affiche l’écran qui coordonne les unités d’enseignement, matières et affectations.
+ */
 export default function Subjects({ courseUnits, departments, subjects }: { courseUnits: Unit[]; departments: Department[]; subjects: Paginator<Subject> }) {
     const { flash } = usePage().props as PageProps;
     const confirm = useConfirm();

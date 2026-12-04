@@ -1,5 +1,5 @@
 <?php
-// Rôle du fichier : database/migrations/2026_11_04_000001_create_password_reset_codes_table.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
+// Migration : Crée password reset codes table.
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -7,10 +7,10 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    // Rôle de la méthode : up — applique les modifications du schéma prévues par cette migration.
+    // Applique les modifications du schéma définies par cette migration.
     public function up(): void
     {
-        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
+        // Crée la table password_reset_codes et ses contraintes.
         Schema::create('password_reset_codes', function (Blueprint $table) {
             $table->string('email')->primary();
             $table->char('code_hash', 64);
@@ -20,10 +20,10 @@ return new class extends Migration
         });
     }
 
-    // Rôle de la méthode : down — annule cette migration lorsque les dépendances permettent un retour sûr.
+    // Annule ces modifications lorsque toutes les dépendances le permettent.
     public function down(): void
     {
-        // Cette opération modifie le schéma PostgreSQL : elle doit être vérifiée sur une copie avant déploiement.
+        // Supprime la table password_reset_codes lors du retour arrière.
         Schema::dropIfExists('password_reset_codes');
     }
 };

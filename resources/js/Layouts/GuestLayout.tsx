@@ -1,19 +1,16 @@
-/* Rôle du fichier : resources/js/Layouts/GuestLayout.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
-/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import { PropsWithChildren } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
 import UniversityLogo from '@/Components/UniversityLogo';
 import FlashNotifications from '@/Components/FlashNotifications';
 import ThemeToggle from '@/Components/ThemeToggle';
-
-// Contrat TypeScript : GuestLayoutProps — décrire uniquement les champs réellement exploités par cet écran.
 interface GuestLayoutProps extends PropsWithChildren {
     title: string;
     description?: string;
 }
-
-// Rôle du composant : GuestLayout — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
+/**
+ * Présente la structure visuelle des écrans publics et applique un titre et une description optionnels.
+ */
 export default function GuestLayout({ title, description, children }: GuestLayoutProps) {
     const platform = usePage().props.platformSettings;
     const platformName = platform?.platform_name || 'Université';

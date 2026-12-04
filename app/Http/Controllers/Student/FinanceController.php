@@ -1,18 +1,27 @@
 <?php
-// Rôle du fichier : app/Http/Controllers/Student/FinanceController.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
+
 
 namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
+use App\Models\Payment;
 use App\Models\StudentFee;
+use App\Services\StudentFeeLedger;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
-// Rôle de la classe : FinanceController — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Présente à l’étudiant ses frais, paiements et soldes calculés. */
 class FinanceController extends Controller
 {
-    // Rôle de la méthode : index — charge les données nécessaires à la vue avec les filtres et la pagination attendus.
+    /**
+     * Initialise les propriétés à partir des dépendances ou valeurs fournies au constructeur.
+     */
+    public function __construct(private StudentFeeLedger $ledger) {}
+
+    /**
+     * Prépare le registre des frais, les soldes calculés et les choix de filtre pour l’écran Finance.
+     */
     public function index(Request $request): Response
     {
         $student = $request->user()->student()->first();
@@ -20,48 +29,48 @@ class FinanceController extends Controller
             ? StudentFee::query()
                 ->with([
                     'enrollment.academicYear:id,name',
-                    'payments:id,student_fee_id,reference_number,amount,payment_method,paid_at',
+                    'payments:id,student_fee_id,receipt_number,reference_number,amount,payment_method,paid_at,status',
                 ])
                 ->whereHas('enrollment', fn ($query) => $query->where('student_id', $student->id))
                 ->orderByDesc('due_date')
                 ->get()
             : collect();
 
+        $summary = $this->ledger->summarizeFees($fees);
+
         $items = $fees->map(function (StudentFee $fee) {
-            $amount = (float) $fee->amount;
-            $paid = (float) $fee->payments->sum(fn ($payment) => (float) $payment->amount);
-            $balance = max(0, $amount - $paid);
-            $status = match (true) {
-                $balance <= 0 => 'paid',
-                $fee->due_date?->lt(today()) => 'overdue',
-                $paid > 0 => 'partial',
-                default => 'due',
-            };
+            $metrics = $this->ledger->metricsForFee($fee);
 
             return [
                 'id' => $fee->id,
                 'title' => $fee->title,
-                'amount' => $amount,
-                'paid_amount' => $paid,
-                'balance' => $balance,
+                'amount' => round($metrics['net_cents'] / 100, 2),
+                'gross_amount' => round($metrics['gross_cents'] / 100, 2),
+                'discount_amount' => round($metrics['discount_cents'] / 100, 2),
+                'paid_amount' => round($metrics['paid_cents'] / 100, 2),
+                'balance' => round($metrics['balance_cents'] / 100, 2),
                 'due_date' => $fee->due_date?->toDateString(),
-                'status' => $status,
+                'status' => $metrics['computed_status'],
                 'academic_year' => $fee->enrollment->academicYear?->name,
-                'payments' => $fee->payments->sortByDesc('paid_at')->map(fn ($payment) => [
-                    'reference_number' => $payment->reference_number,
-                    'amount' => (float) $payment->amount,
-                    'payment_method' => $payment->payment_method,
-                    'paid_at' => $payment->paid_at?->toIso8601String(),
-                ])->values(),
+                'payments' => $fee->payments
+                    ->filter(fn (Payment $payment) => $this->ledger->isConfirmedPayment($payment))
+                    ->sortByDesc('paid_at')
+                    ->map(fn (Payment $payment) => [
+                        'receipt_number' => $payment->receipt_number,
+                        'reference_number' => $payment->reference_number,
+                        'amount' => (float) $payment->amount,
+                        'payment_method' => $payment->payment_method,
+                        'paid_at' => $payment->paid_at?->toIso8601String(),
+                    ])->values(),
             ];
         })->values();
 
         return Inertia::render('Student/Finance/Index', [
             'fees' => $items,
             'summary' => [
-                'total_amount' => round((float) $items->sum('amount'), 2),
-                'total_paid' => round((float) $items->sum('paid_amount'), 2),
-                'balance' => round((float) $items->sum('balance'), 2),
+                'total_amount' => $summary['total_net_amount'],
+                'total_paid' => $summary['total_paid_amount'],
+                'balance' => $summary['total_balance'],
             ],
         ]);
     }

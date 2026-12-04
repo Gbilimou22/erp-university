@@ -1,5 +1,5 @@
 <?php
-// Rôle du fichier : app/Http/Controllers/Admin/AdmissionController.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
+
 
 namespace App\Http\Controllers\Admin;
 
@@ -18,18 +18,20 @@ use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 
-// Rôle de la classe : AdmissionController — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Gère les candidatures, leurs pièces et les étapes de revue départementale et de décision finale. */
 class AdmissionController extends Controller
 {
-    // Rôle de la méthode : index — charge les données nécessaires à la vue avec les filtres et la pagination attendus.
+    /**
+     * Prépare la liste des candidatures et l’état de consultation des pièces pour le compte courant, en conservant le périmètre académique.
+     */
     public function index(
         Request $request,
         AdmissionDocumentRequirements $documentRequirements,
         AcademicScope $academicScope,
-    ): Response
-    {
+    ): Response {
         $query = Admission::query()->with(['program:id,name,code', 'documents', 'student:id,registration_number']);
         $user = $request->user();
 
@@ -54,8 +56,38 @@ class AdmissionController extends Controller
         }
 
         $admissions = $query->latest()->paginate(20)->withQueryString();
-        $admissions->getCollection()->each(function (Admission $admission): void {
-            $admission->documents->each(function (AdmissionDocument $document): void {
+        $admissionRows = $admissions->getCollection();
+        $userId = $user?->id;
+        $dossierViewedIds = $userId
+            ? AuditEvent::query()
+                ->where('actor_id', $userId)
+                ->where('action', 'admission.dossier_viewed')
+                ->where('auditable_type', Admission::class)
+                ->whereIn('auditable_id', $admissionRows->pluck('id'))
+                ->distinct()
+                ->pluck('auditable_id')
+                ->map(fn ($id) => (int) $id)
+            : collect();
+        $documentIds = $admissionRows->flatMap(fn (Admission $admission) => $admission->documents->pluck('id'));
+        $documentsViewedIds = $userId && $documentIds->isNotEmpty()
+            ? AuditEvent::query()
+                ->where('actor_id', $userId)
+                ->where('action', 'admission.document_viewed')
+                ->where('auditable_type', AdmissionDocument::class)
+                ->whereIn('auditable_id', $documentIds)
+                ->distinct()
+                ->pluck('auditable_id')
+                ->map(fn ($id) => (int) $id)
+            : collect();
+
+        $admissionRows->each(function (Admission $admission) use ($dossierViewedIds, $documentsViewedIds): void {
+            $admission->setAttribute(
+                'review_complete_by_user',
+                $dossierViewedIds->contains($admission->id)
+                    && $admission->documents->every(fn (AdmissionDocument $document) => $documentsViewedIds->contains($document->id)),
+            );
+            $admission->documents->each(function (AdmissionDocument $document) use ($documentsViewedIds): void {
+                $document->setAttribute('viewed_by_user', $documentsViewedIds->contains($document->id));
                 $document->setAttribute(
                     'file_url',
                     URL::temporarySignedRoute(
@@ -80,14 +112,70 @@ class AdmissionController extends Controller
         ]);
     }
 
-    public function downloadDocument(AdmissionDocument $document): StreamedResponse
+    /**
+     * Journalise que le compte courant a consulté le dossier et les pièces de cette candidature; un autre responsable ne peut réutiliser cette preuve.
+     */
+    public function recordDossierView(Request $request, Admission $admission, AcademicScope $academicScope): RedirectResponse
     {
-        abort_unless(Storage::disk('local')->exists($document->storage_path), 404);
+        $user = $request->user();
+        $admission->loadMissing('program');
+        if ($user && $academicScope->isRestricted($user)) {
+            abort_unless(
+                $admission->program && $academicScope->allowsDepartment($user, $admission->program->department_id),
+                404,
+            );
+        }
 
-        return Storage::disk('local')->download($document->storage_path, $document->original_name);
+        AuditEvent::create([
+            'actor_id' => $user?->id,
+            'action' => 'admission.dossier_viewed',
+            'auditable_type' => Admission::class,
+            'auditable_id' => $admission->id,
+            'after' => ['document_ids' => $admission->documents()->pluck('id')->map(fn ($id) => (int) $id)->all()],
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+        ]);
+
+        return back()->with('success', 'Consultation du dossier enregistrée pour votre compte.');
     }
 
-    // Rôle de la méthode : store — valide puis enregistre une nouvelle ressource.
+    /**
+     * Vérifie l’accès académique, journalise l’ouverture de la pièce puis la sert au navigateur sans téléchargement forcé.
+     */
+    public function downloadDocument(
+        Request $request,
+        AdmissionDocument $document,
+        AcademicScope $academicScope,
+    ): BinaryFileResponse {
+        $admission = $document->admission()->with('program')->firstOrFail();
+        $user = $request->user();
+        if ($user && $academicScope->isRestricted($user)) {
+            abort_unless(
+                $admission->program && $academicScope->allowsDepartment($user, $admission->program->department_id),
+                404,
+            );
+        }
+
+        abort_unless(Storage::disk('local')->exists($document->storage_path), 404);
+
+        AuditEvent::create([
+            'actor_id' => $user?->id,
+            'action' => 'admission.document_viewed',
+            'auditable_type' => AdmissionDocument::class,
+            'auditable_id' => $document->id,
+            'after' => ['admission_id' => $admission->id],
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+        ]);
+
+        return response()->file(Storage::disk('local')->path($document->storage_path), [
+            'Content-Disposition' => HeaderUtils::makeDisposition('inline', $document->original_name),
+        ]);
+    }
+
+    /**
+     * Valide une candidature et ses pièces obligatoires avant de créer le dossier et d’enregistrer la réception.
+     */
     public function store(Request $request, AdmissionDocumentRequirements $documentRequirements): RedirectResponse
     {
         $validated = $request->validate([
@@ -166,6 +254,9 @@ class AdmissionController extends Controller
         return back()->with('success', 'Candidature enregistrée.');
     }
 
+    /**
+     * Ajoute une pièce au dossier après validation du fichier, du type autorisé et des droits d’accès.
+     */
     public function storeDocument(
         Request $request,
         Admission $admission,
@@ -233,6 +324,9 @@ class AdmissionController extends Controller
         return back()->with('success', 'Pièce ajoutée au dossier de candidature.');
     }
 
+    /**
+     * Enregistre la revue départementale après contrôle du périmètre et de la consultation préalable du dossier complet par le responsable.
+     */
     public function reviewDepartment(Request $request, Admission $admission, AcademicScope $academicScope): RedirectResponse
     {
         $validated = $request->validate([
@@ -261,6 +355,7 @@ class AdmissionController extends Controller
                 ]);
             }
             abort_unless($user && $academicScope->allowsDepartment($user, $departmentId), 403);
+            $this->ensureCurrentUserReviewed($user->id, $locked, 'decision');
 
             $before = $locked->only([
                 'status',
@@ -310,13 +405,14 @@ class AdmissionController extends Controller
         return back()->with('success', 'Examen départemental enregistré.');
     }
 
-    // Rôle de la méthode : decide — enregistre une décision, son auteur, sa date et son motif.
+    /**
+     * Applique la décision finale seulement si le compte courant a consulté le dossier et chaque pièce; la création d’étudiant liée est protégée par transaction.
+     */
     public function decide(
         Request $request,
         Admission $admission,
         AdmissionDocumentRequirements $documentRequirements,
-    ): RedirectResponse
-    {
+    ): RedirectResponse {
         $validated = $request->validate([
             'decision' => ['required', 'in:accepted,rejected,waiting,additional_documents'],
             'decision_reason' => ['required_if:decision,rejected', 'nullable', 'string', 'max:2000'],
@@ -335,6 +431,11 @@ class AdmissionController extends Controller
                     'decision' => 'La validation du responsable du département est requise avant la décision de la scolarité.',
                 ]);
             }
+            $userId = $request->user()?->id;
+            if (! $userId) {
+                abort(403);
+            }
+            $this->ensureCurrentUserReviewed($userId, $locked, 'decision');
             if ($validated['decision'] === 'accepted') {
                 $readinessError = $documentRequirements->readinessError($locked);
                 if ($readinessError) {
@@ -363,7 +464,9 @@ class AdmissionController extends Controller
         return back()->with('success', 'Décision enregistrée.');
     }
 
-    // Rôle de la méthode : verifyDocument — vérifie une pièce et conserve les informations de validation.
+    /**
+     * Modifie l’état de vérification d’une pièce seulement après son ouverture par le compte qui effectue cette action.
+     */
     public function verifyDocument(Request $request, AdmissionDocument $document): RedirectResponse
     {
         $validated = $request->validate([
@@ -376,6 +479,12 @@ class AdmissionController extends Controller
             if ($admission->student_id) {
                 throw ValidationException::withMessages([
                     'verification_status' => 'Les pièces ne peuvent plus être modifiées après la conversion en étudiant.',
+                ]);
+            }
+            $userId = $request->user()?->id;
+            if (! $userId || ! $this->hasViewedDocument($userId, $locked->id)) {
+                throw ValidationException::withMessages([
+                    'verification_status' => 'Ouvrez cette pièce avant de modifier son statut de vérification.',
                 ]);
             }
             $before = $locked->only(['verification_status', 'verified_by', 'verified_at']);
@@ -397,5 +506,41 @@ class AdmissionController extends Controller
         });
 
         return back()->with('success', 'Statut de la pièce mis à jour.');
+    }
+
+    /**
+     * Refuse la décision si le compte courant n’a pas consulté le dossier ou si une pièce actuelle manque à son historique.
+     */
+    private function ensureCurrentUserReviewed(int $userId, Admission $admission, string $errorKey): void
+    {
+        $admission->loadMissing('documents');
+        $hasViewedDossier = AuditEvent::query()
+            ->where('actor_id', $userId)
+            ->where('action', 'admission.dossier_viewed')
+            ->where('auditable_type', Admission::class)
+            ->where('auditable_id', $admission->id)
+            ->exists();
+        $allDocumentsViewed = $admission->documents->every(
+            fn (AdmissionDocument $document) => $this->hasViewedDocument($userId, $document->id),
+        );
+
+        if (! $hasViewedDossier || ! $allDocumentsViewed) {
+            throw ValidationException::withMessages([
+                $errorKey => 'Avant de poursuivre, consultez le dossier et ouvrez chaque pièce avec votre compte.',
+            ]);
+        }
+    }
+
+    /**
+     * Vérifie dans le journal d’audit si ce compte a ouvert cette pièce précise.
+     */
+    private function hasViewedDocument(int $userId, int $documentId): bool
+    {
+        return AuditEvent::query()
+            ->where('actor_id', $userId)
+            ->where('action', 'admission.document_viewed')
+            ->where('auditable_type', AdmissionDocument::class)
+            ->where('auditable_id', $documentId)
+            ->exists();
     }
 }

@@ -9,6 +9,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // Étend ou adapte la table admissions.
         Schema::table('admissions', function (Blueprint $table) {
             $table->string('department_review_status')->default('pending');
             $table->text('department_review_reason')->nullable();
@@ -48,6 +49,7 @@ return new class extends Migration
         }
         DB::table('permissions')->where('name', 'admissions.review')->delete();
 
+        // Étend ou adapte la table admissions.
         Schema::table('admissions', function (Blueprint $table) {
             $table->dropConstrainedForeignId('department_reviewed_by');
             $table->dropColumn([

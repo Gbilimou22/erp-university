@@ -2,6 +2,9 @@ import { FormEvent } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
 import GuestLayout from '@/Layouts/GuestLayout';
 
+/**
+ * Affiche l’écran qui exécute le parcours d’authentification ou de récupération du compte.
+ */
 export default function ResetPassword({ email, token }: { email: string; token: string }) {
     const { data, setData, post, processing, errors, reset } = useForm({
         token,

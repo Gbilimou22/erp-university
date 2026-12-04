@@ -1,5 +1,4 @@
 <?php
-// Rôle du fichier : app/Models/Room.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Models;
 
@@ -7,24 +6,30 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-// Rôle de la classe : Room — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Représente une salle d’un campus et ses réservations dans l’emploi du temps. */
 class Room extends Model
 {
     protected $fillable = ['campus_id', 'code', 'name', 'capacity', 'type', 'is_active'];
 
-    // Rôle de la méthode : casts — effectue le traitement métier propre à casts.
+    /**
+     * Déclare les conversions de types Eloquent configurées pour les attributs de ce modèle.
+     */
     protected function casts(): array
     {
         return ['capacity' => 'integer', 'is_active' => 'boolean'];
     }
 
-    // Rôle de la méthode : campus — effectue le traitement métier propre à campus.
+    /**
+     * Expose une relation plusieurs-vers-un entre ce modèle et Campus.
+     */
     public function campus(): BelongsTo
     {
         return $this->belongsTo(Campus::class);
     }
 
-    // Rôle de la méthode : timetableEntries — effectue le traitement métier propre à timetableEntries.
+    /**
+     * Expose une relation un-à-plusieurs entre ce modèle et TimetableEntry.
+     */
     public function timetableEntries(): HasMany
     {
         return $this->hasMany(TimetableEntry::class);

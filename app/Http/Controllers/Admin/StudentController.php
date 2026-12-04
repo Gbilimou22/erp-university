@@ -1,6 +1,5 @@
 <?php
 
-// Rôle du fichier : app/Http/Controllers/Admin/StudentController.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Http\Controllers\Admin;
 
@@ -17,9 +16,10 @@ use App\Models\Program;
 use App\Models\Student;
 use App\Models\StudentFee;
 use App\Models\User;
-use App\Services\RegistrationNumberGenerator;
 use App\Services\AcademicScope;
 use App\Services\AdmissionDocumentRequirements;
+use App\Services\RegistrationNumberGenerator;
+use App\Services\StudentFeeLedger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -31,22 +31,35 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
-// Rôle de la classe : StudentController — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Gère les dossiers étudiants, leur création, leur consultation et leurs modifications administratives. */
 class StudentController extends Controller
 {
-    public function __construct(private AcademicScope $academicScope)
-    {
-    }
+    /**
+     * Injecte les services de périmètre académique et de calcul des soldes étudiants.
+     */
+    public function __construct(
+        private AcademicScope $academicScope,
+        private StudentFeeLedger $ledger,
+    ) {}
 
-    // Rôle de la méthode : index — charge les données nécessaires à la vue avec les filtres et la pagination attendus.
+    /**
+     * Liste les étudiants autorisés, applique les filtres académiques et ne charge les soldes que si le compte peut consulter la Finance.
+     */
     public function index(Request $request): Response
     {
         $this->authorize('viewAny', Student::class);
 
         $query = Student::query()->with(['user', 'department.faculty', 'enrollments.academicYear', 'enrollments.program']);
         $user = $request->user();
+        $canViewFinance = $user?->hasPermission('finance.view') ?? false;
 
         $this->academicScope->applyToDepartmentColumn($query, $user);
+
+        if ($canViewFinance) {
+            $query->with([
+                'enrollments.fees' => fn ($fees) => $fees->where('fee_type', 'tuition')->with('payments'),
+            ]);
+        }
 
         if ($request->filled('search')) {
             $search = $request->string('search')->toString();
@@ -78,8 +91,17 @@ class StudentController extends Controller
             $query->where('status', $request->input('status'));
         }
 
+        $students = $query->orderByDesc('created_at')->paginate(15)->withQueryString();
+        $students->getCollection()->each(function (Student $student) use ($canViewFinance) {
+            $fees = $student->enrollments->flatMap(fn (Enrollment $enrollment) => $enrollment->fees);
+            $student->setAttribute(
+                'tuition_settled',
+                $canViewFinance && $this->ledger->isTuitionSettled($fees),
+            );
+        });
+
         return Inertia::render('Admin/Students/Index', [
-            'students' => $query->orderByDesc('created_at')->paginate(15)->withQueryString(),
+            'students' => $students,
             'faculties' => $this->academicScope->applyToDepartmentRelation(
                 Faculty::query(),
                 $user,
@@ -99,7 +121,9 @@ class StudentController extends Controller
         ]);
     }
 
-    // Rôle de la méthode : create — autorise la création d’une ressource selon les rôles et permissions.
+    /**
+     * Prépare le formulaire et les choix académiques; une candidature transmise doit être admise, non convertie et accessible au compte.
+     */
     public function create(Request $request): Response
     {
         $this->authorize('create', Student::class);
@@ -132,7 +156,9 @@ class StudentController extends Controller
         ]);
     }
 
-    // Rôle de la méthode : store — valide puis enregistre une nouvelle ressource.
+    /**
+     * Valide le dossier, ses pièces et les données d’inscription avant de créer l’étudiant et ses frais initiaux.
+     */
     public function store(Request $request, AdmissionDocumentRequirements $documentRequirements): RedirectResponse
     {
         $this->authorize('create', Student::class);
@@ -311,16 +337,30 @@ class StudentController extends Controller
             ->with('success', "Étudiant inscrit. Matricule : {$student->registration_number}. Un lien pour définir son mot de passe a été envoyé à {$student->email}.");
     }
 
-    // Rôle de la méthode : show — charge une ressource précise avec ses relations utiles.
+    /**
+     * Présente le dossier et son parcours; les frais, paiements et soldes ne sont transmis qu’aux comptes ayant `finance.view`.
+     */
     public function show(Student $student): Response
     {
         $this->authorize('view', $student);
 
-        $student->load([
+        $user = request()->user();
+        $canViewFinance = $user?->hasPermission('finance.view') ?? false;
+        $canManagePayments = $user?->hasPermission('finance.manage') ?? false;
+
+        $relations = [
             'user',
             'department.faculty',
             'enrollments' => fn ($query) => $query
-                ->with(['academicYear', 'program', 'classGroup'])
+                ->with(array_filter([
+                    'academicYear',
+                    'program',
+                    'classGroup',
+                    $canViewFinance ? 'fees.discountApplier:id,name' : null,
+                    $canViewFinance ? 'fees.payments.recorder:id,name' : null,
+                    $canViewFinance ? 'fees.payments.canceller:id,name' : null,
+                    $canViewFinance ? 'fees.payments.refunder:id,name' : null,
+                ]))
                 ->orderByDesc('academic_year_id')
                 ->orderByDesc('id'),
             'documents.verifier',
@@ -328,7 +368,30 @@ class StudentController extends Controller
             'certificates.issuer',
             'admissions.program',
             'statusEvents.actor:id,name',
-        ]);
+        ];
+
+        $student->load($relations);
+
+        $studentFees = collect();
+        $enrollmentSettlements = collect();
+        if ($canViewFinance) {
+            $studentFees = $student->enrollments
+                ->flatMap(function (Enrollment $enrollment) {
+                    return $enrollment->fees->map(function (StudentFee $fee) use ($enrollment) {
+                        $fee->setRelation('enrollment', $enrollment);
+
+                        return $this->ledger->decorateFee($fee);
+                    });
+                })
+                ->sortBy('due_date')
+                ->values();
+
+            $student->enrollments->each(fn (Enrollment $enrollment) => $enrollment->setRelation('student', $student));
+            $enrollmentSettlements = $this->ledger->quotesByEnrollment($student->enrollments)
+                ->filter(fn (array $quote) => $quote['total_fees_count'] > 0)
+                ->values();
+        }
+        $tuitionSettled = $canViewFinance && $this->ledger->isTuitionSettled($studentFees);
 
         return Inertia::render('Admin/Students/Show', [
             'student' => $student,
@@ -337,10 +400,52 @@ class StudentController extends Controller
                 ->with('department:id,name,faculty_id')->orderBy('name')->get(['id', 'department_id', 'name', 'code']),
             'groups' => $this->academicScope->applyToDepartmentRelation(ClassGroup::query(), request()->user(), 'program.department')
                 ->orderBy('code')->get(['id', 'program_id', 'academic_year_id', 'level_code', 'code', 'name', 'capacity']),
+            'canViewFinance' => $canViewFinance,
+            'canManagePayments' => $canManagePayments,
+            'tuitionSettled' => $tuitionSettled,
+            'enrollmentSettlements' => $enrollmentSettlements,
+            'studentFees' => $studentFees->map(fn (StudentFee $fee) => [
+                'id' => $fee->id,
+                'title' => $fee->title,
+                'fee_type' => $fee->fee_type,
+                'installment_number' => $fee->installment_number,
+                'amount' => $fee->amount,
+                'discount_amount' => $fee->discount_amount,
+                'discount_type' => $fee->discount_type,
+                'discount_reason' => $fee->discount_reason,
+                'discount_applier' => $fee->discountApplier ? ['name' => $fee->discountApplier->name] : null,
+                'net_amount' => $fee->net_amount,
+                'paid_amount' => $fee->paid_amount,
+                'balance' => $fee->balance,
+                'computed_status' => $fee->computed_status,
+                'due_date' => $fee->due_date?->toDateString(),
+                'academic_year' => $fee->enrollment?->academicYear?->name,
+                'program_code' => $fee->enrollment?->program?->code,
+                'payments' => $fee->payments->sortByDesc('paid_at')->map(fn ($payment) => [
+                    'id' => $payment->id,
+                    'receipt_number' => $payment->receipt_number,
+                    'reference_number' => $payment->reference_number,
+                    'amount' => $payment->amount,
+                    'payment_method' => $payment->payment_method,
+                    'paid_at' => $payment->paid_at?->toIso8601String(),
+                    'status' => $payment->status ?? 'confirmed',
+                    'recorder' => $payment->recorder ? ['name' => $payment->recorder->name] : null,
+                    'canceller' => $payment->canceller ? ['name' => $payment->canceller->name] : null,
+                    'cancellation_reason' => $payment->cancellation_reason,
+                    'cancelled_at' => $payment->cancelled_at?->toIso8601String(),
+                    'refunder' => $payment->refunder ? ['name' => $payment->refunder->name] : null,
+                    'refund_reason' => $payment->refund_reason,
+                    'refund_reference' => $payment->refund_reference,
+                    'refunded_at' => $payment->refunded_at?->toIso8601String(),
+                ])->values(),
+            ])->values(),
+            'financialSummary' => $canViewFinance ? $this->ledger->summarizeFees($studentFees) : null,
         ]);
     }
 
-    // Rôle de la méthode : edit — prépare une ressource existante pour sa modification.
+    /**
+     * Prépare la modification du dossier et de sa dernière inscription après autorisation de mise à jour.
+     */
     public function edit(Student $student): Response
     {
         $this->authorize('update', $student);
@@ -357,7 +462,9 @@ class StudentController extends Controller
         ]);
     }
 
-    // Rôle de la méthode : update — autorise une modification selon le périmètre de la donnée.
+    /**
+     * Met à jour le dossier et sa dernière inscription après validation du programme et du groupe, puis journalise les changements et relance la vérification d’adresse si nécessaire.
+     */
     public function update(Request $request, Student $student): RedirectResponse
     {
         $this->authorize('update', $student);
@@ -450,7 +557,9 @@ class StudentController extends Controller
         return redirect()->route('admin.students.show', $student)->with('success', 'Dossier étudiant modifié.');
     }
 
-    // Rôle de la méthode : destroy — archive ou supprime la ressource selon les protections métier.
+    /**
+     * Archive l’étudiant et désactive son compte utilisateur plutôt que d’effacer son parcours.
+     */
     public function destroy(Student $student): RedirectResponse
     {
         $this->authorize('delete', $student);

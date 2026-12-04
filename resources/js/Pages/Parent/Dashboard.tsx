@@ -1,5 +1,3 @@
-/* Rôle du fichier : resources/js/Pages/Parent/Dashboard.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
-/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import { Head, Link } from '@inertiajs/react';
 import { ArrowRight, BookUser, GraduationCap, LogOut, ShieldCheck } from 'lucide-react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
@@ -27,8 +25,9 @@ const cards = [
         active: true,
     },
 ];
-
-// Rôle du composant : ParentDashboard — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
+/**
+ * Affiche le composant ParentDashboard et coordonne ses interactions avec les données et actions disponibles.
+ */
 export default function ParentDashboard() {
     return (
         <AuthenticatedLayout

@@ -1,18 +1,18 @@
 <?php
-// Rôle du fichier : tests/Feature/ExampleTest.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
+// Rôle du fichier : ExampleTest.php — configuration ou comportement maintenu.
 
 namespace Tests\Feature;
 
 // use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-// Rôle de la classe : ExampleTest — encapsuler uniquement les responsabilités propres à ce domaine.
+// ExampleTest encapsule les responsabilités propres à ce composant.
 class ExampleTest extends TestCase
 {
     /**
      * A basic test example.
      */
-    // Rôle de la méthode : test_the_application_returns_a_successful_response — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que the application returns a successful response.
     public function test_the_application_returns_a_successful_response(): void
     {
         $response = $this->get('/');

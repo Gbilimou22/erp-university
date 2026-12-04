@@ -13,6 +13,9 @@ type ConfirmContextValue = (options: ConfirmOptions) => Promise<boolean>;
 
 const ConfirmContext = createContext<ConfirmContextValue | null>(null);
 
+/**
+ * Expose une fonction permettant aux composants d’ouvrir une confirmation et d’attendre sa décision.
+ */
 export function useConfirm() {
     const confirm = useContext(ConfirmContext);
     if (!confirm) {
@@ -21,6 +24,9 @@ export function useConfirm() {
     return confirm;
 }
 
+/**
+ * Fournit le gestionnaire de confirmation partagé à toute l’application.
+ */
 export default function ConfirmProvider({ children }: { children: ReactNode }) {
     const [options, setOptions] = useState<ConfirmOptions | null>(null);
     const resolver = useRef<(confirmed: boolean) => void>(() => undefined);

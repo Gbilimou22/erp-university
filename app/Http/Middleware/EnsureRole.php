@@ -1,5 +1,4 @@
 <?php
-// Rôle du fichier : app/Http/Middleware/EnsureRole.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Http\Middleware;
 
@@ -7,10 +6,12 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-// Rôle de la classe : EnsureRole — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Limite une requête aux rôles explicitement acceptés par la route. */
 class EnsureRole
 {
-    // Rôle de la méthode : handle — constitue le point d’entrée du traitement automatisé.
+    /**
+     * Interrompt la requête si le compte n’appartient à aucun des rôles autorisés sur la route.
+     */
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
         $user = $request->user();

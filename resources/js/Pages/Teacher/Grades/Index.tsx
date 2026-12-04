@@ -1,17 +1,10 @@
-/* Rôle du fichier : resources/js/Pages/Teacher/Grades/Index.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
-/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import React from 'react';
 import { Head, router, useForm, usePage } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { ClipboardCheck } from 'lucide-react';
-
-// Contrat TypeScript : Subject — décrire uniquement les champs réellement exploités par cet écran.
 type Subject = { id: number; code: string; name: string; course_unit?: { code: string; name: string } };
-// Contrat TypeScript : Department — décrire uniquement les champs réellement exploités par cet écran.
 type Department = { id: number; code: string; name: string };
-// Contrat TypeScript : Student — décrire uniquement les champs réellement exploités par cet écran.
 type Student = { id: number; level: string; student: { registration_number: string; first_name: string; last_name: string } };
-// Contrat TypeScript : Grade — décrire uniquement les champs réellement exploités par cet écran.
 type Grade = {
     id: number;
     score: string;
@@ -23,8 +16,9 @@ type Grade = {
 };
 
 const typeLabels = { cc: 'Contrôle continu', exam: 'Examen', rattrapage: 'Rattrapage' };
-
-// Rôle du composant : GradeEntry — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
+/**
+ * Affiche l’écran qui affiche ou saisit les notes selon le rôle de l’utilisateur.
+ */
 export default function GradeEntry({
     academicYear,
     subjects,

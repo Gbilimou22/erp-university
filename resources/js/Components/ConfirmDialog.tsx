@@ -1,10 +1,6 @@
-/* Rôle du fichier : resources/js/Components/ConfirmDialog.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
-/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import { ReactNode } from 'react';
 import { AlertTriangle, X } from 'lucide-react';
 import Modal from '@/Components/Modal';
-
-// Contrat TypeScript : Props — décrire uniquement les champs réellement exploités par cet écran.
 interface Props {
     show: boolean;
     title: string;
@@ -22,8 +18,9 @@ const tones = {
     warning: 'bg-amber-700 hover:bg-amber-800 focus:ring-amber-200',
     primary: 'bg-blue-700 hover:bg-blue-800 focus:ring-blue-200',
 };
-
-// Rôle du composant : ConfirmDialog — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
+/**
+ * Propose une boîte de confirmation accessible pour annuler ou valider une action sensible.
+ */
 export default function ConfirmDialog({
     show,
     title,

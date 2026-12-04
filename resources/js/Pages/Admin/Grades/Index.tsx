@@ -1,11 +1,7 @@
-/* Rôle du fichier : resources/js/Pages/Admin/Grades/Index.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
-/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, router } from '@inertiajs/react';
 import { useState } from 'react';
 import ConfirmDialog from '@/Components/ConfirmDialog';
-
-// Contrat TypeScript : Assessment — décrire uniquement les champs réellement exploités par cet écran.
 type Assessment = {
     subject_id: number;
     academic_year_id: number;
@@ -19,11 +15,13 @@ type Assessment = {
 };
 
 const typeLabels = { cc: 'Contrôle continu', exam: 'Examen', rattrapage: 'Rattrapage' };
-
-// Rôle du composant : Index — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
-export default function Index({ assessments, flash }: {
+/**
+ * Affiche la page de gestion qui affiche ou saisit les notes selon le rôle de l’utilisateur.
+ */
+export default function Index({ assessments, flash, canPublish }: {
     assessments: { data: Assessment[]; links: { url: string | null; label: string; active: boolean }[] };
     flash: { success?: string; error?: string };
+    canPublish: boolean;
 }) {
     const [publishTarget, setPublishTarget] = useState<Assessment | null>(null);
 
@@ -54,7 +52,7 @@ export default function Index({ assessments, flash }: {
                                 <p className="mt-1 text-sm text-slate-600">{assessment.academic_year_name} · {typeLabels[assessment.type]} · {assessment.assessment_label || 'Évaluation historique'}</p>
                                 <p className="mt-1 text-xs text-slate-500">{assessment.student_count} étudiant(s) avec une note</p>
                             </div>
-                            <button onClick={() => setPublishTarget(assessment)} className="rounded-lg bg-indigo-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-800">Publier cette évaluation</button>
+                            {canPublish && <button onClick={() => setPublishTarget(assessment)} className="rounded-lg bg-indigo-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-800">Publier cette évaluation</button>}
                         </article>)}
                     </div>}
                 </section>

@@ -27,6 +27,7 @@ class AcademicScopeEnforcementTest extends TestCase
 {
     use RefreshDatabase;
 
+    // Fournit le traitement interne utilisé par ce scénario.
     private function userWithPermissions(string $roleName, array $permissionNames): User
     {
         $role = Role::create(['name' => $roleName, 'label' => $roleName]);
@@ -46,6 +47,7 @@ class AcademicScopeEnforcementTest extends TestCase
         return $user;
     }
 
+    // Fournit le traitement interne utilisé par ce scénario.
     private function department(Faculty $faculty, string $code): Department
     {
         return Department::create([
@@ -55,6 +57,7 @@ class AcademicScopeEnforcementTest extends TestCase
         ]);
     }
 
+    // Crée un programme académique associé à sa structure minimale.
     private function program(Department $department, string $code): Program
     {
         return Program::create([
@@ -66,6 +69,7 @@ class AcademicScopeEnforcementTest extends TestCase
         ]);
     }
 
+    // Fournit le traitement interne utilisé par ce scénario.
     private function group(Program $program, AcademicYear $year, string $code): ClassGroup
     {
         return ClassGroup::create([
@@ -79,6 +83,7 @@ class AcademicScopeEnforcementTest extends TestCase
         ]);
     }
 
+    // Fournit le traitement interne utilisé par ce scénario.
     private function year(): AcademicYear
     {
         return AcademicYear::create([
@@ -90,6 +95,7 @@ class AcademicScopeEnforcementTest extends TestCase
         ]);
     }
 
+    // Fournit le traitement interne utilisé par ce scénario.
     private function studentInDepartment(Department $department, Faculty $faculty, Program $program, AcademicYear $year, string $suffix): Student
     {
         $user = User::factory()->create(['role' => 'student']);
@@ -116,6 +122,7 @@ class AcademicScopeEnforcementTest extends TestCase
         return $student;
     }
 
+    // Vérifie que department head sees only assigned department and faculty head sees its faculty.
     public function test_department_head_sees_only_assigned_department_and_faculty_head_sees_its_faculty(): void
     {
         $campus = Campus::create(['code' => 'CAMP-01', 'name' => 'Campus principal']);
@@ -171,6 +178,7 @@ class AcademicScopeEnforcementTest extends TestCase
             ->where('stats.total_departments', 2));
     }
 
+    // Vérifie que scoped head without assignments fails closed.
     public function test_scoped_head_without_assignments_fails_closed(): void
     {
         $campus = Campus::create(['code' => 'CAMP-01', 'name' => 'Campus principal']);
@@ -201,6 +209,7 @@ class AcademicScopeEnforcementTest extends TestCase
         $this->assertDatabaseCount('classes', 0);
     }
 
+    // Vérifie que student list is scoped for heads and global for registrar.
     public function test_student_list_is_scoped_for_heads_and_global_for_registrar(): void
     {
         $campusA = Campus::create(['code' => 'CAMP-01', 'name' => 'Campus principal']);
@@ -237,6 +246,7 @@ class AcademicScopeEnforcementTest extends TestCase
                 ->has('students.data', 2));
     }
 
+    // Vérifie que head cannot move a student into an unassigned department.
     public function test_head_cannot_move_a_student_into_an_unassigned_department(): void
     {
         $campusA = Campus::create(['code' => 'CAMP-01', 'name' => 'Campus principal']);
@@ -279,6 +289,7 @@ class AcademicScopeEnforcementTest extends TestCase
         $this->assertDatabaseHas('enrollments', ['id' => $enrollment->id, 'program_id' => $programA->id]);
     }
 
+    // Vérifie que department head sees only scoped curricula subjects and teachers.
     public function test_department_head_sees_only_scoped_curricula_subjects_and_teachers(): void
     {
         $campus = Campus::create(['code' => 'CAMP-01', 'name' => 'Campus principal']);
@@ -326,6 +337,7 @@ class AcademicScopeEnforcementTest extends TestCase
         $this->get(route('admin.teachers.show', $teacherB))->assertNotFound();
     }
 
+    // Vérifie que only admin can assign head scopes.
     public function test_only_admin_can_assign_head_scopes(): void
     {
         $campus = Campus::create(['code' => 'CAMP-01', 'name' => 'Campus principal']);
@@ -358,6 +370,7 @@ class AcademicScopeEnforcementTest extends TestCase
         ]);
     }
 
+    // Vérifie que faculty head cannot publish grades outside assigned faculty.
     public function test_faculty_head_cannot_publish_grades_outside_assigned_faculty(): void
     {
         $campusA = Campus::create(['code' => 'CAMP-01', 'name' => 'Campus principal']);

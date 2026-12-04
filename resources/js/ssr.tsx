@@ -1,5 +1,3 @@
-/* Rôle du fichier : resources/js/ssr.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
-/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import { createInertiaApp } from '@inertiajs/react';
 import createServer from '@inertiajs/react/server';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
@@ -33,3 +31,4 @@ createServer((page) =>
         },
     }),
 );
+// Rend l’application côté serveur pour générer le HTML initial de l’interface.

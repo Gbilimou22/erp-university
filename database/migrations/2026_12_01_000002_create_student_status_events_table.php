@@ -1,5 +1,5 @@
 <?php
-// Rôle du fichier : journal immuable des décisions de parcours (statut, filière, niveau, transfert, suspension, abandon, exclusion).
+// Migration : Crée student status events table.
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -12,6 +12,7 @@ return new class extends Migration
     {
         // Nouvelle table : clé primaire UUID (convention cible). Les clés étrangères restent au type actuel
         // de students/enrollments/users et seront converties avec elles lors de la migration UUID.
+        // Crée la table student_status_events et ses contraintes.
         Schema::create('student_status_events', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignId('student_id')->constrained()->restrictOnDelete();
@@ -43,6 +44,7 @@ SQL);
 
     public function down(): void
     {
+        // Supprime la table student_status_events lors du retour arrière.
         Schema::dropIfExists('student_status_events');
         DB::unprepared('DROP FUNCTION IF EXISTS forbid_row_mutation()');
     }

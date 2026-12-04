@@ -1,5 +1,4 @@
 <?php
-// Rôle du fichier : app/Http/Controllers/PortalController.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Http\Controllers;
 
@@ -11,13 +10,12 @@ use App\Models\Student;
 use App\Models\Faculty;
 use App\Models\AcademicYear;
 
-// Rôle de la classe : PortalController — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Oriente les comptes authentifiés vers leur espace selon leur rôle et leur état. */
 class PortalController extends Controller
 {
     /**
-     * Affiche le Portail d'Accueil Central de l'Université.
+     * Présente les indicateurs publics du portail et l’année universitaire courante.
      */
-    // Rôle de la méthode : index — charge les données nécessaires à la vue avec les filtres et la pagination attendus.
     public function index(): Response
     {
         // Métriques rapides pour le portail public

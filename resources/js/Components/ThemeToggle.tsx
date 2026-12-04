@@ -1,6 +1,9 @@
 import { Moon, Sun } from 'lucide-react';
 import { useTheme } from '@/Components/ThemeProvider';
 
+/**
+ * Permet à l’utilisateur de basculer entre les thèmes clair et sombre.
+ */
 export default function ThemeToggle({ compact = false }: { compact?: boolean }) {
     const { theme, ready, toggleTheme } = useTheme();
     const nextTheme = theme === 'dark' ? 'light' : 'dark';

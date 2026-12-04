@@ -1,5 +1,4 @@
 <?php
-// Rôle du fichier : app/Http/Controllers/Auth/PasswordResetLinkController.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Http\Controllers\Auth;
 
@@ -9,10 +8,12 @@ use Illuminate\Support\Facades\Password;
 use Inertia\Inertia;
 use Inertia\Response;
 
-// Rôle de la classe : PasswordResetLinkController — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Affiche le formulaire et envoie un lien de réinitialisation de mot de passe. */
 class PasswordResetLinkController extends Controller
 {
-    // Rôle de la méthode : create — autorise la création d’une ressource selon les rôles et permissions.
+    /**
+     * Affiche le formulaire de demande d’un lien de réinitialisation et le statut éventuel de l’envoi.
+     */
     public function create(Request $request): Response
     {
         return Inertia::render('Auth/ForgotPassword', [
@@ -20,6 +21,9 @@ class PasswordResetLinkController extends Controller
         ]);
     }
 
+    /**
+     * Normalise et valide l’adresse, puis envoie un lien de réinitialisation sans révéler si le compte existe.
+     */
     public function store(Request $request): \Illuminate\Http\RedirectResponse
     {
         $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);

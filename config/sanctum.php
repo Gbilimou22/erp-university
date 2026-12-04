@@ -1,5 +1,5 @@
 <?php
-// Rôle du fichier : config/sanctum.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
+// Rôle du fichier : sanctum.php — configuration ou comportement maintenu.
 
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;

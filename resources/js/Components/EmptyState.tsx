@@ -7,6 +7,9 @@ type EmptyStateProps = {
     action?: ReactNode;
 };
 
+/**
+ * Affiche un état vide accompagné d’une explication et d’une éventuelle action.
+ */
 export default function EmptyState({ title, description, action }: EmptyStateProps) {
     return (
         <section className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-6 py-10 text-center">

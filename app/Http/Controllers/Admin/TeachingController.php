@@ -1,5 +1,4 @@
 <?php
-// Rôle du fichier : app/Http/Controllers/Admin/TeachingController.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Http\Controllers\Admin;
 
@@ -18,14 +17,19 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
-// Rôle de la classe : TeachingController — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Gère les matières, unités de cours et affectations d’enseignants selon le périmètre académique. */
 class TeachingController extends Controller
 {
+    /**
+     * Initialise les propriétés à partir des dépendances ou valeurs fournies au constructeur.
+     */
     public function __construct(private AcademicScope $academicScope)
     {
     }
 
-    // Rôle de la méthode : index — charge les données nécessaires à la vue avec les filtres et la pagination attendus.
+    /**
+     * Charge les informations nécessaires à cette page en respectant les droits du compte courant.
+     */
     public function index(): Response
     {
         $user = request()->user();
@@ -50,7 +54,9 @@ class TeachingController extends Controller
         ]);
     }
 
-    // Rôle de la méthode : subjects — effectue le traitement métier propre à subjects.
+    /**
+     * Liste les matières visibles dans le périmètre académique du compte.
+     */
     public function subjects(): Response
     {
         return Inertia::render('Admin/Teaching/Subjects', [
@@ -66,7 +72,9 @@ class TeachingController extends Controller
         ]);
     }
 
-    // Rôle de la méthode : assignments — associe les entités concernées après vérification de leur compatibilité.
+    /**
+     * Liste les affectations enseignant-matière de l’année courante dans le périmètre autorisé.
+     */
     public function assignments(): Response
     {
         $years = AcademicYear::query()->orderByDesc('start_date')->get(['id', 'name', 'is_current']);
@@ -95,7 +103,9 @@ class TeachingController extends Controller
         ]);
     }
 
-    // Rôle de la méthode : storeAssignment — valide et crée la ressource demandée.
+    /**
+     * Valide la requête puis crée les données métier associées à cette opération.
+     */
     public function storeAssignment(Request $request): RedirectResponse
     {
         $data = $request->validate([
@@ -127,7 +137,9 @@ class TeachingController extends Controller
         return back()->with('success', 'Enseignant affecté à cette matière pour l’année sélectionnée.');
     }
 
-    // Rôle de la méthode : destroyAssignment — protège les données historiques puis applique l’archivage autorisé.
+    /**
+     * Supprime ou désactive la ressource après contrôle des règles et dépendances métier.
+     */
     public function destroyAssignment(Request $request, Subject $subject, User $teacher): RedirectResponse
     {
         abort_unless($this->academicScope->allowsDepartment($request->user(), $subject->department_id), 404);
@@ -150,7 +162,9 @@ class TeachingController extends Controller
         return back()->with('success', 'Affectation supprimée.');
     }
 
-    // Rôle de la méthode : storeCourseUnit — valide et crée la ressource demandée.
+    /**
+     * Valide la requête puis crée les données métier associées à cette opération.
+     */
     public function storeCourseUnit(Request $request): RedirectResponse
     {
         $data = $request->validate([
@@ -165,7 +179,9 @@ class TeachingController extends Controller
         return back()->with('success', 'Unité d’enseignement créée.');
     }
 
-    // Rôle de la méthode : updateCourseUnit — applique une modification validée tout en préservant les données reliées.
+    /**
+     * Valide puis enregistre les changements autorisés sur les données concernées.
+     */
     public function updateCourseUnit(Request $request, CourseUnit $courseUnit): RedirectResponse
     {
         abort_unless($this->academicScope->allowsFaculty($request->user(), $courseUnit->faculty_id), 404);
@@ -186,7 +202,9 @@ class TeachingController extends Controller
         return back()->with('success', 'Unité d’enseignement mise à jour.');
     }
 
-    // Rôle de la méthode : destroyCourseUnit — protège les données historiques puis applique l’archivage autorisé.
+    /**
+     * Supprime ou désactive la ressource après contrôle des règles et dépendances métier.
+     */
     public function destroyCourseUnit(CourseUnit $courseUnit): RedirectResponse
     {
         abort_unless($this->academicScope->allowsFaculty(request()->user(), $courseUnit->faculty_id), 404);
@@ -202,7 +220,9 @@ class TeachingController extends Controller
         return back()->with('success', 'Unité d’enseignement supprimée.');
     }
 
-    // Rôle de la méthode : storeSubject — valide et crée la ressource demandée.
+    /**
+     * Valide la requête puis crée les données métier associées à cette opération.
+     */
     public function storeSubject(Request $request): RedirectResponse
     {
         $data = $request->validate([
@@ -219,7 +239,9 @@ class TeachingController extends Controller
         return redirect()->route('admin.teaching.subjects.index')->with('success', 'Matière (ECUE) créée.');
     }
 
-    // Rôle de la méthode : updateSubject — applique une modification validée tout en préservant les données reliées.
+    /**
+     * Valide puis enregistre les changements autorisés sur les données concernées.
+     */
     public function updateSubject(Request $request, Subject $subject): RedirectResponse
     {
         $this->ensureSubjectAccess($subject);
@@ -238,7 +260,9 @@ class TeachingController extends Controller
         return redirect()->route('admin.teaching.subjects.index')->with('success', 'Matière mise à jour.');
     }
 
-    // Rôle de la méthode : ensureDepartmentMatchesCourseUnit — effectue le traitement métier propre à ensureDepartmentMatchesCourseUnit.
+    /**
+     * Refuse le traitement lorsque les données ou le périmètre ne satisfont pas les règles métier attendues.
+     */
     private function ensureDepartmentMatchesCourseUnit(int $departmentId, int $courseUnitId): void
     {
         $departmentFacultyId = Department::query()->whereKey($departmentId)->value('faculty_id');
@@ -250,7 +274,9 @@ class TeachingController extends Controller
         }
     }
 
-    // Rôle de la méthode : destroySubject — protège les données historiques puis applique l’archivage autorisé.
+    /**
+     * Supprime ou désactive la ressource après contrôle des règles et dépendances métier.
+     */
     public function destroySubject(Subject $subject): RedirectResponse
     {
         $this->ensureSubjectAccess($subject);
@@ -263,6 +289,9 @@ class TeachingController extends Controller
         return back()->with('success', 'Matière supprimée.');
     }
 
+    /**
+     * Refuse le traitement lorsque les données ou le périmètre ne satisfont pas les règles métier attendues.
+     */
     private function ensureSubjectAccess(Subject $subject): void
     {
         abort_unless($this->academicScope->allowsDepartment(request()->user(), $subject->department_id), 404);

@@ -1,5 +1,4 @@
 <?php
-// Rôle du fichier : app/Http/Controllers/GradeController.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Http\Controllers;
 
@@ -15,10 +14,12 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
-// Rôle de la classe : GradeController — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Gère la consultation et la saisie des notes avec contrôle du périmètre et de l’éligibilité pédagogique. */
 class GradeController extends Controller
 {
-    // Rôle de la méthode : index — charge les données nécessaires à la vue avec les filtres et la pagination attendus.
+    /**
+     * Charge les informations nécessaires à cette page en respectant les droits du compte courant.
+     */
     public function index(Request $request)
     {
         $teacher = $request->user();
@@ -102,7 +103,9 @@ class GradeController extends Controller
         ]);
     }
 
-    // Rôle de la méthode : store — valide puis enregistre une nouvelle ressource.
+    /**
+     * Valide la requête puis crée les données métier associées à cette opération.
+     */
     public function store(Request $request)
     {
         $teacher = $request->user();
@@ -188,8 +191,10 @@ class GradeController extends Controller
         return back()->with('success', 'Note enregistrée.')->with('grade_id', $grade->id);
     }
 
-    /** @return list<int|string> */
-    // Rôle de la méthode : eligibleProgramIds — effectue le traitement métier propre à eligibleProgramIds.
+    /**
+     * Retourne les programmes dont le cursus de l’année associe cette matière à un département admissible.
+     * @return list<int|string>
+     */
     private function eligibleProgramIds(Subject $subject, int $academicYearId): array
     {
         if (! $subject->courseUnit) {

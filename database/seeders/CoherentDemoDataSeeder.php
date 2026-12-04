@@ -1,5 +1,5 @@
 <?php
-// Rôle du fichier : database/seeders/CoherentDemoDataSeeder.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
+// Rôle du fichier : CoherentDemoDataSeeder.php — configuration ou comportement maintenu.
 
 namespace Database\Seeders;
 
@@ -7,10 +7,10 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
-// Rôle de la classe : CoherentDemoDataSeeder — encapsuler uniquement les responsabilités propres à ce domaine.
+// CoherentDemoDataSeeder encapsule les responsabilités propres à ce composant.
 class CoherentDemoDataSeeder extends Seeder
 {
-    // Rôle de la méthode : run — effectue le traitement métier propre à run.
+    // Peuple les données requises ou les données de démonstration.
     public function run(): void
     {
         if (! app()->environment('local', 'testing')) {

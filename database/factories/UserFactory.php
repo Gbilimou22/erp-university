@@ -1,5 +1,5 @@
 <?php
-// Rôle du fichier : database/factories/UserFactory.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
+// Rôle du fichier : UserFactory.php — configuration ou comportement maintenu.
 
 namespace Database\Factories;
 
@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
 /**
  * @extends Factory<User>
  */
-// Rôle de la classe : UserFactory — encapsuler uniquement les responsabilités propres à ce domaine.
+// UserFactory encapsule les responsabilités propres à ce composant.
 class UserFactory extends Factory
 {
     /**
@@ -24,7 +24,7 @@ class UserFactory extends Factory
      *
      * @return array<string, mixed>
      */
-    // Rôle de la méthode : definition — effectue le traitement métier propre à definition.
+    // Définit les valeurs par défaut des instances créées par la factory.
     public function definition(): array
     {
         return [
@@ -42,7 +42,7 @@ class UserFactory extends Factory
     /**
      * Indicate that the model's email address should be unverified.
      */
-    // Rôle de la méthode : unverified — effectue le traitement métier propre à unverified.
+    // Configure explicitement l'adresse e-mail comme non vérifiée.
     public function unverified(): static
     {
         return $this->state(fn (array $attributes) => [

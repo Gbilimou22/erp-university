@@ -1,13 +1,9 @@
-/* Rôle du fichier : resources/js/Pages/Admin/Academic/Index.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
-/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import React, { useState } from 'react';
 import { Head, Link, useForm, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import BackButton from '@/Components/BackButton';
 import { Building2, Landmark, Plus, Folder, X, Loader2, Edit2, Trash2, MapPin, Layers3 } from 'lucide-react';
 import { useConfirm } from '@/Components/ConfirmProvider';
-
-// Contrat TypeScript : Department — décrire uniquement les champs réellement exploités par cet écran.
 interface Department {
     id: number | string;
     code: string;
@@ -15,8 +11,6 @@ interface Department {
     faculty_id?: number | string;
     programs?: Program[];
 }
-
-// Contrat TypeScript : Program — décrire uniquement les champs réellement exploités par cet écran.
 interface Program {
     id: string;
     code: string;
@@ -24,8 +18,6 @@ interface Program {
     degree_level: string;
     duration_years: number;
 }
-
-// Contrat TypeScript : Faculty — décrire uniquement les champs réellement exploités par cet écran.
 interface Faculty {
     id: number | string;
     code: string;
@@ -33,8 +25,6 @@ interface Faculty {
     campus_id?: number | string;
     departments?: Department[];
 }
-
-// Contrat TypeScript : Campus — décrire uniquement les champs réellement exploités par cet écran.
 interface Campus {
     id: number | string;
     code: string;
@@ -42,13 +32,12 @@ interface Campus {
     address?: string;
     faculties?: Faculty[];
 }
-
-// Contrat TypeScript : Props — décrire uniquement les champs réellement exploités par cet écran.
 interface Props {
     campuses?: Campus[];
 }
-
-// Rôle du composant : Index — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
+/**
+ * Affiche la page de gestion qui gère la structure académique (facultés, départements et programmes).
+ */
 export default function Index({ campuses = [] }: Props) {
     const confirm = useConfirm();
     // États pour l'ouverture des modales

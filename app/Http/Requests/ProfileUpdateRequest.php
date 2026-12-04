@@ -1,5 +1,4 @@
 <?php
-// Rôle du fichier : app/Http/Requests/ProfileUpdateRequest.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Http\Requests;
 
@@ -8,15 +7,13 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-// Rôle de la classe : ProfileUpdateRequest — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Valide les champs modifiables du profil en préservant l’unicité de l’adresse du compte. */
 class ProfileUpdateRequest extends FormRequest
 {
     /**
-     * Get the validation rules that apply to the request.
-     *
+     * Définit les règles de validation des champs transmis par la requête.
      * @return array<string, ValidationRule|array<mixed>|string>
      */
-    // Rôle de la méthode : rules — déclare les contraintes de validation des données reçues.
     public function rules(): array
     {
         return [

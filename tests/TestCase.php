@@ -1,11 +1,11 @@
 <?php
-// Rôle du fichier : tests/TestCase.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
+// Rôle du fichier : TestCase.php — configuration ou comportement maintenu.
 
 namespace Tests;
 
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
-// Rôle de la classe : TestCase — encapsuler uniquement les responsabilités propres à ce domaine.
+// TestCase encapsule les responsabilités propres à ce composant.
 abstract class TestCase extends BaseTestCase
 {
     //

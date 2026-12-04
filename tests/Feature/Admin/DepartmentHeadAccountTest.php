@@ -19,6 +19,7 @@ class DepartmentHeadAccountTest extends TestCase
 {
     use RefreshDatabase;
 
+    // Fournit le traitement interne utilisé par ce scénario.
     private function department(): Department
     {
         $campus = Campus::create(['code' => 'CAMP-01', 'name' => 'Campus principal']);
@@ -27,6 +28,7 @@ class DepartmentHeadAccountTest extends TestCase
         return Department::create(['faculty_id' => $faculty->id, 'code' => 'INFO', 'name' => 'Informatique']);
     }
 
+    // Vérifie que admin can create department head with scope and temporary credentials.
     public function test_admin_can_create_department_head_with_scope_and_temporary_credentials(): void
     {
         Notification::fake();
@@ -81,6 +83,7 @@ class DepartmentHeadAccountTest extends TestCase
             ->where('flash.temporaryCredentials.email', 'aminata@example.test'));
     }
 
+    // Vérifie que non admin cannot create a department head.
     public function test_non_admin_cannot_create_a_department_head(): void
     {
         $department = $this->department();
@@ -95,6 +98,7 @@ class DepartmentHeadAccountTest extends TestCase
         $this->assertDatabaseMissing('users', ['email' => 'aminata@example.test']);
     }
 
+    // Vérifie que department head creation validates email and department.
     public function test_department_head_creation_validates_email_and_department(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);

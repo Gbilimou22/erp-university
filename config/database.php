@@ -1,5 +1,5 @@
 <?php
-// Rôle du fichier : config/database.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
+// Rôle du fichier : database.php — configuration ou comportement maintenu.
 
 use Illuminate\Support\Str;
 use Pdo\Mysql;

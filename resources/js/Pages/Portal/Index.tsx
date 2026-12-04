@@ -1,5 +1,3 @@
-/* Rôle du fichier : resources/js/Pages/Portal/Index.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
-/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import React from 'react';
 import { Head, Link, usePage } from '@inertiajs/react';
 import UniversityLogo from '@/Components/UniversityLogo';
@@ -15,20 +13,17 @@ import {
 } from 'lucide-react';
 import FlashNotifications from '@/Components/FlashNotifications';
 import ThemeToggle from '@/Components/ThemeToggle';
-
-// Contrat TypeScript : Stats — décrire uniquement les champs réellement exploités par cet écran.
 interface Stats {
   total_students: number;
   total_faculties: number;
   academic_year: string;
 }
-
-// Contrat TypeScript : Props — décrire uniquement les champs réellement exploités par cet écran.
 interface Props {
   stats: Stats;
 }
-
-// Rôle du composant : PortalIndex — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
+/**
+ * Présente les accès disponibles pour rejoindre les espaces fonctionnels.
+ */
 export default function PortalIndex({ stats }: Props) {
   const platform = usePage().props.platformSettings;
   const platformName = platform?.platform_name || 'ERP UNIVERSITAIRE';

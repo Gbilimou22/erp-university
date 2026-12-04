@@ -1,5 +1,5 @@
 <?php
-// Rôle du fichier : tests/Feature/Admin/StudentCrudTest.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
+// Rôle du fichier : StudentCrudTest.php — configuration ou comportement maintenu.
 
 namespace Tests\Feature\Admin;
 
@@ -16,19 +16,19 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
-// Rôle de la classe : StudentCrudTest — encapsuler uniquement les responsabilités propres à ce domaine.
+// StudentCrudTest encapsule les responsabilités propres à ce composant.
 class StudentCrudTest extends TestCase
 {
     use RefreshDatabase;
 
-    // Rôle de la méthode : administrator — effectue le traitement métier propre à administrator.
+    // Fournit le traitement interne utilisé par ce scénario.
     private function administrator(): User
     {
         return User::factory()->create(['role' => 'admin', 'is_active' => true, 'must_change_password' => false]);
     }
 
     /** @return array{Student, Enrollment} */
-    // Rôle de la méthode : enrolledStudent — effectue le traitement métier propre à enrolledStudent.
+    // Fournit le traitement interne utilisé par ce scénario.
     private function enrolledStudent(): array
     {
         $campus = Campus::create(['code' => 'CAMP-01', 'name' => 'Campus principal']);
@@ -61,7 +61,7 @@ class StudentCrudTest extends TestCase
         return [$student, $enrollment];
     }
 
-    // Rôle de la méthode : test_admin_can_update_student_and_current_enrollment — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que admin can update student and current enrollment.
     public function test_admin_can_update_student_and_current_enrollment(): void
     {
         Notification::fake();
@@ -100,7 +100,7 @@ class StudentCrudTest extends TestCase
         $this->assertDatabaseHas('audit_events', ['action' => 'student.updated', 'auditable_id' => $student->id]);
     }
 
-    // Rôle de la méthode : test_archiving_student_preserves_enrollment_and_disables_portal_account — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que archiving student preserves enrollment and disables portal account.
     public function test_archiving_student_preserves_enrollment_and_disables_portal_account(): void
     {
         $this->actingAs($this->administrator());

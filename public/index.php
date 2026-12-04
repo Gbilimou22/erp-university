@@ -1,23 +1,21 @@
 <?php
-// Rôle du fichier : public/index.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
-// ROLE DU FICHIER : public/index.php ? s?pare clairement les responsabilit?s de ce code Laravel pour la maintenance en ?quipe.
-// MAINTENANCE : conserver les validations, les autorisations, les transactions et les tests associ?s ? cette logique.
+// Point d’entrée HTTP : charge Laravel et traite la requête courante.
 
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
 
 define('LARAVEL_START', microtime(true));
 
-// Determine if the application is in maintenance mode...
+// Vérifie le mode maintenance avant le démarrage.
 // Contr?le m?tier ou technique : poursuivre uniquement si toutes les conditions sont satisfaites.
 if (file_exists($maintenance = __DIR__.'/../storage/framework/maintenance.php')) {
     require $maintenance;
 }
 
-// Register the Composer autoloader...
+// Charge les dépendances installées par Composer.
 require __DIR__.'/../vendor/autoload.php';
 
-// Bootstrap Laravel and handle the request...
+// Initialise Laravel et transmet la requête HTTP.
 /** @var Application $app */
 $app = require_once __DIR__.'/../bootstrap/app.php';
 

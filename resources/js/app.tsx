@@ -1,5 +1,4 @@
-/* Rôle du fichier : resources/js/app.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
-/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
+// Initialise le montage Inertia et charge automatiquement les écrans de page.
 import '../css/app.css';
 import './axios';
 

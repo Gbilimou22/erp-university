@@ -1,5 +1,4 @@
 <?php
-// Rôle du fichier : app/Http/Controllers/Admin/ClassGroupController.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Http\Controllers\Admin;
 
@@ -19,14 +18,19 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
-// Rôle de la classe : ClassGroupController — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Gère les groupes de classe et les affectations d’étudiants dans le périmètre autorisé. */
 class ClassGroupController extends Controller
 {
+    /**
+     * Injecte le service utilisé pour restreindre les groupes au périmètre académique du compte.
+     */
     public function __construct(private AcademicScope $academicScope)
     {
     }
 
-    // Rôle de la méthode : index — charge les données nécessaires à la vue avec les filtres et la pagination attendus.
+    /**
+     * Liste les programmes et groupes paginés accessibles, avec leurs années et effectifs.
+     */
     public function index(): Response
     {
         return Inertia::render('Admin/AcademicGroups/Index', [
@@ -47,7 +51,9 @@ class ClassGroupController extends Controller
         ]);
     }
 
-    // Rôle de la méthode : show — charge une ressource précise avec ses relations utiles.
+    /**
+     * Présente les étudiants du groupe, les groupes compatibles, les étudiants non affectés et les créneaux de salle.
+     */
     public function show(ClassGroup $classGroup): Response
     {
         $classGroup->load(['program:id,department_id,code,name', 'program.department:id', 'academicYear:id,name']);
@@ -113,7 +119,9 @@ class ClassGroupController extends Controller
         ]);
     }
 
-    // Rôle de la méthode : assignStudent — associe les entités concernées après vérification de leur compatibilité.
+    /**
+     * Affecte un étudiant au groupe après vérification de son inscription et de la compatibilité du programme.
+     */
     public function assignStudent(Request $request, ClassGroup $classGroup, Student $student): RedirectResponse
     {
         $this->ensureGroupAccess($classGroup);
@@ -150,7 +158,9 @@ class ClassGroupController extends Controller
             ->with('success', 'L’étudiant a été affecté au groupe ' . $classGroup->code . '.');
     }
 
-    // Rôle de la méthode : moveStudent — déplace une entité vers sa nouvelle affectation avec contrôle de cohérence.
+    /**
+     * Déplace un étudiant d’un groupe vers un autre en contrôlant les inscriptions et la capacité du groupe cible.
+     */
     public function moveStudent(Request $request, ClassGroup $classGroup, Student $student): RedirectResponse
     {
         $this->ensureGroupAccess($classGroup);
@@ -212,7 +222,9 @@ class ClassGroupController extends Controller
             ->with('success', 'L’étudiant a été déplacé vers le groupe ' . $newGroup->code . '.');
     }
 
-    // Rôle de la méthode : store — valide puis enregistre une nouvelle ressource.
+    /**
+     * Crée un groupe après vérification de son programme, de son année, de son niveau et de sa capacité.
+     */
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([
@@ -245,7 +257,9 @@ class ClassGroupController extends Controller
         return redirect()->route('admin.academic-groups.index')->with('success', 'Groupe pédagogique créé.');
     }
 
-    // Rôle de la méthode : destroy — archive ou supprime la ressource selon les protections métier.
+    /**
+     * Supprime le groupe uniquement s’il ne contient aucune inscription.
+     */
     public function destroy(ClassGroup $classGroup): RedirectResponse
     {
         $this->ensureGroupAccess($classGroup);
@@ -259,7 +273,9 @@ class ClassGroupController extends Controller
         return back()->with('success', 'Groupe pédagogique supprimé.');
     }
 
-    // Rôle de la méthode : levelMatchesProgram — effectue le traitement métier propre à levelMatchesProgram.
+    /**
+     * Vérifie que le niveau de groupe correspond au cycle et à la durée du programme.
+     */
     private function levelMatchesProgram(string $level, string $degree, int $duration): bool
     {
         $prefix = match ($degree) {
@@ -275,6 +291,9 @@ class ClassGroupController extends Controller
             && (int) substr($level, 1) <= $duration;
     }
 
+    /**
+     * Vérifie que le programme du groupe appartient au périmètre de département du compte connecté.
+     */
     private function ensureGroupAccess(ClassGroup $classGroup): void
     {
         $classGroup->loadMissing('program.department');

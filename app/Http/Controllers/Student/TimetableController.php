@@ -1,5 +1,4 @@
 <?php
-// Rôle du fichier : app/Http/Controllers/Student/TimetableController.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Http\Controllers\Student;
 
@@ -10,10 +9,12 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Carbon\Carbon;
 
-// Rôle de la classe : TimetableController — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Présente à l’étudiant son emploi du temps pour les inscriptions accessibles. */
 class TimetableController extends Controller
 {
-    // Rôle de la méthode : index — charge les données nécessaires à la vue avec les filtres et la pagination attendus.
+    /**
+     * Charge les informations nécessaires à cette page en respectant les droits du compte courant.
+     */
     public function index(Request $request)
     {
         $user = $request->user();
