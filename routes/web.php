@@ -61,6 +61,7 @@ Route::middleware(['auth', 'active', 'verified', RequirePasswordChange::class])-
         return match ($role) {
             'STUDENT' => redirect()->route('student.dashboard'),
             'TEACHER' => redirect()->route('teacher.dashboard'),
+            'ADMIN' => redirect()->route('admin.dashboard'),
             'PARENT' => redirect()->route('parent.dashboard'),
             'REGISTRAR' => redirect()->route('admin.dashboard'),
             'FACULTY_HEAD', 'DEPARTMENT_HEAD' => redirect()->route('admin.dashboard'),
