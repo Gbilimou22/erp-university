@@ -1,5 +1,4 @@
 <?php
-// Rôle du fichier : app/Http/Controllers/Admin/TimetableController.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Http\Controllers\Admin;
 
@@ -22,10 +21,12 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
-// Rôle de la classe : TimetableController — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Gère les salles et créneaux d’emploi du temps en vérifiant les conflits et la cohérence du programme. */
 class TimetableController extends Controller
 {
-    // Rôle de la méthode : index — charge les données nécessaires à la vue avec les filtres et la pagination attendus.
+    /**
+     * Prépare les vues de gestion des salles et des créneaux d’emploi du temps.
+     */
     public function index(): Response
     {
         $assignments = SubjectTeacherAssignment::query()->with(['subject:id,course_unit_id,code,name', 'subject.courseUnit:id,faculty_id,code,name', 'teacher:id,name', 'academicYear:id,name,is_current'])
@@ -50,7 +51,9 @@ class TimetableController extends Controller
         ]);
     }
 
-    // Rôle de la méthode : rooms — effectue le traitement métier propre à rooms.
+    /**
+     * Retourne les salles disponibles et leurs campus pour alimenter la gestion des horaires.
+     */
     public function rooms(): Response
     {
         return Inertia::render('Admin/Teachers/Rooms', [
@@ -58,7 +61,9 @@ class TimetableController extends Controller
         ]);
     }
 
-    // Rôle de la méthode : entries — effectue le traitement métier propre à entries.
+    /**
+     * Retourne les créneaux d’emploi du temps avec les affectations, groupes et salles nécessaires à l’écran.
+     */
     public function entries(): Response
     {
         $entries = TimetableEntry::query()->with([
@@ -82,7 +87,9 @@ class TimetableController extends Controller
         ]);
     }
 
-    // Rôle de la méthode : storeRoom — valide et crée la ressource demandée.
+    /**
+     * Valide la requête puis crée les données métier associées à cette opération.
+     */
     public function storeRoom(Request $request): RedirectResponse
     {
         $request->merge(['code' => strtoupper(trim((string) $request->input('code')))]);
@@ -99,7 +106,9 @@ class TimetableController extends Controller
         return redirect()->route('admin.timetable.rooms.index')->with('success', 'Salle créée.');
     }
 
-    // Rôle de la méthode : destroyRoom — protège les données historiques puis applique l’archivage autorisé.
+    /**
+     * Supprime ou désactive la ressource après contrôle des règles et dépendances métier.
+     */
     public function destroyRoom(Room $room): RedirectResponse
     {
         if ($room->timetableEntries()->exists()) {
@@ -110,7 +119,9 @@ class TimetableController extends Controller
         return back()->with('success', 'Salle supprimée.');
     }
 
-    // Rôle de la méthode : storeEntry — valide et crée la ressource demandée.
+    /**
+     * Valide la requête puis crée les données métier associées à cette opération.
+     */
     public function storeEntry(Request $request): RedirectResponse
     {
         $data = $request->validate([
@@ -201,7 +212,9 @@ class TimetableController extends Controller
 
         return redirect()->route('admin.timetable.entries.index')->with('success', 'Créneau ajouté à l’emploi du temps.');
     }
-    // Rôle de la méthode : destroyEntry — protège les données historiques puis applique l’archivage autorisé.
+    /**
+     * Supprime ou désactive la ressource après contrôle des règles et dépendances métier.
+     */
     public function destroyEntry(TimetableEntry $entry): RedirectResponse
     {
         $entry->delete();
@@ -209,7 +222,9 @@ class TimetableController extends Controller
         return back()->with('success', 'Créneau supprimé.');
     }
 
-    // Rôle de la méthode : levelMatchesProgram — effectue le traitement métier propre à levelMatchesProgram.
+    /**
+     * Vérifie que le niveau du groupe respecte le diplôme et la durée du programme choisi.
+     */
     private function levelMatchesProgram(string $levelCode, Program $program): bool
     {
         $prefix = match ($program->degree_level) {

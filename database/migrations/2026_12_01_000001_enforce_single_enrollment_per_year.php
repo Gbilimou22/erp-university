@@ -1,5 +1,5 @@
 <?php
-// Rôle du fichier : garantir en base qu’un étudiant n’a qu’une inscription par année universitaire (règle validée).
+// Migration : Renforce single enrollment per year.
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -27,6 +27,7 @@ return new class extends Migration
         DB::statement('ALTER TABLE enrollments DROP CONSTRAINT IF EXISTS enrollments_status_check');
         DB::statement("ALTER TABLE enrollments ADD CONSTRAINT enrollments_status_check CHECK (status IN ('pending','active','suspended','graduated','cancelled'))");
 
+        // Étend ou adapte la table enrollments.
         Schema::table('enrollments', function (Blueprint $table) {
             $table->text('cancellation_reason')->nullable();
             $table->timestamp('cancelled_at')->nullable();
@@ -36,6 +37,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        // Étend ou adapte la table enrollments.
         Schema::table('enrollments', function (Blueprint $table) {
             $table->dropUnique('enrollments_student_year_unique');
             $table->dropColumn(['cancellation_reason', 'cancelled_at']);

@@ -11,6 +11,9 @@ type FlashProps = {
     };
 };
 
+/**
+ * Affiche les notifications temporaires envoyées par les réponses serveur.
+ */
 export default function FlashNotifications() {
     const { flash } = usePage().props as unknown as FlashProps;
     const rendered = useRef({

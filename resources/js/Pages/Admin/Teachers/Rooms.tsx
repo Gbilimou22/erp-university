@@ -1,21 +1,16 @@
-/* Rôle du fichier : resources/js/Pages/Admin/Teachers/Rooms.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
-/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import BackButton from '@/Components/BackButton';
 import Pagination from '@/Components/Pagination';
 import { Trash2 } from 'lucide-react';
 import { useConfirm } from '@/Components/ConfirmProvider';
-
-// Contrat TypeScript : Room — décrire uniquement les champs réellement exploités par cet écran.
 type Room = { id: number; code: string; name: string; capacity: number; type: string; campus: { name: string }; timetable_entries_count: number };
-// Contrat TypeScript : Paginator — décrire uniquement les champs réellement exploités par cet écran.
 type Paginator<T> = { data: T[]; links: Array<{ url: string | null; label: string; active: boolean }>; from: number | null; to: number | null; total: number };
-// Contrat TypeScript : PageProps — décrire uniquement les champs réellement exploités par cet écran.
 type PageProps = { flash?: { success?: string } };
 const labels: Record<string, string> = { classroom: 'Salle de cours', amphitheatre: 'Amphithéâtre', laboratory: 'Laboratoire', other: 'Autre' };
-
-// Rôle du composant : Rooms — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
+/**
+ * Affiche l’écran qui permet de gérer les enseignants, leurs salles, entrées et emplois du temps.
+ */
 export default function Rooms({ rooms }: { rooms: Paginator<Room> }) {
     const { flash } = usePage().props as PageProps;
     const confirm = useConfirm();

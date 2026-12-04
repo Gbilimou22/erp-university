@@ -1,10 +1,6 @@
-/* Rôle du fichier : resources/js/Pages/Teacher/Assessments/Index.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
-/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link } from '@inertiajs/react';
 import { ArrowRight, BarChart3, ClipboardCheck, ClipboardList, Clock3, GraduationCap, PlayCircle, Plus, UsersRound } from 'lucide-react';
-
-// Contrat TypeScript : Counts — décrire uniquement les champs réellement exploités par cet écran.
 type Counts = { scheduled: number; active: number; completed: number; results: number; students: number };
 
 const modules = [
@@ -15,8 +11,9 @@ const modules = [
     { title: 'Résultats', description: 'Consultez les fiches de résultats, les moyennes et le classement.', href: 'teacher.assessments.result-sheets', icon: BarChart3, count: 'results' as const, tone: 'bg-emerald-50 text-emerald-800', action: 'Voir les résultats' },
     { title: 'Étudiants et notes', description: 'Retrouvez toutes les copies rendues et leur état de correction.', href: 'teacher.assessments.students', icon: UsersRound, count: 'students' as const, tone: 'bg-slate-100 text-slate-800', action: 'Voir les étudiants' },
 ];
-
-// Rôle du composant : AssessmentIndex — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
+/**
+ * Affiche l’écran qui gère les évaluations, questions, tentatives et résultats.
+ */
 export default function AssessmentIndex({ counts }: { counts: Counts }) {
     return <AuthenticatedLayout header={<div><p className="text-xs font-semibold uppercase tracking-[0.14em] text-indigo-700">Espace enseignant</p><h1 className="mt-1 text-2xl font-bold text-slate-900">Gestion des évaluations</h1><p className="mt-1 text-sm text-slate-500">Créez, lancez, corrigez et suivez vos évaluations depuis un seul espace.</p></div>}>
         <Head title="Gestion des évaluations" />

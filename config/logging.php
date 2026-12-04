@@ -1,5 +1,5 @@
 <?php
-// Rôle du fichier : config/logging.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
+// Rôle du fichier : logging.php — configuration ou comportement maintenu.
 
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;

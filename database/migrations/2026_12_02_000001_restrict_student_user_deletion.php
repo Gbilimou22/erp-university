@@ -8,6 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // Étend ou adapte la table students.
         Schema::table('students', function (Blueprint $table) {
             $table->dropForeign(['user_id']);
             $table->foreign('user_id')->references('id')->on('users')->restrictOnDelete();
@@ -16,6 +17,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        // Étend ou adapte la table students.
         Schema::table('students', function (Blueprint $table) {
             $table->dropForeign(['user_id']);
             $table->foreign('user_id')->references('id')->on('users')->cascadeOnDelete();

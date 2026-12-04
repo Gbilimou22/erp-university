@@ -1,5 +1,4 @@
 <?php
-// Rôle du fichier : app/Http/Controllers/Teacher/TeachingProgressController.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Http\Controllers\Teacher;
 
@@ -10,10 +9,12 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
-// Rôle de la classe : TeachingProgressController — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Enregistre la progression pédagogique et les séances réalisées par l’enseignant. */
 class TeachingProgressController extends Controller
 {
-    // Rôle de la méthode : storeSession — valide et crée la ressource demandée.
+    /**
+     * Enregistre une séance réalisée après validation de l’affectation et du groupe concernés.
+     */
     public function storeSession(Request $request): RedirectResponse
     {
         $data = $request->validate([

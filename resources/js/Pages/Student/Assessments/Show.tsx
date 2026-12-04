@@ -16,6 +16,9 @@ type Assessment = {
 };
 type Attempt = { status: string; score: string | null; submitted_at: string | null; submission_reason: string };
 
+/**
+ * Affiche l’écran qui gère les évaluations, questions, tentatives et résultats.
+ */
 export default function Show({ assessment, attempt, questions, savedAnswers }: {
     assessment: Assessment;
     attempt: Attempt | null;

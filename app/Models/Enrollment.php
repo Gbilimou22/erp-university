@@ -1,5 +1,4 @@
 <?php
-// Rôle du fichier : app/Models/Enrollment.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Models;
 
@@ -8,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-// Rôle de la classe : Enrollment — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Représente l’inscription d’un étudiant à un programme pour une année, avec son groupe, ses notes et ses frais. */
 class Enrollment extends Model
 {
     use HasFactory;
@@ -29,62 +28,72 @@ class Enrollment extends Model
     ];
 
     /**
-     * L'inscription appartient à un étudiant.
+     * Expose une relation plusieurs-vers-un entre ce modèle et Student.
      */
-    // Rôle de la méthode : student — effectue le traitement métier propre à student.
     public function student(): BelongsTo
     {
         return $this->belongsTo(Student::class);
     }
 
     /**
-     * L'inscription appartient à une faculté.
+     * Expose une relation plusieurs-vers-un entre ce modèle et Faculty.
      */
-    // Rôle de la méthode : faculty — effectue le traitement métier propre à faculty.
     public function faculty(): BelongsTo
     {
         return $this->belongsTo(Faculty::class);
     }
 
-    // Rôle de la méthode : program — effectue le traitement métier propre à program.
+    /**
+     * Expose une relation plusieurs-vers-un entre ce modèle et Program.
+     */
     public function program(): BelongsTo
     {
         return $this->belongsTo(Program::class);
     }
 
-    // Rôle de la méthode : classGroup — effectue le traitement métier propre à classGroup.
+    /**
+     * Expose une relation plusieurs-vers-un entre ce modèle et ClassGroup.
+     */
     public function classGroup(): BelongsTo
     {
         return $this->belongsTo(ClassGroup::class, 'class_id');
     }
 
     /**
-     * L'inscription appartient à une année académique.
+     * Expose une relation plusieurs-vers-un entre ce modèle et Admission.
      */
-    // Rôle de la méthode : admission — effectue le traitement métier propre à admission.
     public function admission(): BelongsTo
     {
         return $this->belongsTo(Admission::class);
     }
 
-    // Rôle de la méthode : academicYear — effectue le traitement métier propre à academicYear.
+    /**
+     * Expose une relation plusieurs-vers-un entre ce modèle et AcademicYear.
+     */
     public function academicYear(): BelongsTo
     {
         return $this->belongsTo(AcademicYear::class);
     }
 
-    // Rôle de la méthode : grades — effectue le traitement métier propre à grades.
+    /**
+     * Expose une relation un-à-plusieurs entre ce modèle et Grade.
+     */
     public function grades(): HasMany
     {
         return $this->hasMany(Grade::class);
     }
 
-    // Rôle de la méthode : fees — effectue le traitement métier propre à fees.
+    /**
+     * Expose une relation un-à-plusieurs entre ce modèle et StudentFee.
+     */
     public function fees(): HasMany
     {
         return $this->hasMany(StudentFee::class);
     }
 
+    /**
+     * Expose une relation un-à-plusieurs entre ce modèle et StudentStatusEvent.
+     */
     public function statusEvents(): HasMany
     {
         return $this->hasMany(StudentStatusEvent::class);

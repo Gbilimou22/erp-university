@@ -1,5 +1,3 @@
-/* Rôle du fichier : resources/js/Pages/Profile/Partials/DeleteUserForm.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
-/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import DangerButton from '@/Components/DangerButton';
 import InputError from '@/Components/InputError';
 import InputLabel from '@/Components/InputLabel';
@@ -13,8 +11,9 @@ type DeleteUserFormData = {
     password: string;
     account?: never;
 };
-
-// Rôle du composant : DeleteUserForm — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
+/**
+ * Affiche l’écran qui permet à l’utilisateur de modifier son profil, mot de passe ou compte.
+ */
 export default function DeleteUserForm({
     className = '',
 }: {

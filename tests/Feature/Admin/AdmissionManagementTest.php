@@ -1,11 +1,13 @@
 <?php
-// Rôle du fichier : tests/Feature/Admin/AdmissionManagementTest.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
+
+// Rôle du fichier : AdmissionManagementTest.php — configuration ou comportement maintenu.
 
 namespace Tests\Feature\Admin;
 
 use App\Models\AcademicYear;
 use App\Models\Admission;
 use App\Models\AdmissionDocument;
+use App\Models\AuditEvent;
 use App\Models\Campus;
 use App\Models\Department;
 use App\Models\DepartmentFeeSchedule;
@@ -15,6 +17,7 @@ use App\Models\Program;
 use App\Models\Student;
 use App\Models\User;
 use App\Services\AdmissionDocumentRequirements;
+use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -22,12 +25,12 @@ use Illuminate\Support\Facades\URL;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
-// Rôle de la classe : AdmissionManagementTest — encapsuler uniquement les responsabilités propres à ce domaine.
+// AdmissionManagementTest encapsule les responsabilités propres à ce composant.
 class AdmissionManagementTest extends TestCase
 {
     use RefreshDatabase;
 
-    // Rôle de la méthode : admin — effectue le traitement métier propre à admin.
+    // Crée un utilisateur administrateur actif pour le scénario.
     private function admin(): User
     {
         return User::factory()->create([
@@ -37,7 +40,7 @@ class AdmissionManagementTest extends TestCase
         ]);
     }
 
-    // Rôle de la méthode : program — effectue le traitement métier propre à program.
+    // Crée un programme académique associé à sa structure minimale.
     private function program(string $suffix = ''): Program
     {
         $campus = Campus::create(['code' => 'CAMP-01'.$suffix, 'name' => 'Campus principal'.$suffix]);
@@ -53,7 +56,33 @@ class AdmissionManagementTest extends TestCase
         ]);
     }
 
-    // Rôle de la méthode : test_admin_can_register_and_decide_an_admission — vérifie un comportement métier précis sans masquer les erreurs.
+    // Enregistre la consultation du dossier et de ses pièces.
+    private function markAdmissionViewed(User $user, Admission $admission): void
+    {
+        AuditEvent::create([
+            'actor_id' => $user->id,
+            'action' => 'admission.dossier_viewed',
+            'auditable_type' => Admission::class,
+            'auditable_id' => $admission->id,
+        ]);
+
+        foreach ($admission->documents as $document) {
+            $this->markDocumentViewed($user, $document);
+        }
+    }
+
+    // Enregistre la consultation individuelle d'une pièce.
+    private function markDocumentViewed(User $user, AdmissionDocument $document): void
+    {
+        AuditEvent::create([
+            'actor_id' => $user->id,
+            'action' => 'admission.document_viewed',
+            'auditable_type' => AdmissionDocument::class,
+            'auditable_id' => $document->id,
+        ]);
+    }
+
+    // Vérifie que admin can register and decide an admission.
     public function test_admin_can_register_and_decide_an_admission(): void
     {
         $admin = $this->admin();
@@ -82,6 +111,7 @@ class AdmissionManagementTest extends TestCase
 
         $admission = Admission::query()->where('email', 'mariam@example.test')->firstOrFail();
         $this->assertSame(2, $admission->documents()->where('is_required', true)->count());
+        $this->markAdmissionViewed($admin, $admission);
 
         foreach ($admission->documents as $document) {
             $this->actingAs($admin)->patch(route('admin.admissions.documents.verify', $document), [
@@ -108,10 +138,15 @@ class AdmissionManagementTest extends TestCase
         ]);
     }
 
-    // Rôle de la méthode : test_admitted_candidate_can_be_converted_to_one_student_enrollment — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que admitted candidate can be converted to one student enrollment.
     public function test_admitted_candidate_can_be_converted_to_one_student_enrollment(): void
     {
-        $admin = $this->admin();
+        $registrar = User::factory()->create([
+            'role' => 'registrar',
+            'is_active' => true,
+            'must_change_password' => false,
+        ]);
+        $this->seed(RolePermissionSeeder::class);
         $program = $this->program();
         $department = $program->department()->firstOrFail();
 
@@ -147,10 +182,10 @@ class AdmissionManagementTest extends TestCase
             'desired_level' => 'L1',
             'status' => 'admitted',
             'decision' => 'accepted',
-            'decided_by' => $admin->id,
+            'decided_by' => $registrar->id,
             'decided_at' => now(),
             'department_review_status' => 'approved',
-            'department_reviewed_by' => $admin->id,
+            'department_reviewed_by' => $registrar->id,
             'department_reviewed_at' => now(),
         ]);
         foreach (AdmissionDocumentRequirements::DEFAULTS as $documentType) {
@@ -168,7 +203,7 @@ class AdmissionManagementTest extends TestCase
             'Photo d’identité',
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAs($registrar)
             ->get(route('admin.students.create', ['admission' => $admission->id]))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
@@ -176,7 +211,7 @@ class AdmissionManagementTest extends TestCase
                 ->where('admission.id', $admission->id)
                 ->where('admission.candidate_first_name', 'Mariam'));
 
-        $this->actingAs($admin)->post(route('admin.students.store'), [
+        $this->actingAs($registrar)->post(route('admin.students.store'), [
             'admission_id' => $admission->id,
             'first_name' => 'Mariam',
             'last_name' => 'Diallo',
@@ -190,16 +225,17 @@ class AdmissionManagementTest extends TestCase
         ])->assertSessionHasErrors(['admission_id']);
 
         Storage::fake('local');
-        $this->actingAs($admin)->post(route('admin.admissions.documents.store', $admission), [
+        $this->actingAs($registrar)->post(route('admin.admissions.documents.store', $admission), [
             'document_type' => 'Photo d’identité',
             'file' => UploadedFile::fake()->create('photo.pdf', 100, 'application/pdf'),
         ])->assertSessionHasNoErrors();
         $photoDocument = $admission->documents()->where('document_type', 'Photo d’identité')->firstOrFail();
-        $this->actingAs($admin)->patch(route('admin.admissions.documents.verify', $photoDocument), [
+        $this->markDocumentViewed($registrar, $photoDocument);
+        $this->actingAs($registrar)->patch(route('admin.admissions.documents.verify', $photoDocument), [
             'verification_status' => 'verified',
         ])->assertSessionHasNoErrors();
 
-        $this->actingAs($admin)->post(route('admin.students.store'), [
+        $this->actingAs($registrar)->post(route('admin.students.store'), [
             'admission_id' => $admission->id,
             'first_name' => 'Mariam',
             'last_name' => 'Diallo',
@@ -220,7 +256,7 @@ class AdmissionManagementTest extends TestCase
         $this->assertDatabaseHas('admissions', ['id' => $admission->id, 'student_id' => $student->id]);
         $this->assertDatabaseHas('enrollments', ['student_id' => $student->id, 'admission_id' => $admission->id]);
 
-        $this->actingAs($admin)->post(route('admin.students.store'), [
+        $this->actingAs($registrar)->post(route('admin.students.store'), [
             'admission_id' => $admission->id,
             'first_name' => 'Mariam',
             'last_name' => 'Diallo',
@@ -236,7 +272,7 @@ class AdmissionManagementTest extends TestCase
         $this->assertSame(1, Enrollment::where('admission_id', $admission->id)->count());
     }
 
-    // Rôle de la méthode : test_acceptance_requires_all_required_documents_to_be_verified — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que acceptance requires all required documents to be verified.
     public function test_acceptance_requires_all_required_documents_to_be_verified(): void
     {
         $admin = $this->admin();
@@ -250,6 +286,7 @@ class AdmissionManagementTest extends TestCase
             'desired_level' => 'L1',
         ])->assertSessionHasNoErrors();
         $admission = Admission::query()->where('email', 'fatou@example.test')->firstOrFail();
+        $this->markAdmissionViewed($admin, $admission);
 
         $this->actingAs($admin)->patch(route('admin.admissions.department-review', $admission), [
             'decision' => 'approved',
@@ -269,6 +306,7 @@ class AdmissionManagementTest extends TestCase
         ]);
     }
 
+    // Vérifie que incomplete admission can receive required documents before acceptance.
     public function test_incomplete_admission_can_receive_required_documents_before_acceptance(): void
     {
         Storage::fake('local');
@@ -284,6 +322,7 @@ class AdmissionManagementTest extends TestCase
         ]);
         $requiredDocuments = [...AdmissionDocumentRequirements::DEFAULTS, 'Photo d’identité'];
         app(AdmissionDocumentRequirements::class)->save($requiredDocuments);
+        $this->markAdmissionViewed($admin, $admission);
 
         $this->actingAs($admin)->patch(route('admin.admissions.department-review', $admission), [
             'decision' => 'approved',
@@ -305,6 +344,7 @@ class AdmissionManagementTest extends TestCase
             $this->assertSame('pending', $document->verification_status);
             Storage::disk('local')->assertExists($document->storage_path);
 
+            $this->markDocumentViewed($admin, $document);
             $this->actingAs($admin)->patch(route('admin.admissions.documents.verify', $document), [
                 'verification_status' => 'verified',
             ])->assertSessionHasNoErrors();
@@ -321,6 +361,7 @@ class AdmissionManagementTest extends TestCase
             $this->actingAs($admin)->get($signedUrl)->assertOk();
         }
 
+        $this->markAdmissionViewed($admin, $admission);
         $this->actingAs($admin)
             ->post(route('admin.admissions.decide', $admission), ['decision' => 'accepted'])
             ->assertSessionHasNoErrors();
@@ -328,6 +369,117 @@ class AdmissionManagementTest extends TestCase
         $this->assertDatabaseHas('admissions', ['id' => $admission->id, 'status' => 'admitted']);
     }
 
+    // Vérifie que each responsible must view the dossier and every document before deciding.
+    public function test_each_responsible_must_view_the_dossier_and_every_document_before_deciding(): void
+    {
+        Storage::fake('local');
+        $admin = $this->admin();
+        $registrar = User::factory()->create([
+            'role' => 'registrar',
+            'is_active' => true,
+            'must_change_password' => false,
+        ]);
+        $this->seed(RolePermissionSeeder::class);
+        $program = $this->program();
+        $admission = Admission::create([
+            'candidate_first_name' => 'Kadiatou',
+            'candidate_last_name' => 'Diallo',
+            'email' => 'kadiatou-review@example.test',
+            'desired_program_id' => $program->id,
+            'desired_level' => 'L1',
+            'status' => 'pending',
+        ]);
+
+        foreach (AdmissionDocumentRequirements::DEFAULTS as $documentType) {
+            $path = 'private/admissions/'.str_replace('/', '-', $documentType).'.pdf';
+            Storage::disk('local')->put($path, 'document-content');
+            AdmissionDocument::create([
+                'admission_id' => $admission->id,
+                'document_type' => $documentType,
+                'storage_path' => $path,
+                'original_name' => 'document.pdf',
+                'is_required' => true,
+                'verification_status' => 'verified',
+            ]);
+        }
+
+        $documents = $admission->documents()->get();
+        $firstDocument = $documents->firstOrFail();
+        $this->actingAs($admin)
+            ->patch(route('admin.admissions.documents.verify', $firstDocument), ['verification_status' => 'rejected'])
+            ->assertSessionHasErrors('verification_status');
+
+        $this->actingAs($admin)
+            ->patch(route('admin.admissions.department-review', $admission), ['decision' => 'approved'])
+            ->assertSessionHasErrors('decision');
+
+        $this->actingAs($admin)
+            ->post(route('admin.admissions.viewed', $admission))
+            ->assertRedirect();
+        $firstDocumentUrl = URL::temporarySignedRoute(
+            'admin.admissions.documents.file',
+            now()->addMinute(),
+            ['document' => $firstDocument->id],
+            false,
+        );
+        $this->actingAs($admin)->get($firstDocumentUrl)->assertOk();
+
+        $this->actingAs($admin)
+            ->get(route('admin.admissions.index'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('admissions.data.0.review_complete_by_user', false));
+        $this->assertDatabaseHas('audit_events', [
+            'action' => 'admission.document_viewed',
+            'actor_id' => $admin->id,
+            'auditable_id' => $firstDocument->id,
+        ]);
+        $this->actingAs($admin)
+            ->patch(route('admin.admissions.department-review', $admission), ['decision' => 'approved'])
+            ->assertSessionHasErrors('decision');
+
+        foreach ($documents->skip(1) as $document) {
+            $signedUrl = URL::temporarySignedRoute(
+                'admin.admissions.documents.file',
+                now()->addMinute(),
+                ['document' => $document->id],
+                false,
+            );
+            $this->actingAs($admin)->get($signedUrl)->assertOk();
+        }
+
+        $this->actingAs($admin)
+            ->patch(route('admin.admissions.department-review', $admission), ['decision' => 'approved'])
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs($registrar)
+            ->post(route('admin.admissions.viewed', $admission))
+            ->assertRedirect();
+        $this->actingAs($registrar)
+            ->post(route('admin.admissions.decide', $admission), ['decision' => 'accepted'])
+            ->assertSessionHasErrors('decision');
+
+        foreach ($documents as $document) {
+            $signedUrl = URL::temporarySignedRoute(
+                'admin.admissions.documents.file',
+                now()->addMinute(),
+                ['document' => $document->id],
+                false,
+            );
+            $this->actingAs($registrar)->get($signedUrl)->assertOk();
+        }
+
+        $this->actingAs($registrar)
+            ->get(route('admin.admissions.index'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('admissions.data.0.review_complete_by_user', true));
+        $this->actingAs($registrar)
+            ->post(route('admin.admissions.decide', $admission), ['decision' => 'accepted'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('admissions', ['id' => $admission->id, 'status' => 'admitted']);
+    }
+
+    // Vérifie que department head reviews only its department before registrar final decision.
     public function test_department_head_reviews_only_its_department_before_registrar_final_decision(): void
     {
         $departmentProgram = $this->program('-A');
@@ -342,7 +494,7 @@ class AdmissionManagementTest extends TestCase
             'is_active' => true,
             'must_change_password' => false,
         ]);
-        $this->seed(\Database\Seeders\RolePermissionSeeder::class);
+        $this->seed(RolePermissionSeeder::class);
         $departmentHead->scopeAssignments()->create([
             'scope_type' => 'department',
             'scope_id' => $departmentProgram->department_id,
@@ -373,6 +525,7 @@ class AdmissionManagementTest extends TestCase
                 'verification_status' => 'verified',
             ]);
         }
+        $this->markAdmissionViewed($departmentHead, $admission);
 
         $this->actingAs($departmentHead)
             ->get(route('admin.admissions.index'))
@@ -399,6 +552,7 @@ class AdmissionManagementTest extends TestCase
         $this->actingAs($departmentHead)
             ->patch(route('admin.admissions.department-review', $admission), ['decision' => 'approved'])
             ->assertSessionHasNoErrors();
+        $this->markAdmissionViewed($registrar, $admission);
         $this->actingAs($registrar)
             ->post(route('admin.admissions.decide', $admission), [
                 'decision' => 'accepted',
@@ -416,6 +570,7 @@ class AdmissionManagementTest extends TestCase
         ]);
     }
 
+    // Vérifie que department rejection requires a reason and is final.
     public function test_department_rejection_requires_a_reason_and_is_final(): void
     {
         $program = $this->program();
@@ -429,7 +584,7 @@ class AdmissionManagementTest extends TestCase
             'is_active' => true,
             'must_change_password' => false,
         ]);
-        $this->seed(\Database\Seeders\RolePermissionSeeder::class);
+        $this->seed(RolePermissionSeeder::class);
         $departmentHead->scopeAssignments()->create([
             'scope_type' => 'department',
             'scope_id' => $program->department_id,
@@ -442,6 +597,7 @@ class AdmissionManagementTest extends TestCase
             'desired_level' => 'L1',
             'status' => 'pending',
         ]);
+        $this->markAdmissionViewed($departmentHead, $admission);
 
         $this->actingAs($departmentHead)
             ->patch(route('admin.admissions.department-review', $admission), ['decision' => 'rejected'])
@@ -468,6 +624,7 @@ class AdmissionManagementTest extends TestCase
             ->assertSessionHasErrors('decision');
     }
 
+    // Vérifie que new admission requires a program for department routing.
     public function test_new_admission_requires_a_program_for_department_routing(): void
     {
         $this->actingAs($this->admin())
@@ -479,13 +636,23 @@ class AdmissionManagementTest extends TestCase
             ->assertSessionHasErrors('desired_program_id');
     }
 
-    // Rôle de la méthode : test_non_admin_cannot_access_admissions — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que non admin cannot access admissions.
     public function test_non_admin_cannot_access_admissions(): void
     {
         $student = User::factory()->create(['role' => 'student', 'is_active' => true, 'must_change_password' => false]);
+        $admission = Admission::create([
+            'candidate_first_name' => 'Mamadou',
+            'candidate_last_name' => 'Bah',
+            'email' => 'mamadou-protected@example.test',
+            'desired_program_id' => $this->program()->id,
+            'status' => 'pending',
+        ]);
 
         $this->actingAs($student)
             ->get(route('admin.admissions.index'))
+            ->assertForbidden();
+        $this->actingAs($student)
+            ->post(route('admin.admissions.viewed', $admission))
             ->assertForbidden();
     }
 }

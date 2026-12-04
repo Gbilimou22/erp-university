@@ -1,12 +1,12 @@
 <?php
-// Rôle du fichier : app/Models/DepartmentFeeSchedule.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
+
 
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-// Rôle de la classe : DepartmentFeeSchedule — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Définit les frais et la réduction de règlement intégral applicables à un département et une année. */
 class DepartmentFeeSchedule extends Model
 {
     protected $fillable = [
@@ -20,6 +20,8 @@ class DepartmentFeeSchedule extends Model
         'tuition_installment_2_due_date',
         'tuition_installment_3_amount',
         'tuition_installment_3_due_date',
+        'full_payment_discount_type',
+        'full_payment_discount_value',
     ];
 
     protected $casts = [
@@ -31,15 +33,20 @@ class DepartmentFeeSchedule extends Model
         'tuition_installment_2_due_date' => 'date:Y-m-d',
         'tuition_installment_3_amount' => 'decimal:2',
         'tuition_installment_3_due_date' => 'date:Y-m-d',
+        'full_payment_discount_value' => 'decimal:2',
     ];
 
-    // Rôle de la méthode : department — effectue le traitement métier propre à department.
+    /**
+     * Expose une relation plusieurs-vers-un entre ce modèle et Department.
+     */
     public function department(): BelongsTo
     {
         return $this->belongsTo(Department::class);
     }
 
-    // Rôle de la méthode : academicYear — effectue le traitement métier propre à academicYear.
+    /**
+     * Expose une relation plusieurs-vers-un entre ce modèle et AcademicYear.
+     */
     public function academicYear(): BelongsTo
     {
         return $this->belongsTo(AcademicYear::class);

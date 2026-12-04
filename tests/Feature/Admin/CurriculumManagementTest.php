@@ -1,5 +1,5 @@
 <?php
-// Rôle du fichier : tests/Feature/Admin/CurriculumManagementTest.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
+// Rôle du fichier : CurriculumManagementTest.php — configuration ou comportement maintenu.
 
 namespace Tests\Feature\Admin;
 
@@ -16,19 +16,19 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
-// Rôle de la classe : CurriculumManagementTest — encapsuler uniquement les responsabilités propres à ce domaine.
+// CurriculumManagementTest encapsule les responsabilités propres à ce composant.
 class CurriculumManagementTest extends TestCase
 {
     use RefreshDatabase;
 
-    // Rôle de la méthode : administrator — effectue le traitement métier propre à administrator.
+    // Fournit le traitement interne utilisé par ce scénario.
     private function administrator(): User
     {
         return User::factory()->create(['role' => 'admin', 'is_active' => true, 'must_change_password' => false]);
     }
 
     /** @return array{Program, CourseUnit, AcademicYear} */
-    // Rôle de la méthode : programWithCourseUnit — effectue le traitement métier propre à programWithCourseUnit.
+    // Fournit le traitement interne utilisé par ce scénario.
     private function programWithCourseUnit(): array
     {
         $campus = Campus::create(['code' => 'CAMP-01', 'name' => 'Campus principal']);
@@ -41,7 +41,7 @@ class CurriculumManagementTest extends TestCase
         return [$program, $courseUnit, $year];
     }
 
-    // Rôle de la méthode : test_admin_can_create_a_versioned_curriculum_and_configurable_semester — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que admin can create a versioned curriculum and configurable semester.
     public function test_admin_can_create_a_versioned_curriculum_and_configurable_semester(): void
     {
         $this->actingAs($this->administrator());
@@ -80,7 +80,7 @@ class CurriculumManagementTest extends TestCase
         ]);
     }
 
-    // Rôle de la méthode : test_course_units_can_be_assigned_once_to_a_semester_in_the_matching_faculty — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que course units can be assigned once to a semester in the matching faculty.
     public function test_course_units_can_be_assigned_once_to_a_semester_in_the_matching_faculty(): void
     {
         $this->actingAs($this->administrator());
@@ -101,7 +101,7 @@ class CurriculumManagementTest extends TestCase
             ->assertSessionHasErrors('course_unit_id');
     }
 
-    // Rôle de la méthode : test_semesters_follow_program_duration_with_credit_targets_for_licence_and_master — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que semesters follow program duration with credit targets for licence and master.
     public function test_semesters_follow_program_duration_with_credit_targets_for_licence_and_master(): void
     {
         $this->actingAs($this->administrator());
@@ -139,7 +139,7 @@ class CurriculumManagementTest extends TestCase
         }
     }
 
-    // Rôle de la méthode : test_course_unit_from_another_faculty_cannot_be_added_to_the_curriculum — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que course unit from another faculty cannot be added to the curriculum.
     public function test_course_unit_from_another_faculty_cannot_be_added_to_the_curriculum(): void
     {
         $this->actingAs($this->administrator());

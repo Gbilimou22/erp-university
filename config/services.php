@@ -1,5 +1,5 @@
 <?php
-// Rôle du fichier : config/services.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
+// Rôle du fichier : services.php — configuration ou comportement maintenu.
 
 return [
 

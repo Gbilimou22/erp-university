@@ -1,5 +1,4 @@
 <?php
-// Rôle du fichier : app/Models/Admission.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Models;
 
@@ -9,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Models\AdmissionDocument;
 
-// Rôle de la classe : Admission — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Représente une candidature et son cheminement de revue, de décision et de rattachement à un étudiant. */
 class Admission extends Model
 {
     use HasFactory;
@@ -21,7 +20,9 @@ class Admission extends Model
         'department_review_status', 'department_review_reason', 'department_reviewed_by', 'department_reviewed_at',
     ];
 
-    // Rôle de la méthode : casts — effectue le traitement métier propre à casts.
+    /**
+     * Déclare les conversions de types Eloquent configurées pour les attributs de ce modèle.
+     */
     protected function casts(): array
     {
         return [
@@ -31,30 +32,41 @@ class Admission extends Model
         ];
     }
 
-    // Rôle de la méthode : program — effectue le traitement métier propre à program.
+    /**
+     * Expose une relation plusieurs-vers-un entre ce modèle et Program.
+     */
     public function program(): BelongsTo
     {
         return $this->belongsTo(Program::class, 'desired_program_id');
     }
 
-    // Rôle de la méthode : decidedBy — effectue le traitement métier propre à decidedBy.
+    /**
+     * Expose une relation plusieurs-vers-un entre ce modèle et User.
+     */
     public function decidedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'decided_by');
     }
 
+    /**
+     * Expose une relation plusieurs-vers-un entre ce modèle et User.
+     */
     public function departmentReviewedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'department_reviewed_by');
     }
 
-    // Rôle de la méthode : student — effectue le traitement métier propre à student.
+    /**
+     * Expose une relation plusieurs-vers-un entre ce modèle et Student.
+     */
     public function student(): BelongsTo
     {
         return $this->belongsTo(Student::class);
     }
 
-    // Rôle de la méthode : documents — effectue le traitement métier propre à documents.
+    /**
+     * Expose une relation un-à-plusieurs entre ce modèle et AdmissionDocument.
+     */
     public function documents(): HasMany
     {
         return $this->hasMany(AdmissionDocument::class);

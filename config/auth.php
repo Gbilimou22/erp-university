@@ -1,5 +1,5 @@
 <?php
-// Rôle du fichier : config/auth.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
+// Rôle du fichier : auth.php — configuration ou comportement maintenu.
 
 use App\Models\User;
 

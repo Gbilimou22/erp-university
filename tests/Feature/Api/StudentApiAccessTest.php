@@ -10,6 +10,7 @@ class StudentApiAccessTest extends TestCase
 {
     use RefreshDatabase;
 
+    // Vérifie que admin can list students through the api.
     public function test_admin_can_list_students_through_the_api(): void
     {
         $admin = User::factory()->create([
@@ -24,6 +25,7 @@ class StudentApiAccessTest extends TestCase
             ->assertJsonStructure(['data' => ['data']]);
     }
 
+    // Vérifie que non admin cannot list students through the api.
     public function test_non_admin_cannot_list_students_through_the_api(): void
     {
         $student = User::factory()->create([

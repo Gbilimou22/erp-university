@@ -1,5 +1,5 @@
 <?php
-// Rôle du fichier : tests/Feature/ProfileTest.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
+// Rôle du fichier : ProfileTest.php — configuration ou comportement maintenu.
 
 namespace Tests\Feature;
 
@@ -13,12 +13,12 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-// Rôle de la classe : ProfileTest — encapsuler uniquement les responsabilités propres à ce domaine.
+// ProfileTest encapsule les responsabilités propres à ce composant.
 class ProfileTest extends TestCase
 {
     use RefreshDatabase;
 
-    // Rôle de la méthode : test_profile_page_is_displayed — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que profile page is displayed.
     public function test_profile_page_is_displayed(): void
     {
         $user = User::factory()->create();
@@ -30,7 +30,7 @@ class ProfileTest extends TestCase
         $response->assertOk();
     }
 
-    // Rôle de la méthode : test_profile_information_can_be_updated — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que profile information can be updated.
     public function test_profile_information_can_be_updated(): void
     {
         $user = User::factory()->create();
@@ -53,7 +53,7 @@ class ProfileTest extends TestCase
         $this->assertNull($user->email_verified_at);
     }
 
-    // Rôle de la méthode : test_email_verification_status_is_unchanged_when_the_email_address_is_unchanged — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que email verification status is unchanged when the email address is unchanged.
     public function test_email_verification_status_is_unchanged_when_the_email_address_is_unchanged(): void
     {
         $user = User::factory()->create();
@@ -72,7 +72,7 @@ class ProfileTest extends TestCase
         $this->assertNotNull($user->refresh()->email_verified_at);
     }
 
-    // Rôle de la méthode : test_user_can_delete_their_account — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que user can delete their account.
     public function test_user_can_delete_their_account(): void
     {
         $user = User::factory()->create();
@@ -91,7 +91,7 @@ class ProfileTest extends TestCase
         $this->assertNull($user->fresh());
     }
 
-    // Rôle de la méthode : test_correct_password_must_be_provided_to_delete_account — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que correct password must be provided to delete account.
     public function test_correct_password_must_be_provided_to_delete_account(): void
     {
         $user = User::factory()->create();
@@ -110,6 +110,7 @@ class ProfileTest extends TestCase
         $this->assertNotNull($user->fresh());
     }
 
+    // Vérifie que student account cannot be deleted with its academic history.
     public function test_student_account_cannot_be_deleted_with_its_academic_history(): void
     {
         $user = User::factory()->create(['role' => 'student']);

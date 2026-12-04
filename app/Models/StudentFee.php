@@ -1,5 +1,5 @@
 <?php
-// Rôle du fichier : app/Models/StudentFee.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
+
 
 namespace App\Models;
 
@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-// Rôle de la classe : StudentFee — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Représente une échéance due par une inscription, ses réductions et les paiements associés. */
 class StudentFee extends Model
 {
     use HasFactory;
@@ -19,24 +19,43 @@ class StudentFee extends Model
         'fee_type',
         'installment_number',
         'amount',
+        'discount_amount',
+        'discount_type',
+        'discount_reason',
+        'discount_applied_by',
+        'discount_applied_at',
         'due_date',
     ];
 
     protected $casts = [
         'amount' => 'decimal:2',
+        'discount_amount' => 'decimal:2',
         'due_date' => 'date',
         'installment_number' => 'integer',
+        'discount_applied_at' => 'datetime',
     ];
 
-    // Rôle de la méthode : enrollment — effectue le traitement métier propre à enrollment.
+    /**
+     * Expose une relation plusieurs-vers-un entre ce modèle et Enrollment.
+     */
     public function enrollment(): BelongsTo
     {
         return $this->belongsTo(Enrollment::class);
     }
 
-    // Rôle de la méthode : payments — effectue le traitement métier propre à payments.
+    /**
+     * Expose une relation un-à-plusieurs entre ce modèle et Payment.
+     */
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
+    }
+
+    /**
+     * Expose une relation plusieurs-vers-un entre ce modèle et User.
+     */
+    public function discountApplier(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'discount_applied_by');
     }
 }

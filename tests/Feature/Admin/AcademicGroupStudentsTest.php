@@ -1,5 +1,5 @@
 <?php
-// Rôle du fichier : tests/Feature/Admin/AcademicGroupStudentsTest.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
+// Rôle du fichier : AcademicGroupStudentsTest.php — configuration ou comportement maintenu.
 
 namespace Tests\Feature\Admin;
 
@@ -16,18 +16,18 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
-// Rôle de la classe : AcademicGroupStudentsTest — encapsuler uniquement les responsabilités propres à ce domaine.
+// AcademicGroupStudentsTest encapsule les responsabilités propres à ce composant.
 class AcademicGroupStudentsTest extends TestCase
 {
     use RefreshDatabase;
 
-    // Rôle de la méthode : administrator — effectue le traitement métier propre à administrator.
+    // Fournit le traitement interne utilisé par ce scénario.
     private function administrator(): User
     {
         return User::factory()->create(['role' => 'admin', 'is_active' => true, 'must_change_password' => false]);
     }
 
-    // Rôle de la méthode : test_admin_can_view_group_students_and_reassign_them_to_another_matching_group — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que admin can view group students and reassign them to another matching group.
     public function test_admin_can_view_group_students_and_reassign_them_to_another_matching_group(): void
     {
         $this->actingAs($this->administrator());

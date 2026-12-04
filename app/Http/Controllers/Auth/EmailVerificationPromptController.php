@@ -1,5 +1,4 @@
 <?php
-// Rôle du fichier : app/Http/Controllers/Auth/EmailVerificationPromptController.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Http\Controllers\Auth;
 
@@ -9,13 +8,12 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
-// Rôle de la classe : EmailVerificationPromptController — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Affiche ou contourne l’invite de vérification selon l’état du compte. */
 class EmailVerificationPromptController extends Controller
 {
     /**
-     * Display the email verification prompt.
+     * Traite la requête de cette étape du parcours et retourne la réponse correspondante.
      */
-    // Rôle de la méthode : __invoke — effectue le traitement métier propre à __invoke.
     public function __invoke(Request $request): RedirectResponse|Response
     {
         return $request->user()->hasVerifiedEmail()

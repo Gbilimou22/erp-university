@@ -5,14 +5,19 @@ namespace App\Http\Requests\Teacher;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
+/** Valide les données nécessaires à la création d’une évaluation par un enseignant autorisé. */
 class StoreAssessmentRequest extends FormRequest
 {
+    /**
+     * Détermine si le compte courant peut soumettre cette requête.
+     */
     public function authorize(): bool
     {
         return $this->user() !== null;
     }
 
     /**
+     * Définit les règles de validation des champs transmis par la requête.
      * @return array<string, mixed>
      */
     public function rules(): array
@@ -31,6 +36,7 @@ class StoreAssessmentRequest extends FormRequest
     }
 
     /**
+     * Fournit les messages associés aux erreurs de validation.
      * @return array<string, string>
      */
     public function messages(): array

@@ -1,17 +1,17 @@
 <?php
-// Rôle du fichier : tests/Unit/ExampleTest.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
+// Rôle du fichier : ExampleTest.php — configuration ou comportement maintenu.
 
 namespace Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
 
-// Rôle de la classe : ExampleTest — encapsuler uniquement les responsabilités propres à ce domaine.
+// ExampleTest encapsule les responsabilités propres à ce composant.
 class ExampleTest extends TestCase
 {
     /**
      * A basic test example.
      */
-    // Rôle de la méthode : test_that_true_is_true — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que that true is true.
     public function test_that_true_is_true(): void
     {
         $this->assertTrue(true);

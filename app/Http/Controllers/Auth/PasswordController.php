@@ -1,5 +1,4 @@
 <?php
-// Rôle du fichier : app/Http/Controllers/Auth/PasswordController.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Http\Controllers\Auth;
 
@@ -9,13 +8,12 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 
-// Rôle de la classe : PasswordController — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Met à jour le mot de passe du compte connecté après validation de son mot de passe actuel. */
 class PasswordController extends Controller
 {
     /**
-     * Update the user's password.
+     * Valide puis enregistre les changements autorisés sur les données concernées.
      */
-    // Rôle de la méthode : update — autorise une modification selon le périmètre de la donnée.
     public function update(Request $request): RedirectResponse
     {
         $validated = $request->validate([

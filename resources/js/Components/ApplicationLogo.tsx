@@ -1,8 +1,7 @@
-/* Rôle du fichier : resources/js/Components/ApplicationLogo.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
-/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import { SVGAttributes } from 'react';
-
-// Rôle du composant : ApplicationLogo — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
+/**
+ * Affiche le logo vectoriel de l’application.
+ */
 export default function ApplicationLogo(props: SVGAttributes<SVGElement>) {
     return (
         <svg

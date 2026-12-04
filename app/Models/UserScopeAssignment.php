@@ -1,17 +1,18 @@
 <?php
-// Rôle du fichier : app/Models/UserScopeAssignment.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-// Rôle de la classe : UserScopeAssignment — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Associe un compte à un périmètre académique de faculté ou de département. */
 class UserScopeAssignment extends Model
 {
     protected $fillable = ['user_id', 'scope_type', 'scope_id'];
 
-    // Rôle de la méthode : user — effectue le traitement métier propre à user.
+    /**
+     * Expose une relation plusieurs-vers-un entre ce modèle et User.
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

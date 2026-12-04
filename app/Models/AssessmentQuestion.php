@@ -1,5 +1,4 @@
 <?php
-// Rôle du fichier : app/Models/AssessmentQuestion.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Models;
 
@@ -7,14 +6,20 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-// Rôle de la classe : AssessmentQuestion — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Définit une question, sa pondération et les choix associés à une évaluation. */
 class AssessmentQuestion extends Model
 {
     protected $fillable = ['assessment_id', 'question_text', 'type', 'points', 'position'];
-    // Rôle de la méthode : casts — effectue le traitement métier propre à casts.
+    /**
+     * Déclare les conversions de types Eloquent configurées pour les attributs de ce modèle.
+     */
     protected function casts(): array { return ['points' => 'decimal:2']; }
-    // Rôle de la méthode : assessment — effectue le traitement métier propre à assessment.
+    /**
+     * Expose une relation plusieurs-vers-un entre ce modèle et Assessment.
+     */
     public function assessment(): BelongsTo { return $this->belongsTo(Assessment::class); }
-    // Rôle de la méthode : options — effectue le traitement métier propre à options.
+    /**
+     * Expose une relation un-à-plusieurs entre ce modèle et AssessmentOption.
+     */
     public function options(): HasMany { return $this->hasMany(AssessmentOption::class, 'question_id')->orderBy('position'); }
 }

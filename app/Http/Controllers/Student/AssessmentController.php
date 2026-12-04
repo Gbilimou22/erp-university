@@ -1,5 +1,4 @@
 <?php
-// Rôle du fichier : app/Http/Controllers/Student/AssessmentController.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Http\Controllers\Student;
 
@@ -19,10 +18,12 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
-// Rôle de la classe : AssessmentController — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Gère les évaluations accessibles à l’étudiant, ses tentatives et l’enregistrement de ses réponses. */
 class AssessmentController extends Controller
 {
-    // Rôle de la méthode : index — charge les données nécessaires à la vue avec les filtres et la pagination attendus.
+    /**
+     * Liste les évaluations correspondant aux matières, programmes et inscriptions actives de l’étudiant connecté, avec sa dernière tentative.
+     */
     public function index(Request $request): Response
     {
         $student = $request->user()->student()->first();
@@ -76,7 +77,9 @@ class AssessmentController extends Controller
         ])]);
     }
 
-    // Rôle de la méthode : show — charge une ressource précise avec ses relations utiles.
+    /**
+     * Charge l’épreuve et la tentative de l’inscription admissible; soumet automatiquement une tentative active dont le délai est dépassé.
+     */
     public function show(Request $request, Assessment $assessment, AssessmentSubmissionService $submission): Response
     {
         $enrollment = $this->eligibleEnrollment($request, $assessment);
@@ -96,7 +99,9 @@ class AssessmentController extends Controller
         ]);
     }
 
-    // Rôle de la méthode : start — initialise le processus ou la tentative demandée.
+    /**
+     * Crée la tentative de l’inscription admissible uniquement pendant la période où l’évaluation est ouverte.
+     */
     public function start(Request $request, Assessment $assessment): RedirectResponse
     {
         $enrollment = $this->eligibleEnrollment($request, $assessment);
@@ -106,7 +111,9 @@ class AssessmentController extends Controller
         return redirect()->route('student.assessments.show', $assessment);
     }
 
-    // Rôle de la méthode : submit — traite la remise des données et applique la transition métier correspondante.
+    /**
+     * Valide les réponses et le motif de remise puis soumet la tentative de l’étudiant, y compris les remises automatiques autorisées.
+     */
     public function submit(Request $request, Assessment $assessment, AssessmentSubmissionService $submission): RedirectResponse
     {
         $enrollment = $this->eligibleEnrollment($request, $assessment);
@@ -121,7 +128,9 @@ class AssessmentController extends Controller
         return redirect()->route('student.assessments.show', $assessment)->with('success', 'Votre évaluation a été remise.');
     }
 
-    // Rôle de la méthode : saveAnswers — sauvegarde les informations validées liées à cette opération.
+    /**
+     * Enregistre les réponses d’une tentative active; si le délai est écoulé, soumet automatiquement la copie.
+     */
     public function saveAnswers(Request $request, Assessment $assessment, AssessmentSubmissionService $submission): RedirectResponse|HttpResponse|JsonResponse
     {
         $enrollment = $this->eligibleEnrollment($request, $assessment);
@@ -147,7 +156,9 @@ class AssessmentController extends Controller
         return $request->expectsJson() ? response()->noContent() : back();
     }
 
-    // Rôle de la méthode : validatedAnswers — effectue le traitement métier propre à validatedAnswers.
+    /**
+     * Valide les questions et réponses, empêche les doublons et vérifie que les choix appartiennent à leur QCM.
+     */
     private function validatedAnswers(Request $request, Assessment $assessment): array
     {
         $data = $request->validate(['answers' => ['nullable', 'array', 'max:100']]);
@@ -174,13 +185,17 @@ class AssessmentController extends Controller
         return $data['answers'] ?? [];
     }
 
-    // Rôle de la méthode : isOpen — effectue le traitement métier propre à isOpen.
+    /**
+     * Indique si l’évaluation est lancée et si l’heure actuelle est comprise dans son créneau.
+     */
     private function isOpen(Assessment $assessment): bool
     {
         return $assessment->status === 'launched' && now()->gte($assessment->starts_at) && now()->lt($assessment->ends_at);
     }
 
-    // Rôle de la méthode : eligibleEnrollment — effectue le traitement métier propre à eligibleEnrollment.
+    /**
+     * Résout l’inscription active du compte et vérifie l’année, le département, la faculté et le cursus avant d’autoriser l’évaluation.
+     */
     private function eligibleEnrollment(Request $request, Assessment $assessment): Enrollment
     {
         $student = $request->user()->student()->firstOrFail();

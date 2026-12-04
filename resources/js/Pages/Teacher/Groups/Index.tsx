@@ -1,16 +1,12 @@
-/* Rôle du fichier : resources/js/Pages/Teacher/Groups/Index.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
-/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import { useState } from 'react';
 import { Head } from '@inertiajs/react';
 import { Search, UsersRound } from 'lucide-react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-
-// Contrat TypeScript : Student — décrire uniquement les champs réellement exploités par cet écran.
 type Student = { registration_number: string; first_name: string; last_name: string; email: string };
-// Contrat TypeScript : Group — décrire uniquement les champs réellement exploités par cet écran.
 type Group = { id: string; code: string; name: string; level_code: string | null; program: string | null; students: Student[] };
-
-// Rôle du composant : TeacherGroups — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
+/**
+ * Affiche le composant TeacherGroups et coordonne ses interactions avec les données et actions disponibles.
+ */
 export default function TeacherGroups({ academicYear, groups }: { academicYear: { id: number; name: string } | null; groups: Group[] }) {
     const [search, setSearch] = useState('');
     const filteredGroups = groups.map(group => ({ ...group, students: group.students.filter(student => `${student.registration_number} ${student.first_name} ${student.last_name}`.toLocaleLowerCase().includes(search.toLocaleLowerCase())) })).filter(group => !search || group.students.length > 0 || `${group.name} ${group.code} ${group.program ?? ''}`.toLocaleLowerCase().includes(search.toLocaleLowerCase()));

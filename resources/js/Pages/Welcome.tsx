@@ -1,8 +1,4 @@
-/* Rôle du fichier : resources/js/Pages/Welcome.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
-/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import React from 'react';
-
-// Contrat TypeScript : Enrollment — décrire uniquement les champs réellement exploités par cet écran.
 interface Enrollment {
   id: number;
   level: string;
@@ -15,8 +11,6 @@ interface Enrollment {
     name: string;
   };
 }
-
-// Contrat TypeScript : Student — décrire uniquement les champs réellement exploités par cet écran.
 interface Student {
   id: number;
   registration_number: string;
@@ -26,13 +20,12 @@ interface Student {
   phone: string;
   enrollments: Enrollment[];
 }
-
-// Contrat TypeScript : Props — décrire uniquement les champs réellement exploités par cet écran.
 interface Props {
   students: Student[];
 }
-
-// Rôle du composant : Welcome — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
+/**
+ * Présente la page d’accueil publique de l’ERP universitaire.
+ */
 export default function Welcome({ students }: Props) {
   return (
     <div className="min-h-screen bg-gray-100 p-4 font-sans sm:p-8">

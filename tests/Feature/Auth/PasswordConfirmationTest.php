@@ -1,5 +1,5 @@
 <?php
-// Rôle du fichier : tests/Feature/Auth/PasswordConfirmationTest.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
+// Rôle du fichier : PasswordConfirmationTest.php — configuration ou comportement maintenu.
 
 namespace Tests\Feature\Auth;
 
@@ -7,12 +7,12 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-// Rôle de la classe : PasswordConfirmationTest — encapsuler uniquement les responsabilités propres à ce domaine.
+// PasswordConfirmationTest encapsule les responsabilités propres à ce composant.
 class PasswordConfirmationTest extends TestCase
 {
     use RefreshDatabase;
 
-    // Rôle de la méthode : test_confirm_password_screen_can_be_rendered — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que confirm password screen can be rendered.
     public function test_confirm_password_screen_can_be_rendered(): void
     {
         $user = User::factory()->create();
@@ -22,7 +22,7 @@ class PasswordConfirmationTest extends TestCase
         $response->assertStatus(200);
     }
 
-    // Rôle de la méthode : test_password_can_be_confirmed — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que password can be confirmed.
     public function test_password_can_be_confirmed(): void
     {
         $user = User::factory()->create();
@@ -35,7 +35,7 @@ class PasswordConfirmationTest extends TestCase
         $response->assertSessionHasNoErrors();
     }
 
-    // Rôle de la méthode : test_password_is_not_confirmed_with_invalid_password — vérifie un comportement métier précis sans masquer les erreurs.
+    // Vérifie que password is not confirmed with invalid password.
     public function test_password_is_not_confirmed_with_invalid_password(): void
     {
         $user = User::factory()->create();

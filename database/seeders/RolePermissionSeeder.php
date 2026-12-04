@@ -1,5 +1,6 @@
 <?php
-// Rôle du fichier : database/seeders/RolePermissionSeeder.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
+
+// Rôle du fichier : RolePermissionSeeder.php — configuration ou comportement maintenu.
 
 namespace Database\Seeders;
 
@@ -8,12 +9,13 @@ use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
-// Rôle de la classe : RolePermissionSeeder — encapsuler uniquement les responsabilités propres à ce domaine.
+// RolePermissionSeeder encapsule les responsabilités propres à ce composant.
 class RolePermissionSeeder extends Seeder
 {
-    // Rôle de la méthode : run — effectue le traitement métier propre à run.
+    // Peuple les données requises ou les données de démonstration.
     public function run(): void
     {
+        // Déclare toutes les actions pouvant être contrôlées par permission.
         $permissions = [
             'institution.view', 'institution.manage',
             'admissions.view', 'admissions.manage', 'admissions.review',
@@ -35,9 +37,10 @@ class RolePermissionSeeder extends Seeder
             Permission::firstOrCreate(['name' => $permission], ['label' => $permission]);
         }
 
+        // Associe chaque rôle aux permissions disponibles et synchronise ses utilisateurs.
         $rolePermissions = [
             'admin' => $permissions,
-            'registrar' => ['institution.view', 'admissions.view', 'admissions.manage', 'students.view', 'students.manage', 'academic.view', 'scheduling.view', 'grades.view', 'grades.publish', 'finance.view', 'communication.view'],
+            'registrar' => ['institution.view', 'admissions.view', 'admissions.manage', 'students.view', 'students.manage', 'academic.view', 'scheduling.view', 'grades.view', 'grades.publish', 'finance.view', 'finance.manage', 'communication.view'],
             'faculty_head' => ['institution.view', 'students.view', 'teachers.view', 'academic.view', 'academic.manage', 'scheduling.view', 'grades.view', 'grades.publish'],
             'department_head' => ['institution.view', 'admissions.view', 'admissions.review', 'students.view', 'teachers.view', 'academic.view', 'academic.manage', 'scheduling.view', 'grades.view'],
             'teacher' => ['academic.view', 'scheduling.view', 'attendance.view', 'attendance.manage', 'grades.view', 'grades.manage', 'communication.view'],
@@ -60,4 +63,4 @@ class RolePermissionSeeder extends Seeder
             }
         }
     }
-};
+}

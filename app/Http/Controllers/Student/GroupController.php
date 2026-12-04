@@ -1,5 +1,4 @@
 <?php
-// Rôle du fichier : app/Http/Controllers/Student/GroupController.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
 
 namespace App\Http\Controllers\Student;
 
@@ -7,10 +6,12 @@ use App\Http\Controllers\Controller;
 use Inertia\Inertia;
 use Inertia\Response;
 
-// Rôle de la classe : GroupController — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Présente à l’étudiant son groupe de classe et les informations associées. */
 class GroupController extends Controller
 {
-    // Rôle de la méthode : show — charge une ressource précise avec ses relations utiles.
+    /**
+     * Charge et présente le détail de la ressource après vérification des droits d’accès.
+     */
     public function show(): Response
     {
         $student = request()->user()?->student;

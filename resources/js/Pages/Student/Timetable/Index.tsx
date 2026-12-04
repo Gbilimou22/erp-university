@@ -1,5 +1,3 @@
-/* Rôle du fichier : resources/js/Pages/Student/Timetable/Index.tsx — fournir une interface React, ses types et ses interactions avec Laravel. */
-/* MAINTENANCE : préserver les libellés français, l’accès clavier, les erreurs Inertia et les types de données. */
 import React, { useEffect, useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
@@ -16,8 +14,6 @@ import {
     List,
     X,
 } from 'lucide-react';
-
-// Contrat TypeScript : TimetableEntry — décrire uniquement les champs réellement exploités par cet écran.
 export interface TimetableEntry {
     id: number;
     day_of_week: number;
@@ -34,8 +30,6 @@ export interface TimetableEntry {
     teacher?: { name: string; title?: string };
     room?: { name: string; building?: string };
 }
-
-// Contrat TypeScript : Props — décrire uniquement les champs réellement exploités par cet écran.
 interface Props {
     entries: TimetableEntry[];
     program?: string;
@@ -78,8 +72,9 @@ const getEntryDetails = (entry: TimetableEntry) => {
         buildingName: entry.building || entry.room?.building || '',
     };
 };
-
-// Rôle du composant : StudentTimetable — afficher les données reçues et coordonner les actions utilisateur avec les réponses Inertia.
+/**
+ * Affiche l’écran qui affiche l’emploi du temps correspondant à l’utilisateur.
+ */
 export default function StudentTimetable({
     entries = [],
     program,
@@ -93,8 +88,6 @@ export default function StudentTimetable({
     const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
     const [selectedDay, setSelectedDay] = useState<number>(1);
     const [selectedEntry, setSelectedEntry] = useState<TimetableEntry | null>(null);
-
-    // Effet React : synchroniser l’état de l’écran avec ses dépendances et nettoyer les ressources temporaires.
     useEffect(() => {
         if (window.matchMedia('(max-width: 767px)').matches) {
             setViewMode('list');

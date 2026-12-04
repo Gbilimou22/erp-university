@@ -1,52 +1,49 @@
 <?php
-// Rôle du fichier : app/Http/Middleware/HandleInertiaRequests.php — séparer cette responsabilité Laravel facilite les contrôles, les tests et les évolutions.
+
 
 namespace App\Http\Middleware;
 
+use App\Models\PlatformSetting;
+use App\Services\StudentFeeLedger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Middleware;
-use Tighten\Ziggy\Ziggy;
-use App\Models\PlatformSetting;
 
-// Rôle de la classe : HandleInertiaRequests — encapsuler uniquement les responsabilités propres à ce domaine.
+/** Partage avec les pages Inertia les données de compte, de navigation et d’état communes. */
 class HandleInertiaRequests extends Middleware
 {
     /**
-     * The root template that is loaded on the first page visit.
+     * Vue racine utilisée par Inertia lors du premier chargement d’une page.
      *
      * @var string
      */
     protected $rootView = 'app';
 
     /**
-     * Determine the current asset version.
+     * Retourne la version des ressources compilées afin qu’Inertia invalide le cache client lorsqu’elles changent.
      */
-    // Rôle de la méthode : version — effectue le traitement métier propre à version.
     public function version(Request $request): ?string
     {
         return parent::version($request);
     }
 
     /**
-     * Define the props that are shared by default.
-     *
+     * Partage les données de navigation et de compte ainsi que les indicateurs communs des pages Inertia.
      * @return array<string, mixed>
      */
-    // Rôle de la méthode : share — effectue le traitement métier propre à share.
     public function share(Request $request): array
     {
         return array_merge(parent::share($request), [
             'flash' => [
-                'success' => fn() => $request->session()->get('success'),
-                'error'   => fn() => $request->session()->get('error'),
-                'warning' => fn() => $request->session()->get('warning'),
-                'info'    => fn() => $request->session()->get('info'),
-                'temporaryCredentials' => fn() => $request->session()->get('temporaryCredentials'),
+                'success' => fn () => $request->session()->get('success'),
+                'error' => fn () => $request->session()->get('error'),
+                'warning' => fn () => $request->session()->get('warning'),
+                'info' => fn () => $request->session()->get('info'),
+                'temporaryCredentials' => fn () => $request->session()->get('temporaryCredentials'),
             ],
-            // Vos autres props partagées (auth, user, etc.)
             'auth' => [
                 'user' => $request->user(),
+                'tuitionSettled' => fn () => $this->tuitionSettledFor($request),
                 'permissions' => fn () => $request->user()
                     ?->roles()
                     ->with('permissions:id,name')
@@ -62,8 +59,8 @@ class HandleInertiaRequests extends Middleware
                     ->whereIn('key', ['platform_name', 'contact_email', 'contact_phone', 'address', 'website', 'platform_tagline', 'logo_path', 'emblem_path'])
                     ->pluck('value', 'key')
                     ->all();
-                $settings['logo_url'] = !empty($settings['logo_path']) ? Storage::disk('public')->url($settings['logo_path']) : null;
-                $settings['emblem_url'] = !empty($settings['emblem_path']) ? Storage::disk('public')->url($settings['emblem_path']) : null;
+                $settings['logo_url'] = ! empty($settings['logo_path']) ? Storage::disk('public')->url($settings['logo_path']) : null;
+                $settings['emblem_url'] = ! empty($settings['emblem_path']) ? Storage::disk('public')->url($settings['emblem_path']) : null;
 
                 return $settings;
             },
@@ -77,5 +74,25 @@ class HandleInertiaRequests extends Middleware
                 ])->values()
                 : [],
         ]);
+    }
+
+    /**
+     * Détermine si les frais de scolarité de l’inscription étudiante sont entièrement soldés.
+     */
+    private function tuitionSettledFor(Request $request): bool
+    {
+        $user = $request->user();
+        if (! $user?->isStudent()) {
+            return false;
+        }
+
+        $student = $user->student()->with('enrollments.fees.payments')->first();
+        if ($student === null) {
+            return false;
+        }
+
+        $fees = $student->enrollments->flatMap(fn ($enrollment) => $enrollment->fees);
+
+        return app(StudentFeeLedger::class)->isTuitionSettled($fees);
     }
 }
