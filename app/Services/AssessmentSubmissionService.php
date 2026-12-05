@@ -30,7 +30,6 @@ class AssessmentSubmissionService
             abort_if($lockedAttempt->status !== 'in_progress', 409, 'Cette tentative a déjà été remise.');
 
             $deadline = $this->deadlineFor($lockedAttempt, $assessment);
-            $isAntiCheatViolation = in_array($reason, ['focus_lost', 'tab_hidden', 'navigation'], true);
             $submissionReason = now()->gt($deadline) ? 'timeout' : $reason;
             $answersToPersist = now()->gt($deadline->copy()->addSeconds(15))
                 ? $this->savedAnswers($lockedAttempt)
@@ -56,23 +55,18 @@ class AssessmentSubmissionService
                 }
             }
 
-            // En cas d'expiration, les questions écrites non corrigées comptent provisoirement pour zéro.
-            // L'enseignant conserve ensuite la main pour attribuer la note finale d'une copie écrite ou mixte.
-            // Une violation anti-triche confirmée annule la copie, y compris si elle contient
-            // des questions écrites. Dans les autres cas, les questions écrites restent à corriger.
-            $score = $isAntiCheatViolation
-                ? 0.0
-                : ((($submissionReason === 'timeout' || ! $hasWrittenQuestions) && $maximum > 0)
-                    ? round(($earned / $maximum) * 10, 2)
-                    : null);
-            $status = ($isAntiCheatViolation || ! $hasWrittenQuestions) ? 'corrected' : 'submitted';
+            // Une remise anti-triche ne constitue pas une preuve de fraude et ne modifie pas le barème.
+            $score = (($submissionReason === 'timeout' || ! $hasWrittenQuestions) && $maximum > 0)
+                ? round(($earned / $maximum) * 10, 2)
+                : null;
+            $status = ! $hasWrittenQuestions ? 'corrected' : 'submitted';
 
             $lockedAttempt->forceFill([
                 'submitted_at' => now(),
                 'score' => $score,
                 'status' => $status,
                 'submission_reason' => $submissionReason,
-                'focus_violations' => $isAntiCheatViolation ? max(1, (int) $lockedAttempt->focus_violations) : (int) $lockedAttempt->focus_violations,
+                'focus_violations' => (int) $lockedAttempt->focus_violations,
             ])->save();
 
             if ($status === 'corrected' && $score !== null) {
@@ -91,12 +85,17 @@ class AssessmentSubmissionService
                 ]);
             }
 
+            $auditAfter = ['status' => $status, 'score' => $score];
+            if ($submissionReason !== 'anti_cheat_limit') {
+                $auditAfter['submission_reason'] = $submissionReason;
+            }
+
             AuditEvent::create([
                 'actor_id' => $actorId,
                 'action' => 'assessment.attempt_submitted',
                 'auditable_type' => AssessmentAttempt::class,
                 'auditable_id' => $lockedAttempt->id,
-                'after' => ['status' => $status, 'score' => $score, 'submission_reason' => $submissionReason],
+                'after' => $auditAfter,
                 'ip_address' => $ipAddress,
                 'user_agent' => $userAgent,
             ]);

@@ -82,17 +82,53 @@ class DirectAssessmentSubmissionTest extends TestCase
             'status' => 'in_progress',
             'submitted_at' => null,
             'score' => null,
+            'focus_violations' => 0,
+            'submission_reason' => 'student',
+            'anti_cheat_notice_accepted_at' => null,
         ])->save();
 
-        $this->actingAs($studentUser)->post(route('student.assessments.submit', $assessment), [
+        $this->actingAs($studentUser)->post(route('student.assessments.start', $assessment))
+            ->assertSessionHasErrors(['accept_anti_cheat_policy']);
+        $attempt->refresh();
+        $this->assertNull($attempt->anti_cheat_notice_accepted_at);
+
+        $this->actingAs($studentUser)->post(route('student.assessments.start', $assessment), ['accept_anti_cheat_policy' => true])
+            ->assertRedirect(route('student.assessments.show', $assessment));
+        $attempt->refresh();
+        $this->assertNotNull($attempt->anti_cheat_notice_accepted_at);
+
+        $this->actingAs($studentUser)->postJson(route('student.assessments.submit', $assessment), [
             'reason' => 'focus_lost',
             'answers' => [['question_id' => $question->id, 'option_id' => $correct->id]],
-        ])->assertSessionHasNoErrors();
+        ])->assertUnprocessable();
+        $this->assertSame('in_progress', $attempt->fresh()->status);
+
+        $this->actingAs($studentUser)->postJson(route('student.assessments.signals', $assessment), [
+            'signal' => 'tab_hidden',
+            'answers' => [['question_id' => $question->id, 'option_id' => $correct->id]],
+        ])->assertOk()->assertJson(['count' => 1, 'submitted' => false, 'limit' => 3]);
+
+        $attempt->refresh();
+        $this->assertSame('in_progress', $attempt->status);
+
+        $this->travel(3)->seconds();
+        $this->actingAs($studentUser)->postJson(route('student.assessments.signals', $assessment), [
+            'signal' => 'focus_lost',
+            'answers' => [['question_id' => $question->id, 'option_id' => $correct->id]],
+        ])->assertOk()->assertJson(['count' => 2, 'submitted' => false, 'limit' => 3]);
+
+        $this->travel(3)->seconds();
+        $this->actingAs($studentUser)->postJson(route('student.assessments.signals', $assessment), [
+            'signal' => 'clipboard_copy',
+            'answers' => [['question_id' => $question->id, 'option_id' => $correct->id]],
+        ])->assertOk()->assertJson(['count' => 3, 'submitted' => true, 'limit' => 3]);
 
         $attempt->refresh();
         $this->assertSame('corrected', $attempt->status);
-        $this->assertSame('0.00', (string) $attempt->score);
-        $this->assertSame(1, (int) $attempt->focus_violations);
+        $this->assertSame('10.00', (string) $attempt->score);
+        $this->assertSame(3, (int) $attempt->focus_violations);
+        $this->assertSame('anti_cheat_limit', $attempt->submission_reason);
+        $this->assertDatabaseCount('assessment_attempt_violations', 3);
     }
 
     // Vérifie que student can submit written answer to direct question.

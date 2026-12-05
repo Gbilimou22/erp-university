@@ -6,12 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Campus;
 use App\Models\AcademicYear;
 use App\Models\ClassGroup;
-use App\Models\Curriculum;
-use App\Models\Program;
 use App\Models\Room;
 use App\Models\SubjectTeacherAssignment;
 use App\Models\TimetableEntry;
-use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -142,62 +139,19 @@ class TimetableController extends Controller
 
             $classGroup = null;
             if (!empty($data['class_id'])) {
-                $classGroup = ClassGroup::query()->with('program.department')->findOrFail($data['class_id']);
-                if ((int) $classGroup->academic_year_id !== (int) $assignment->academic_year_id
-                    || (int) $classGroup->program->department->faculty_id !== (int) $assignment->subject->courseUnit->faculty_id
-                    || !$this->levelMatchesProgram($classGroup->level_code, $classGroup->program)
-                    || !Curriculum::query()->where('program_id', $classGroup->program_id)
-                        ->where('academic_year_id', $assignment->academic_year_id)
-                        ->whereHas('semesters.courseUnits', fn (Builder $query) => $query->whereKey($assignment->subject->courseUnit->id))
-                        ->exists()) {
-                    throw ValidationException::withMessages(['class_id' => 'Le groupe doit correspondre à l’année et à la filière de l’affectation.']);
-                }
+                $classGroup = ClassGroup::query()->findOrFail($data['class_id']);
             }
 
-            // Verrouillage pour éviter les réservations concurrentes
-            User::query()->whereKey($assignment->teacher_id)->lockForUpdate()->firstOrFail();
-            Room::query()->whereKey($data['room_id'])->lockForUpdate()->firstOrFail();
-
-            // Récupérer les créneaux existants pour le même jour et chevauchant les horaires
-            $overlappingEntries = TimetableEntry::query()
-                ->where('weekday', $data['weekday'])
-                ->where('start_time', '<', $data['end_time'])
-                ->where('end_time', '>', $data['start_time']);
-
-            // 1. Vérifier le conflit de salle
-            $roomConflict = (clone $overlappingEntries)->where('room_id', $data['room_id'])->exists();
-            if ($roomConflict) {
-                throw ValidationException::withMessages(['room_id' => 'Cette salle est déjà réservée sur tout ou partie de ce créneau.']);
-            }
-
-            // 2. Vérifier le conflit d'enseignant en recoupant via les autres affectations du même professeur
-            $teacherAssignmentIds = SubjectTeacherAssignment::where('teacher_id', $assignment->teacher_id)->pluck('id');
-            $teacherConflict = (clone $overlappingEntries)->whereIn('subject_teacher_assignment_id', $teacherAssignmentIds)->exists();
-
-            if ($teacherConflict) {
-                throw ValidationException::withMessages(['subject_teacher_assignment_id' => 'Cet enseignant a déjà un cours sur tout ou partie de ce créneau.']);
-            }
-
-            $matchingGroupIds = ClassGroup::query()
-                ->where('academic_year_id', $assignment->academic_year_id)
-                ->whereHas('program.curricula', fn (Builder $query) => $query
-                    ->where('academic_year_id', $assignment->academic_year_id)
-                    ->whereHas('semesters.courseUnits', fn (Builder $units) => $units->whereKey($assignment->subject->courseUnit->id)))
-                ->pluck('id');
-
-            $groupConflict = (clone $overlappingEntries)
-                ->where(function ($query) use ($classGroup, $matchingGroupIds) {
-                    if ($classGroup) {
-                        $query->whereNull('class_id')->orWhere('class_id', $classGroup->id);
-                    } else {
-                        $query->whereNull('class_id')->orWhereIn('class_id', $matchingGroupIds);
-                    }
-                })
-                ->exists();
-
-            if ($groupConflict) {
-                throw ValidationException::withMessages(['class_id' => 'Ce groupe a déjà un cours sur tout ou partie de ce créneau.']);
-            }
+            $checker = app(\App\Services\TimetableConflictChecker::class);
+            $checker->assertClassCompatible($assignment, $classGroup);
+            $checker->assertNoConflicts(
+                $assignment,
+                $classGroup,
+                (int) $data['room_id'],
+                (int) $data['weekday'],
+                $data['start_time'],
+                $data['end_time'],
+            );
 
             // Enregistrement direct avec la structure réelle de la table
             TimetableEntry::create([
@@ -222,20 +176,4 @@ class TimetableController extends Controller
         return back()->with('success', 'Créneau supprimé.');
     }
 
-    /**
-     * Vérifie que le niveau du groupe respecte le diplôme et la durée du programme choisi.
-     */
-    private function levelMatchesProgram(string $levelCode, Program $program): bool
-    {
-        $prefix = match ($program->degree_level) {
-            'LICENCE', 'DUT' => 'L',
-            'MASTER' => 'M',
-            'DOCTORAT' => 'D',
-            default => '',
-        };
-
-        return $prefix !== ''
-            && str_starts_with($levelCode, $prefix)
-            && (int) substr($levelCode, 1) <= $program->duration_years;
-    }
 }

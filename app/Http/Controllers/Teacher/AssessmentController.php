@@ -349,6 +349,8 @@ class AssessmentController extends Controller
             'enrollment.student:id,registration_number,first_name,last_name',
             'answers.question:id,question_text,type,points,position',
             'answers.option:id,option_text',
+            'violations:id,attempt_id,signal,created_at',
+            'reviewedBy:id,name',
         ])->orderByDesc('submitted_at')->paginate(30);
 
         $rankedAttempts = $assessment->attempts()

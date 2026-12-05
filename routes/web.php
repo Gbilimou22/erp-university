@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\AcademicStructureController;
 use App\Http\Controllers\Admin\AcademicYearController;
 use App\Http\Controllers\Admin\AccountRecoveryController;
 use App\Http\Controllers\Admin\AdmissionController;
+use App\Http\Controllers\Admin\AttendanceCorrectionController;
 use App\Http\Controllers\Admin\ClassGroupController;
 use App\Http\Controllers\Admin\CurriculumController;
 use App\Http\Controllers\Admin\FinanceController as AdminFinanceController;
@@ -17,21 +18,31 @@ use App\Http\Controllers\Admin\StudentLifecycleController;
 use App\Http\Controllers\Admin\TeacherController;
 use App\Http\Controllers\Admin\TeachingController;
 use App\Http\Controllers\Admin\TimetableController;
+use App\Http\Controllers\Admin\TimetableProposalController as AdminTimetableProposalController;
+use App\Http\Controllers\Admin\TeachingEvaluationCampaignController;
 use App\Http\Controllers\Admin\UserScopeController;
 use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\AssessmentAntiCheatController;
 use App\Http\Controllers\Auth\FirstLoginPasswordController;
 use App\Http\Controllers\GradeController;
 use App\Http\Controllers\PortalController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Student\AssessmentController as StudentAssessmentController;
+use App\Http\Controllers\Student\CourseController as StudentCourseController;
 use App\Http\Controllers\Student\FinanceController as StudentFinanceController;
 use App\Http\Controllers\Student\GradeController as StudentGradeController;
 use App\Http\Controllers\Student\GroupController as StudentGroupController;
 use App\Http\Controllers\Student\TimetableController as StudentTimetableController;
+use App\Http\Controllers\Student\TeachingEvaluationController as StudentTeachingEvaluationController;
+use App\Http\Controllers\Teacher\AttendanceController as TeacherAttendanceController;
 use App\Http\Controllers\Teacher\AssessmentController as TeacherAssessmentController;
+use App\Http\Controllers\Teacher\CourseContentController;
 use App\Http\Controllers\Teacher\NotificationController as TeacherNotificationController;
 use App\Http\Controllers\Teacher\TeachingProgressController;
+use App\Http\Controllers\Teacher\TeachingEvaluationController as TeacherTeachingEvaluationController;
+use App\Http\Controllers\Teacher\TimetableProposalController as TeacherTimetableProposalController;
 use App\Http\Controllers\Teacher\TimetableController as TeacherTimetableController;
+use App\Http\Controllers\Teacher\StatisticsController as TeacherStatisticsController;
 use App\Http\Controllers\Teacher\WorkspaceController as TeacherWorkspaceController;
 use App\Http\Middleware\RequirePasswordChange;
 use App\Models\AcademicYear;
@@ -256,11 +267,16 @@ Route::middleware(['auth', 'active', 'verified', RequirePasswordChange::class])-
         Route::get('/timetable', [StudentTimetableController::class, 'index'])->name('timetable');
         Route::get('/group', [StudentGroupController::class, 'show'])->name('group');
         Route::get('/grades', [StudentGradeController::class, 'index'])->name('grades.index');
+        Route::get('/courses', [StudentCourseController::class, 'index'])->name('courses.index');
+        Route::get('/courses/resources/{resource}/download', [StudentCourseController::class, 'download'])->name('courses.resources.download');
+        Route::get('/teaching-evaluations', [StudentTeachingEvaluationController::class, 'index'])->name('teaching-evaluations.index');
+        Route::post('/teaching-evaluations/{campaign}/assignments/{assignment}', [StudentTeachingEvaluationController::class, 'store'])->name('teaching-evaluations.store');
         Route::get('/finance', [StudentFinanceController::class, 'index'])->name('finance.index');
         Route::get('/assessments', [StudentAssessmentController::class, 'index'])->name('assessments.index');
         Route::get('/assessments/{assessment}', [StudentAssessmentController::class, 'show'])->name('assessments.show');
         Route::post('/assessments/{assessment}/start', [StudentAssessmentController::class, 'start'])->name('assessments.start');
         Route::post('/assessments/{assessment}/submit', [StudentAssessmentController::class, 'submit'])->name('assessments.submit');
+        Route::post('/assessments/{assessment}/signals', [StudentAssessmentController::class, 'reportViolation'])->middleware('throttle:30,1')->name('assessments.signals');
         Route::put('/assessments/{assessment}/answers', [StudentAssessmentController::class, 'saveAnswers'])->name('assessments.answers.save');
     });
 
@@ -268,6 +284,18 @@ Route::middleware(['auth', 'active', 'verified', RequirePasswordChange::class])-
     Route::prefix('teacher')->name('teacher.')->middleware('role:teacher')->group(function () {
         Route::patch('/notifications/{notification}/read', [TeacherNotificationController::class, 'markRead'])->name('notifications.read');
         Route::post('/progress/sessions', [TeachingProgressController::class, 'storeSession'])->name('progress.sessions.store');
+        Route::get('/attendance', [TeacherAttendanceController::class, 'index'])->name('attendance.index');
+        Route::post('/attendance/{entry}', [TeacherAttendanceController::class, 'store'])->name('attendance.store');
+        Route::post('/attendance/sessions/{session}/close', [TeacherAttendanceController::class, 'close'])->name('attendance.close');
+        Route::get('/course-content', [CourseContentController::class, 'teacherIndex'])->name('course-content.index');
+        Route::post('/course-content/resources', [CourseContentController::class, 'storeResource'])->name('course-content.resources.store');
+        Route::delete('/course-content/resources/{resource}', [CourseContentController::class, 'destroyResource'])->name('course-content.resources.destroy');
+        Route::post('/course-content/announcements', [CourseContentController::class, 'storeAnnouncement'])->name('course-content.announcements.store');
+        Route::delete('/course-content/announcements/{announcement}', [CourseContentController::class, 'destroyAnnouncement'])->name('course-content.announcements.destroy');
+        Route::get('/timetable-proposals', [TeacherTimetableProposalController::class, 'index'])->name('timetable-proposals.index');
+        Route::post('/timetable-proposals', [TeacherTimetableProposalController::class, 'store'])->name('timetable-proposals.store');
+        Route::get('/teaching-evaluations', [TeacherTeachingEvaluationController::class, 'index'])->name('teaching-evaluations.index');
+        Route::get('/statistics', [TeacherStatisticsController::class, 'index'])->name('statistics.index');
         Route::get('/assessments', [TeacherAssessmentController::class, 'index'])->name('assessments.index');
         Route::get('/assessments/create', [TeacherAssessmentController::class, 'create'])->name('assessments.create');
         Route::get('/assessments/to-launch', [TeacherAssessmentController::class, 'toLaunch'])->name('assessments.to-launch');
@@ -278,6 +306,8 @@ Route::middleware(['auth', 'active', 'verified', RequirePasswordChange::class])-
         Route::post('/assessments', [TeacherAssessmentController::class, 'store'])->name('assessments.store');
         Route::post('/assessments/{assessment}/launch', [TeacherAssessmentController::class, 'launch'])->name('assessments.launch');
         Route::get('/assessments/{assessment}/results', [TeacherAssessmentController::class, 'results'])->name('assessments.results');
+        Route::post('/assessment-attempts/{attempt}/anti-cheat-exemption', [AssessmentAntiCheatController::class, 'exempt'])->name('assessments.anti-cheat.exempt');
+        Route::post('/assessment-attempts/{attempt}/anti-cheat-review', [AssessmentAntiCheatController::class, 'markReviewed'])->name('assessments.anti-cheat.review');
         Route::post('/assessments/{assessment}/attempts/{attempt}/correct', [TeacherAssessmentController::class, 'correct'])->name('assessments.correct');
         Route::get('/timetable', [TeacherTimetableController::class, 'index'])->name('timetable');
         Route::get('/grades', [GradeController::class, 'index'])->name('grades.index');
@@ -316,6 +346,29 @@ Route::middleware(['auth', 'active', 'verified', RequirePasswordChange::class])-
                 'assessments' => $assessments,
             ]);
         })->name('dashboard');
+    });
+
+    Route::prefix('admin')->name('admin.')->middleware('role:admin,department_head')->group(function () {
+        Route::get('/assessment-attempts/anti-cheat', [AssessmentAntiCheatController::class, 'index'])->name('assessment-attempts.anti-cheat.index');
+        Route::post('/assessment-attempts/{attempt}/anti-cheat-exemption', [AssessmentAntiCheatController::class, 'exempt'])->name('assessment-attempts.anti-cheat.exempt');
+        Route::post('/assessment-attempts/{attempt}/anti-cheat-review', [AssessmentAntiCheatController::class, 'markReviewed'])->name('assessment-attempts.anti-cheat.review');
+        Route::get('/attendance/corrections', [AttendanceCorrectionController::class, 'index'])
+            ->middleware('permission:attendance.correct')->name('attendance.corrections.index');
+        Route::patch('/attendance/records/{record}', [AttendanceCorrectionController::class, 'update'])
+            ->middleware('permission:attendance.correct')->name('attendance.records.correct');
+    });
+
+    Route::prefix('admin')->name('admin.')->middleware('role:admin')->group(function () {
+        Route::get('/timetable-proposals', [AdminTimetableProposalController::class, 'index'])
+            ->middleware('permission:scheduling.manage')->name('timetable-proposals.index');
+        Route::patch('/timetable-proposals/{proposal}', [AdminTimetableProposalController::class, 'decide'])
+            ->middleware('permission:scheduling.manage')->name('timetable-proposals.decide');
+        Route::get('/teaching-evaluations', [TeachingEvaluationCampaignController::class, 'index'])
+            ->middleware('permission:academic.manage')->name('teaching-evaluations.index');
+        Route::post('/teaching-evaluations', [TeachingEvaluationCampaignController::class, 'store'])
+            ->middleware('permission:academic.manage')->name('teaching-evaluations.store');
+        Route::post('/teaching-evaluations/{campaign}/close', [TeachingEvaluationCampaignController::class, 'close'])
+            ->middleware('permission:academic.manage')->name('teaching-evaluations.close');
     });
 
     // --- ESPACE PARENT (/parent/...) ---

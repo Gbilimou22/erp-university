@@ -1,5 +1,5 @@
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
-import { ArrowRight, Bell, BookOpen, CalendarDays, ClipboardCheck, ClipboardList, GraduationCap, UsersRound } from 'lucide-react';
+import { ArrowRight, Bell, BookOpen, CalendarDays, ClipboardCheck, ClipboardList, FileBarChart2, GraduationCap, UsersRound } from 'lucide-react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 type Subject = { id: number; assignment_id: number; code: string; name: string; planned_hours: number | string | null; completed_hours: number; course_unit?: { code: string; name: string } };
 type Assessment = { id: number; title: string; status: string; starts_at: string; ends_at: string; attempts_count: number; subject: { code: string; name: string } };
@@ -45,6 +45,11 @@ export default function TeacherDashboard({ academicYear, subjects = [], assessme
         { title: 'Saisie des notes', description: 'Enregistrez les notes de vos étudiants.', href: route('teacher.grades.index'), icon: ClipboardCheck, metric: 'Notes sur 10' },
         { title: 'Évaluations', description: 'Créez des épreuves et suivez les copies.', href: route('teacher.assessments.index'), icon: ClipboardList, metric: `${activeAssessments} en cours` },
         { title: 'Mes groupes', description: 'Retrouvez les étudiants inscrits à vos cours.', href: route('teacher.groups.index'), icon: UsersRound, metric: 'Groupes affectés' },
+        { title: 'Présences', description: 'Faites l’appel et suivez les séances clôturées.', href: route('teacher.attendance.index'), icon: ClipboardCheck, metric: 'Appels de séance' },
+        { title: 'Supports et annonces', description: 'Partagez des PDF, des liens et des annonces ciblées.', href: route('teacher.course-content.index'), icon: BookOpen, metric: 'Cours affectés' },
+        { title: 'Proposer un créneau', description: 'Soumettez un nouveau créneau hebdomadaire à validation.', href: route('teacher.timetable-proposals.index'), icon: CalendarDays, metric: 'Planning à valider' },
+        { title: 'Statistiques pédagogiques', description: 'Consultez les indicateurs agrégés de vos matières.', href: route('teacher.statistics.index'), icon: FileBarChart2, metric: 'Résultats agrégés' },
+        { title: 'Retours pédagogiques', description: 'Consultez les évaluations anonymes après clôture.', href: route('teacher.teaching-evaluations.index'), icon: ClipboardCheck, metric: 'Évaluations closes' },
     ];
 
     return <AuthenticatedLayout header={<div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-indigo-600">Portail pédagogique</p><h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">Tableau de bord</h1></div>}>
