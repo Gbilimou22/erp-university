@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany; // <-- Ajouter HasMany
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 /** Regroupe l’identité et le parcours administratif d’un étudiant, ses inscriptions et ses pièces. */
 class Student extends Model
@@ -28,6 +29,9 @@ class Student extends Model
         'photo_path',
         'status',
     ];
+
+    /** Âge de la majorité civile, à confirmer avec la réglementation locale. */
+    public const AGE_OF_MAJORITY = 18;
 
     protected $casts = [
         'birth_date' => 'date',
@@ -95,5 +99,23 @@ class Student extends Model
     public function statusEvents(): HasMany
     {
         return $this->hasMany(StudentStatusEvent::class)->orderByDesc('effective_at');
+    }
+
+    /** Un étudiant sans date de naissance est traité comme mineur, par prudence. */
+    public function isMinor(): bool
+    {
+        return $this->birth_date === null || $this->birth_date->age < self::AGE_OF_MAJORITY;
+    }
+
+    public function guardianLinks(): HasMany
+    {
+        return $this->hasMany(StudentGuardian::class);
+    }
+
+    public function guardians(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'student_guardians', 'student_id', 'guardian_user_id')
+            ->withPivot(['relationship', 'consent_recorded_at', 'revoked_at'])
+            ->withTimestamps();
     }
 }
