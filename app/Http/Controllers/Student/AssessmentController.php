@@ -14,6 +14,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -21,6 +22,8 @@ use Inertia\Response;
 /** Gère les évaluations accessibles à l’étudiant, ses tentatives et l’enregistrement de ses réponses. */
 class AssessmentController extends Controller
 {
+    private const ANTI_CHEAT_VIOLATION_LIMIT = 3;
+
     /**
      * Liste les évaluations correspondant aux matières, programmes et inscriptions actives de l’étudiant connecté, avec sa dernière tentative.
      */
@@ -73,7 +76,7 @@ class AssessmentController extends Controller
             'ends_at' => $assessment->ends_at->toIso8601String(),
             'duration_minutes' => $assessment->duration_minutes,
             'subject' => $assessment->subject,
-            'attempt' => $attempts->get($assessment->id)?->only(['id', 'status', 'score', 'submission_reason']),
+            'attempt' => $attempts->get($assessment->id)?->only(['id', 'status', 'score', 'submission_reason', 'focus_violations', 'anti_cheat_exempted_at']),
         ])]);
     }
 
@@ -93,9 +96,12 @@ class AssessmentController extends Controller
 
         return Inertia::render('Student/Assessments/Show', [
             'assessment' => ['id' => $assessment->id, 'title' => $assessment->title, 'instructions' => $assessment->instructions, 'type' => $assessment->type, 'anti_cheat_enabled' => $assessment->anti_cheat_enabled, 'duration_minutes' => $assessment->duration_minutes, 'deadline' => $deadline->toIso8601String(), 'subject' => $assessment->subject()->first(['id', 'code', 'name'])],
-            'attempt' => $attempt?->only(['id', 'status', 'score', 'submitted_at', 'submission_reason']),
+            'attempt' => $attempt?->only(['id', 'status', 'score', 'submitted_at', 'submission_reason', 'focus_violations', 'anti_cheat_exempted_at', 'anti_cheat_notice_accepted_at']),
             'savedAnswers' => $attempt?->answers()->get(['question_id', 'option_id', 'answer_text'])->keyBy('question_id') ?? [],
             'questions' => $attempt && $attempt->status === 'in_progress' && $this->isOpen($assessment) ? $assessment->questions()->with('options:id,question_id,option_text,position')->get(['id', 'assessment_id', 'question_text', 'type', 'points', 'position']) : [],
+            'antiCheat' => [
+                'violationLimit' => self::ANTI_CHEAT_VIOLATION_LIMIT,
+            ],
         ]);
     }
 
@@ -106,7 +112,17 @@ class AssessmentController extends Controller
     {
         $enrollment = $this->eligibleEnrollment($request, $assessment);
         abort_unless($this->isOpen($assessment), 404);
-        AssessmentAttempt::firstOrCreate(['assessment_id' => $assessment->id, 'enrollment_id' => $enrollment->id], ['started_at' => now(), 'status' => 'in_progress']);
+        if ($assessment->anti_cheat_enabled) {
+            $request->validate(['accept_anti_cheat_policy' => ['accepted']]);
+        }
+
+        $attempt = AssessmentAttempt::firstOrCreate(
+            ['assessment_id' => $assessment->id, 'enrollment_id' => $enrollment->id],
+            ['started_at' => now(), 'status' => 'in_progress'],
+        );
+        if ($assessment->anti_cheat_enabled && $attempt->status === 'in_progress' && ! $attempt->anti_cheat_notice_accepted_at) {
+            $attempt->forceFill(['anti_cheat_notice_accepted_at' => now()])->save();
+        }
 
         return redirect()->route('student.assessments.show', $assessment);
     }
@@ -118,14 +134,60 @@ class AssessmentController extends Controller
     {
         $enrollment = $this->eligibleEnrollment($request, $assessment);
         $attempt = AssessmentAttempt::query()->where('assessment_id', $assessment->id)->where('enrollment_id', $enrollment->id)->firstOrFail();
-        $reason = $request->input('reason', 'student');
-        if (! in_array($reason, ['student', 'focus_lost', 'tab_hidden', 'navigation'], true)) {
-            throw ValidationException::withMessages(['reason' => 'Motif de remise invalide.']);
-        }
-        abort_if($reason !== 'student' && ! $assessment->anti_cheat_enabled, 422, 'La remise automatique anti-triche n’est pas activée pour cette évaluation.');
-        $submission->submit($attempt, $assessment, $this->validatedAnswers($request, $assessment), $reason, $request->user()->id, $request->ip(), $request->userAgent());
+        $request->validate(['reason' => ['sometimes', Rule::in(['student'])]]);
+        $submission->submit($attempt, $assessment, $this->validatedAnswers($request, $assessment), 'student', $request->user()->id, $request->ip(), $request->userAgent());
 
         return redirect()->route('student.assessments.show', $assessment)->with('success', 'Votre évaluation a été remise.');
+    }
+
+    /**
+     * Enregistre un signal navigateur et remet la copie au seuil défini, sans appliquer de sanction automatique sur la note.
+     */
+    public function reportViolation(Request $request, Assessment $assessment, AssessmentSubmissionService $submission): JsonResponse
+    {
+        $enrollment = $this->eligibleEnrollment($request, $assessment);
+        abort_unless($assessment->anti_cheat_enabled, 404);
+        $data = $request->validate([
+            'signal' => ['required', Rule::in(['focus_lost', 'tab_hidden', 'navigation', 'fullscreen_exit', 'clipboard_copy', 'clipboard_paste'])],
+        ]);
+        $answers = $this->validatedAnswers($request, $assessment);
+        $attempt = AssessmentAttempt::query()
+            ->where('assessment_id', $assessment->id)
+            ->where('enrollment_id', $enrollment->id)
+            ->firstOrFail();
+
+        $result = DB::transaction(function () use ($attempt, $assessment, $data, $answers, $request, $submission) {
+            $lockedAttempt = AssessmentAttempt::query()->lockForUpdate()->findOrFail($attempt->id);
+            abort_if($lockedAttempt->status !== 'in_progress', 409, 'Cette tentative est déjà remise.');
+            abort_if(! $lockedAttempt->anti_cheat_notice_accepted_at, 409, 'Les règles anti-triche doivent être acceptées avant le suivi de cette tentative.');
+            if ($lockedAttempt->anti_cheat_exempted_at) {
+                return ['count' => (int) $lockedAttempt->focus_violations, 'submitted' => false, 'exempted' => true];
+            }
+
+            $recentSignal = $lockedAttempt->violations()->where('created_at', '>=', now()->subSeconds(2))->exists();
+            if (! $recentSignal) {
+                $lockedAttempt->violations()->create(['signal' => $data['signal']]);
+                $lockedAttempt->forceFill(['focus_violations' => (int) $lockedAttempt->focus_violations + 1])->save();
+            }
+
+            $count = (int) $lockedAttempt->focus_violations;
+            $shouldSubmit = $count >= self::ANTI_CHEAT_VIOLATION_LIMIT;
+            if ($shouldSubmit) {
+                $submission->submit(
+                    $lockedAttempt,
+                    $assessment,
+                    $answers,
+                    'anti_cheat_limit',
+                    $request->user()->id,
+                    null,
+                    null,
+                );
+            }
+
+            return ['count' => $count, 'submitted' => $shouldSubmit, 'exempted' => false];
+        });
+
+        return response()->json($result + ['limit' => self::ANTI_CHEAT_VIOLATION_LIMIT]);
     }
 
     /**

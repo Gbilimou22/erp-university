@@ -5,15 +5,15 @@
 
 ERP universitaire développé avec Laravel, React, Inertia et TypeScript. Le dépôt fournit un prototype de travail, pas encore un logiciel prêt pour une exploitation réelle.
 
-> **État au 3 novembre 2026 :** les fonctions décrites comme présentes ci-dessous sont celles repérées dans le code et les routes. Leur présence ne signifie pas qu’elles ont toutes été vérifiées de bout en bout ou validées par les métiers. La production, la conformité réglementaire et la sécurité complète ne sont pas acquises.
+> **État au 5 décembre 2026 :** les fonctions décrites comme présentes ci-dessous sont celles repérées dans le code et les routes. Leur présence ne signifie pas qu’elles ont toutes été vérifiées de bout en bout ou validées par les métiers. La production, la conformité réglementaire et la sécurité complète ne sont pas acquises.
 
 ## État du projet en bref
 
 - **Socle technique :** Laravel 12, PHP `^8.2`, React 18, Inertia, TypeScript, Tailwind CSS et PostgreSQL.
-- **État de la base locale observée :** PostgreSQL 18.6, base `university_erp`, port `5433`, 35 migrations appliquées.
-- **Données synthétiques locales :** 120 étudiants UNI-2026 répartis sur 18 filières LIC-* ; 4 campus, 8 facultés, 22 départements, 28 filières, 61 classes, 87 UE et 166 ECUE ; 18 enseignants au total, dont 12 comptes synthétiques ; 16 salles.
-- **Application :** 93 routes déclarées. Le noyau comprend l’authentification, l’administration académique, les étudiants, les emplois du temps et quelques pages de portail.
-- **Qualité :** 16 fichiers de tests et 42 méthodes nommées `test_` repérés. La suite n’a pas été exécutée pendant cet inventaire ; les modules métier importants restent peu couverts.
+- **État de la base locale observée :** PostgreSQL 18.6, base `university_erp`, port `5433`, 70 migrations appliquées.
+- **Données de démonstration locales :** données synthétiques réservées au développement et aux tests ; leur composition et les précautions d’utilisation sont décrites dans [`docs/ETAT_AVANCEMENT_ET_BACKLOG.md`](docs/ETAT_AVANCEMENT_ET_BACKLOG.md).
+- **Application :** 194 routes déclarées. Le dépôt comprend notamment les parcours d’admission et de finance, ainsi que les portails étudiant et enseignant.
+- **Qualité :** tests ciblés, build TypeScript/Vite (client et SSR), Pint ciblé et `git diff --check` validés le 5 décembre 2026 ; la suite complète n’a pas été relancée pour cette évolution.
 - **Conclusion :** prototype local fonctionnel par endroits, encore incomplet et non prêt pour des données réelles ou la production.
 
 Les données ci-dessus sont des données de démonstration créées pour le développement. Elles ne sont pas des données institutionnelles validées.
@@ -39,8 +39,8 @@ Les données ci-dessus sont des données de démonstration créées pour le dév
 - **Maquettes :** création/versionnement d’une maquette, gestion des semestres et rattachement d’UE de la faculté correspondante.
 - **Groupes pédagogiques :** liste, création, affectation d’étudiants actifs sans groupe, déplacement entre groupes compatibles, limite de capacité contrôlée sous verrou transactionnel et protection contre la suppression d’un groupe occupé.
 - **Salles et emplois du temps :** l’administration planifie les cours par enseignant, groupe, salle et créneau ; les enseignants consultent leur planning personnel et les étudiants celui de leur inscription active (année courante en priorité). Les salles sont affectées aux créneaux (et non fixées définitivement à un groupe). Le contrôleur vérifie les chevauchements de salle, d’enseignant et de groupe et utilise des transactions/verrous.
-- **Portail étudiant :** résumé du parcours, accès à la page du groupe et à l’emploi du temps. Les résultats, paiements et documents ne sont pas intégrés.
-- **Portail enseignant :** tableau de bord montrant les matières affectées pour l’année courante.
+- **Portail étudiant :** parcours, groupe, emploi du temps, notes publiées, évaluations en ligne, ressources de cours accessibles et évaluations pédagogiques anonymes ; paiements et demandes administratives restent absents.
+- **Portail enseignant :** matières et groupes affectés, emploi du temps, notes brouillon, évaluations en ligne, présence étudiante, supports PDF/liens, annonces ciblées, statistiques par matière et propositions de créneaux. L’espace reste partiel au regard du cahier des charges.
 - **Tableaux de bord :** page publique avec quelques indicateurs ; tableau administrateur avec effectifs, répartition par faculté, inscriptions récentes et utilisateurs récents.
 - **API :** route `/api/user` et lecture paginée/consultation de dossiers étudiants. Les routes étudiants sont actuellement réservées au rôle administrateur.
 - **Audit :** table et modèle d’événements ; les opérations d’inscription/modification d’étudiant et les changements d’année ont des traces ciblées. Il n’existe pas de journal d’audit complet ni d’écran de consultation.
@@ -56,18 +56,18 @@ Les données ci-dessus sont des données de démonstration créées pour le dév
 | Enseignants | Partiel | Création/listing et affectations existent ; pas de dossier RH enseignant complet, CV, diplômes, contrats, disponibilités, charge horaire consolidée ou workflow de recrutement. |
 | Personnel et RH | Absent | Pas de modèle métier ni d’écrans pour postes, services, contrats, congés, présence RH ou paie. |
 | Années, semestres, UE/ECUE, crédits | Partiel | Années et maquettes/semestres/UE existent ; les règles officielles de crédits, coefficients, compensation et validation ne sont pas définies. |
-| Programmes et ressources pédagogiques | Partiel | Cours/matières sont amorcés ; pas de dépôt sécurisé de PDF/vidéos, exercices, TP, bibliothèque de ressources ni versionnement de contenus. |
+| Programmes et ressources pédagogiques | Partiel | PDF privés et liens HTTP(S) ciblés sont disponibles ; workflows vidéo, exercices, TP et versionnement restent absents. |
 | Emplois du temps | Partiel | Planification admin, consultation par l’étudiant inscrit et consultation du planning propre à l’enseignant présentes ; examens/soutenances séparés, récurrence calendaire, fuseaux et vérification concurrente exhaustive à traiter. |
-| Présences | Absent | Aucun parcours de présence étudiant/enseignant/personnel, QR, badge, correction ou rapport. |
+| Présences | Partiel | Appel des étudiants aux séances planifiées, clôture et correction motivée auditées ; présence du personnel, rapports, QR et badge restent à définir. |
 | Notes et résultats | Saisie et publication initiales | Les enseignants affectés à une matière de l’année courante saisissent des brouillons notés sur 10. Un administrateur publie une évaluation entière ; les étudiants ne voient que les notes publiées. Une note publiée est verrouillée pour l’enseignant. Les règles de calcul des moyennes/crédits et le processus de rectification avec historique restent à définir. |
 | Frais, paiements, bourses | Modèles alignés, module non opérationnel | `StudentFee` et `Payment` suivent maintenant les colonnes existantes et utilisent des montants décimaux. Aucune interface/API métier, règle de paiement, rapprochement, remboursement, reçu ou intégration Mobile Money. |
 | Comptabilité | Absent | Pas de plan comptable, journaux, écritures équilibrées, grand livre, balance, budget ou rapports. |
 | Bibliothèque | Absent | Aucun catalogue, exemplaire, prêt, retour, réservation ou pénalité. |
-| Évaluations en ligne | Première version | Création par enseignant, QCM et réponses écrites, horaires, lancement manuel, visibilité actualisée toutes les 15 secondes, tentative unique et sauvegarde automatique. L’anti-triche de perte de focus/navigation est activable par l’enseignant pour chaque évaluation ; lorsqu’il est activé, la copie est soumise automatiquement au changement d’onglet/fenêtre ou à la navigation. Le tableau de bord enseignant affiche les évaluations à suivre ; la page des copies présente le classement des tentatives corrigées (ex æquo au même rang). Correction automatique QCM et correction manuelle sur 10. Pas de surveillance vidéo, détection anti-plagiat ni publication au relevé académique. |
+| Évaluations en ligne | Première version | Création par enseignant, QCM et réponses écrites, horaires, lancement manuel, visibilité actualisée toutes les 15 secondes, tentative unique et sauvegarde automatique. L’anti-triche facultative enregistre les signaux navigateur (onglet masqué, focus, navigation, sortie du plein écran facultatif et copier/coller); après trois signaux, la copie est remise pour examen sans zéro automatique. L’étudiant accepte les règles avant l’épreuve; l’enseignant peut consulter les événements et les responsables autorisés peuvent consigner un aménagement. Les signaux ne prouvent pas une fraude; aucune caméra, aucun microphone ni enregistrement d’écran. Les détails sont purgés 30 jours après la publication de la note. Le tableau de bord enseignant affiche les évaluations à suivre ; la page des copies présente le classement des tentatives corrigées (ex æquo au même rang). Correction automatique QCM et correction manuelle sur 10. Pas de détection anti-plagiat ni publication au relevé académique. |
 | Stages et mémoires | Absent | Aucun modèle ni processus métier correspondant. |
-| Communication | Absent | Pas de messagerie interne, annonces, SMS, e-mails métier ou notifications push. |
-| Portail étudiant | Partiel | Tableau, groupe, emploi du temps, notes publiées et évaluations en cours ; paiements, demandes et téléchargements absents. |
-| Portail enseignant | Partiel | Consultation des matières, emploi du temps propre, saisie de notes et création/lancement/correction d’évaluations présents ; présence, supports, messagerie et outils avancés de planning absents. |
+| Communication | Partiel | Annonces unidirectionnelles ciblées ; messagerie privée et envoi/suivi e-mail, SMS ou push absents. |
+| Portail étudiant | Partiel | Tableau, groupe, emploi du temps, notes publiées, évaluations en ligne, ressources ciblées et évaluations pédagogiques anonymes ; paiements et demandes absents. |
+| Portail enseignant | Partiel | Présences étudiantes, ressources PDF/liens, annonces ciblées, statistiques, propositions de créneaux et évaluations pédagogiques complètent les matières, notes et évaluations en ligne ; voir la confrontation détaillée au cahier dans le backlog. |
 | Portail parent | Maquette seulement | Route et écran existent, mais les cartes affichées sont inactives ; aucun rattachement parent/enfant ni consentement. |
 | Administration et permissions | Partiel | Rôles simples `admin`, `teacher`, `student`, `parent` et compte actif ; pas de permissions fines/scopes, de gestion d’utilisateurs complète, ni de console d’audit/sauvegarde. |
 | Mobile, hors ligne et QR/RFID | Absent | Pas d’application Android/iOS, synchronisation hors ligne, stockage local protégé ou notifications mobiles. |
@@ -103,7 +103,7 @@ Les données ci-dessus sont des données de démonstration créées pour le dév
 - Finaliser le dossier/admission étudiant et son historique annuel.
 - Définir les règles de notation puis implémenter saisie, validation, publication et rectification avec historique.
 - Compléter emplois du temps et vérification des conflits, puis ajouter la présence.
-- Finaliser le portail enseignant et afficher uniquement les données publiées/autorisées dans chaque portail.
+- Combler les écarts du portail enseignant relevés dans la confrontation au cahier des charges; les fonctions déjà livrées ne valent pas validation institutionnelle.
 
 ### Priorité 3 — Finance et services universitaires
 

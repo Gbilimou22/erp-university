@@ -51,6 +51,10 @@ export default function Authenticated({ header, children }: PropsWithChildren<{ 
             { label: 'Emploi du temps', href: route('admin.timetable.index'), active: route().current('admin.timetable.index'), icon: CalendarDays, permission: 'scheduling.manage' },
             { label: 'Salles', href: route('admin.timetable.rooms.index'), active: route().current('admin.timetable.rooms.*'), icon: DoorOpen, permission: 'scheduling.manage' },
             { label: 'Séances planifiées', href: route('admin.timetable.entries.index'), active: route().current('admin.timetable.entries.*'), icon: ClipboardList, permission: 'scheduling.manage' },
+            { label: 'Propositions de planning', href: route('admin.timetable-proposals.index'), active: route().current('admin.timetable-proposals.*'), icon: CalendarDays, permission: 'scheduling.manage' },
+            { label: 'Corrections de présence', href: route('admin.attendance.corrections.index'), active: route().current('admin.attendance.*'), icon: ClipboardCheck, permission: 'attendance.correct' },
+            ...(role === 'admin' ? [{ label: 'Évaluations des enseignements', href: route('admin.teaching-evaluations.index'), active: route().current('admin.teaching-evaluations.*'), icon: FileBarChart2 }] : []),
+            ...(['admin', 'department_head'].includes(role) ? [{ label: 'Aménagements anti-triche', href: route('admin.assessment-attempts.anti-cheat.index'), active: route().current('admin.assessment-attempts.anti-cheat.*'), icon: ShieldCheck }] : []),
             { label: 'Publication des notes', href: route('admin.grades.index'), active: route().current('admin.grades.*'), icon: ClipboardList, permission: 'grades.view' },
             { label: 'Paramètres', href: route('admin.settings.index'), active: route().current('admin.settings.*'), icon: Settings, permission: 'settings.manage' },
             ...(role === 'admin' ? [{ label: 'Périmètres académiques', href: route('admin.scopes.index'), active: route().current('admin.scopes.*'), icon: ShieldCheck }] : []),
@@ -64,13 +68,20 @@ export default function Authenticated({ header, children }: PropsWithChildren<{ 
             { label: 'Mes évaluations', href: route('student.assessments.index'), active: route().current('student.assessments.*'), icon: ClipboardList },
             { label: 'Mes résultats', href: route('student.grades.index'), active: route().current('student.grades.*'), icon: ClipboardList },
             { label: 'Frais et paiements', href: route('student.finance.index'), active: route().current('student.finance.*'), icon: CreditCard },
+            { label: 'Mes cours', href: route('student.courses.index'), active: route().current('student.courses.*'), icon: BookOpen },
+            { label: 'Évaluer les enseignements', href: route('student.teaching-evaluations.index'), active: route().current('student.teaching-evaluations.*'), icon: FileBarChart2 },
         ] : []),
         ...(isTeacher ? [
             { label: 'Tableau de bord', href: route('teacher.dashboard'), active: route().current('teacher.dashboard'), icon: LayoutDashboard },
             { label: 'Mes matières', href: route('teacher.subjects.index'), active: route().current('teacher.subjects.*'), icon: BookOpen },
             { label: 'Mes groupes', href: route('teacher.groups.index'), active: route().current('teacher.groups.*'), icon: UsersRound },
+            { label: 'Supports et annonces', href: route('teacher.course-content.index'), active: route().current('teacher.course-content.*'), icon: BookOpen },
             { label: 'Mon emploi du temps', href: route('teacher.timetable'), active: route().current('teacher.timetable'), icon: CalendarDays },
+            { label: 'Proposer un créneau', href: route('teacher.timetable-proposals.index'), active: route().current('teacher.timetable-proposals.*'), icon: CalendarDays },
+            { label: 'Présences', href: route('teacher.attendance.index'), active: route().current('teacher.attendance.*'), icon: ClipboardCheck },
+            { label: 'Statistiques pédagogiques', href: route('teacher.statistics.index'), active: route().current('teacher.statistics.*'), icon: FileBarChart2 },
             { label: 'Saisie des notes', href: route('teacher.grades.index'), active: route().current('teacher.grades.*'), icon: ClipboardList },
+            { label: 'Retours pédagogiques', href: route('teacher.teaching-evaluations.index'), active: route().current('teacher.teaching-evaluations.*'), icon: ClipboardCheck },
         ] : []),
         ...(isParent ? [
             { label: 'Tableau de bord', href: route('parent.dashboard'), active: route().current('parent.dashboard'), icon: LayoutDashboard },
@@ -85,8 +96,9 @@ export default function Authenticated({ header, children }: PropsWithChildren<{ 
         { title: 'Scolarité', labels: ['Admissions', 'Étudiants'] },
         { title: 'Finance', labels: ['Frais et règlements', 'Consultation financière', 'Relances d’impayés', 'Clôture de caisse', 'Rapprochement de relevé CSV', 'Rapports financiers', 'Exporter CSV'] },
         { title: 'Enseignements', labels: ['Enseignants', 'Unités d’enseignement', 'Matières', 'Affectations enseignants'] },
-        { title: 'Planning', labels: ['Emploi du temps', 'Salles', 'Séances planifiées'] },
-        { title: 'Évaluations et résultats', labels: ['Publication des notes'] },
+        { title: 'Planning', labels: ['Emploi du temps', 'Salles', 'Séances planifiées', 'Propositions de planning'] },
+        { title: 'Présences', labels: ['Corrections de présence'] },
+        { title: 'Évaluations et résultats', labels: ['Publication des notes', 'Évaluations des enseignements', 'Aménagements anti-triche'] },
         { title: 'Administration', labels: ['Paramètres', 'Périmètres académiques', 'Responsables scolarité', 'Récupération des comptes'] },
     ].map(group => ({ ...group, items: navItems.filter(item => group.labels.includes(item.label)) }))
         .filter(group => group.items.length > 0);
@@ -95,11 +107,23 @@ export default function Authenticated({ header, children }: PropsWithChildren<{ 
         { title: 'Contrôle et rapports', labels: ['Rapprochement de relevé CSV', 'Rapports financiers', 'Exporter CSV'] },
     ].map(section => ({ ...section, items: navItems.filter(item => section.labels.includes(item.label)) }))
         .filter(section => section.items.length > 0);
+    const teacherGroups = [
+        { title: 'Vue générale', labels: ['Tableau de bord'] },
+        { title: 'Enseignements', labels: ['Mes matières', 'Mes groupes', 'Supports et annonces'] },
+        { title: 'Planning', labels: ['Mon emploi du temps', 'Proposer un créneau'] },
+        { title: 'Suivi pédagogique', labels: ['Présences', 'Statistiques pédagogiques'] },
+        { title: 'Évaluations et résultats', labels: ['Saisie des notes', 'Retours pédagogiques'] },
+    ].map(group => ({ ...group, items: navItems.filter(item => group.labels.includes(item.label)) }));
     const activeGroup = adminGroups.find(group => group.items.some(item => item.active))?.title ?? 'Vue générale';
+    const activeTeacherGroup = teacherGroups.find(group => group.items.some(item => item.active)
+        || (group.title === 'Évaluations et résultats' && route().current('teacher.assessments.*')))
+        ?.title ?? 'Vue générale';
     const [expandedGroup, setExpandedGroup] = useState(activeGroup);
+    const [expandedTeacherGroup, setExpandedTeacherGroup] = useState(activeTeacherGroup);
     const [teacherAssessmentsOpen, setTeacherAssessmentsOpen] = useState(route().current('teacher.assessments.*'));
     const [mobileNavOpen, setMobileNavOpen] = useState(false);
     useEffect(() => setExpandedGroup(activeGroup), [activeGroup]);
+    useEffect(() => setExpandedTeacherGroup(activeTeacherGroup), [activeTeacherGroup]);
     useEffect(() => { if (route().current('teacher.assessments.*')) setTeacherAssessmentsOpen(true); }, [route().current('teacher.assessments.*')]);
 
     const hasContextualBack = [
@@ -107,6 +131,9 @@ export default function Authenticated({ header, children }: PropsWithChildren<{ 
         'admin.students.create', 'admin.students.show', 'admin.students.edit', 'admin.teachers.index', 'admin.teachers.create', 'admin.teachers.show',
         'admin.teaching.index', 'admin.teaching.subjects.index', 'admin.teaching.assignments', 'admin.timetable.index',
         'admin.timetable.rooms.index', 'admin.timetable.entries.index', 'student.group', 'student.timetable',
+        'admin.attendance.corrections.index', 'admin.timetable-proposals.index', 'admin.teaching-evaluations.index', 'admin.assessment-attempts.anti-cheat.index',
+        'teacher.attendance.index', 'teacher.course-content.index', 'teacher.timetable-proposals.index',
+        'teacher.statistics.index', 'teacher.teaching-evaluations.index', 'student.courses.index',
         'parent.tracking', 'parent.documents', 'teacher.assessments.create', 'teacher.assessments.to-launch', 'teacher.assessments.active',
         'teacher.assessments.completed', 'teacher.assessments.result-sheets', 'teacher.assessments.students', 'teacher.assessments.results',
     ].some(name => route().current(name));
@@ -123,6 +150,15 @@ export default function Authenticated({ header, children }: PropsWithChildren<{ 
             <Icon className="h-4 w-4 shrink-0" aria-hidden="true" /><span>{item.label}</span>
         </Link>;
     };
+    const teacherAssessmentItems: NavItem[] = [
+        { label: 'Vue d’ensemble', href: route('teacher.assessments.index'), active: route().current('teacher.assessments.index'), icon: LayoutDashboard },
+        { label: 'Créer une évaluation', href: route('teacher.assessments.create'), active: route().current('teacher.assessments.create'), icon: Plus },
+        { label: 'Évaluations à lancer', href: route('teacher.assessments.to-launch'), active: route().current('teacher.assessments.to-launch'), icon: ClipboardList },
+        { label: 'Évaluations en cours', href: route('teacher.assessments.active'), active: route().current('teacher.assessments.active'), icon: ClipboardList },
+        { label: 'Évaluations terminées', href: route('teacher.assessments.completed'), active: route().current('teacher.assessments.completed'), icon: ClipboardCheck },
+        { label: 'Fiches de résultats', href: route('teacher.assessments.result-sheets'), active: route().current('teacher.assessments.result-sheets') || route().current('teacher.assessments.results'), icon: FileBarChart2 },
+        { label: 'Étudiants et notes', href: route('teacher.assessments.students'), active: route().current('teacher.assessments.students'), icon: UsersRound },
+    ];
 
     const portalLabel = role === 'registrar' ? 'Espace scolarité' : isAdmin ? 'Administration' : isTeacher ? 'Espace pédagogique' : isStudent ? 'Espace étudiant' : 'Espace parent';
 
@@ -144,15 +180,25 @@ export default function Authenticated({ header, children }: PropsWithChildren<{ 
                     const open = expandedGroup === group.title;
                     if (group.title === 'Vue générale') return <div key={group.title}>{group.items.map(renderNavItem)}</div>;
                     return <section key={group.title}><button type="button" aria-expanded={open} onClick={() => setExpandedGroup(open ? '' : group.title)} className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-slate-500 transition hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"><span>{group.title}</span><ChevronDown className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" /></button>{open && <div className="ml-2 space-y-2 border-l border-slate-200 py-1 pl-2">{group.title === 'Finance' ? financeMenuSections.map(section => <div key={section.title} className="space-y-1"><p className="px-3 pt-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">{section.title}</p>{section.items.map(renderNavItem)}</div>) : group.items.map(renderNavItem)}</div>}</section>;
-                })}</div> : isTeacher ? <div className="flex gap-1 overflow-x-auto lg:block lg:space-y-1 lg:overflow-visible">{navItems.map(renderNavItem)}<section className="min-w-[220px]"><button type="button" aria-expanded={teacherAssessmentsOpen} onClick={() => setTeacherAssessmentsOpen(!teacherAssessmentsOpen)} className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition ${route().current('teacher.assessments.*') ? 'bg-blue-50 text-blue-700 ring-1 ring-blue-100' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'}`}><span className="flex items-center gap-3"><ClipboardList className="h-4 w-4" aria-hidden="true" />Évaluations</span><ChevronDown className={`h-4 w-4 transition-transform ${teacherAssessmentsOpen ? 'rotate-180' : ''}`} aria-hidden="true" /></button>{teacherAssessmentsOpen && <div className="ml-3 mt-1 space-y-1 border-l border-slate-200 py-1 pl-2">{[
-                    { label: 'Vue d’ensemble', href: route('teacher.assessments.index'), active: route().current('teacher.assessments.index'), icon: LayoutDashboard },
-                    { label: 'Créer une évaluation', href: route('teacher.assessments.create'), active: route().current('teacher.assessments.create'), icon: Plus },
-                    { label: 'Évaluations à lancer', href: route('teacher.assessments.to-launch'), active: route().current('teacher.assessments.to-launch'), icon: ClipboardList },
-                    { label: 'Évaluations en cours', href: route('teacher.assessments.active'), active: route().current('teacher.assessments.active'), icon: ClipboardList },
-                    { label: 'Évaluations terminées', href: route('teacher.assessments.completed'), active: route().current('teacher.assessments.completed'), icon: ClipboardCheck },
-                    { label: 'Fiches de résultats', href: route('teacher.assessments.result-sheets'), active: route().current('teacher.assessments.result-sheets') || route().current('teacher.assessments.results'), icon: FileBarChart2 },
-                    { label: 'Étudiants et notes', href: route('teacher.assessments.students'), active: route().current('teacher.assessments.students'), icon: UsersRound },
-                ].map(renderNavItem)}</div>}</section></div> : <div className="flex gap-1 overflow-x-auto lg:block lg:space-y-1 lg:overflow-visible">{navItems.map(renderNavItem)}</div>}
+                })}</div> : isTeacher ? <div className="space-y-1">{teacherGroups.map(group => {
+                    const open = expandedTeacherGroup === group.title;
+                    if (group.title === 'Vue générale') return <div key={group.title}>{group.items.map(renderNavItem)}</div>;
+                    return <section key={group.title}>
+                        <button type="button" aria-expanded={open} onClick={() => setExpandedTeacherGroup(open ? '' : group.title)} className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-slate-500 transition hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <span>{group.title}</span><ChevronDown className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+                        </button>
+                        {open && <div className="ml-2 space-y-1 border-l border-slate-200 py-1 pl-2">
+                            {group.title === 'Évaluations et résultats' && <>
+                                <button type="button" aria-expanded={teacherAssessmentsOpen} onClick={() => setTeacherAssessmentsOpen(!teacherAssessmentsOpen)} className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm font-medium transition ${route().current('teacher.assessments.*') ? 'bg-blue-50 text-blue-700 ring-1 ring-blue-100' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'}`}>
+                                    <span className="flex items-center gap-3"><ClipboardList className="h-4 w-4" aria-hidden="true" />Évaluations</span>
+                                    <ChevronDown className={`h-4 w-4 transition-transform ${teacherAssessmentsOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+                                </button>
+                                {teacherAssessmentsOpen && <div className="ml-2 space-y-1 border-l border-slate-200 py-1 pl-2">{teacherAssessmentItems.map(renderNavItem)}</div>}
+                            </>}
+                            {group.items.map(renderNavItem)}
+                        </div>}
+                    </section>;
+                })}</div> : <div className="flex gap-1 overflow-x-auto lg:block lg:space-y-1 lg:overflow-visible">{navItems.map(renderNavItem)}</div>}
             </nav>
             <div className={`${mobileNavOpen ? 'block' : 'hidden'} shrink-0 border-t border-slate-200 p-4 lg:mt-auto lg:block`}>
                 <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">

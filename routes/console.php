@@ -16,6 +16,10 @@ Schedule::command('assessments:submit-expired')
     ->everyMinute()
     ->withoutOverlapping();
 
+Schedule::command('assessments:purge-anticheat-signals')
+    ->dailyAt('02:30')
+    ->withoutOverlapping();
+
 Schedule::command('finance:send-overdue-reminders')
     ->dailyAt(config('finance.overdue_reminders.send_at', '09:00'))
     ->withoutOverlapping();

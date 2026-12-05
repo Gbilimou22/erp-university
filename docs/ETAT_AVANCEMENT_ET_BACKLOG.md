@@ -3,7 +3,9 @@
 
 # État d’avancement et backlog — University ERP
 
-**Date de l’audit :** 2 décembre 2026
+**Date de l’audit :** 5 décembre 2026
+
+**Anti-triche des évaluations en ligne — 5 décembre 2026 :** les règles anti-triche sont annoncées et acceptées avant le démarrage. L’application consigne les signaux navigateur activés (onglet masqué, perte de focus, navigation, sortie d’un plein écran facultatif, copier/coller); les doublons rapprochés sont filtrés et la remise avec signalement intervient au troisième signal, sans zéro automatique. La page des résultats expose les types et heures des signaux et permet de marquer le signalement examiné. Les administrateurs, responsables de département dans leur périmètre et enseignants propriétaires peuvent accorder un aménagement à une tentative en cours, avec motif audité. Les coupures réseau ne sont pas des signaux de triche; les réponses se sauvegardent régulièrement, la tentative peut être reprise et l’horloge serveur continue. Aucun média n’est capturé. Les signaux et compteurs sont purgés 30 jours après la publication de la note par la commande planifiée `assessments:purge-anticheat-signals`. Les événements navigateur ne prouvent pas une fraude et restent contournables; toute sanction autre que la remise prévue nécessite une décision humaine selon les règles de l’établissement.
 
 **Documentation du code source — 3 décembre 2026 :** ajout et amélioration de commentaires explicatifs en français dans environ 318 fichiers sources maintenus : application Laravel, interface React/TypeScript, routes, configuration PHP/JavaScript, migrations, seeders, tests et gabarits CSS/Blade. Les commentaires décrivent les responsabilités des composants et fonctions ainsi que les règles métier et blocs non évidents. Aucun comportement applicatif n’a été modifié. Les dépendances tierces, fichiers générés, binaires et formats sans prise en charge des commentaires (notamment JSON et fichiers lock) sont exclus.
 
@@ -47,7 +49,7 @@ Les rapports filtrables regroupent encaissements, remboursements, annulations et
 
 **Socle des permissions :** migrations rôles/permissions/scopes appliquées, seeder et middleware actifs. Les responsables académiques sont limités à leurs facultés/départements ; les responsables de département voient et examinent seulement les admissions de leur périmètre. La scolarité et les comptes admin conservent l’accès global. Les autres rôles restent contrôlés par leurs permissions métier. Les fichiers privés Laravel exigent une signature.
 
-**Base locale vérifiée :** PostgreSQL, 66 migrations appliquées jusqu’à `2026_12_04_000007_create_finance_follow_up_deliveries_table` ; les migrations Finance ajoutées sont additives et aucune remise à zéro de la base n’a été effectuée.
+**Base locale vérifiée :** PostgreSQL, 70 migrations appliquées jusqu’à `2026_12_19_000004_add_reviewable_anti_cheat_signals`. Les trois migrations du portail enseignant et la migration anti-triche ont été appliquées avec `php artisan migrate` ; aucune remise à zéro de la base n’a été effectuée.
 
 ### Jeu de données synthétique local
 
@@ -93,23 +95,27 @@ Pour ne faire que la répartition sur une base où les 1 000 enregistrements exi
 
 ### Inventaire du dépôt
 
-- 44 modèles Eloquent
-- 44 contrôleurs
-- 64 pages React
-- 66 migrations
-- 38 fichiers de tests
-- 164 routes (dont 104 routes admin, protégées par permission ou rôle explicite)
+- 52 modèles Eloquent
+- 55 contrôleurs
+- 75 pages React
+- 70 migrations
+- 40 fichiers de tests
+- 194 routes (dont 115 routes admin, protégées par permission ou rôle explicite)
 
 ### Validation actuelle
 
-- PostgreSQL 18.6 de test : 58 migrations exécutées
+- PostgreSQL 18.6 de test : 58 migrations exécutées lors de la suite complète du 2 décembre 2026
 - Suite complète sur PostgreSQL de test : 108 tests réussis, 1 164 assertions (2 décembre 2026)
 - Tests ciblés les plus récents : admissions et permissions, 15 tests / 181 assertions ; Finance, 21 tests / 508 assertions (4 décembre 2026)
 - Build TypeScript, Vite client et SSR réussis après la passe de commentaires
 - Syntaxe PHP vérifiée sur 228 fichiers et `git diff --check` réussi après les commentaires
-- Pint ciblé passe sur les fichiers PHP Finance modifiés ; `php artisan migrate:status` confirme 66 migrations appliquées sans migration en attente
+- Pint ciblé passe sur les fichiers PHP concernés ; la base locale compte 70 migrations appliquées après la migration anti-triche
 
 **Validation Finance — 4 décembre 2026 :** 66 migrations appliquées à la base locale ; tests Finance, 21 tests / 508 assertions ; contrôle des routes, 6 tests / 36 assertions ; `npm run build`, Pint ciblé et `git diff --check` réussis. Les relances e-mail automatiques sont désactivées par défaut et ne démarrent qu’après configuration d’un transport privé, activation explicite de la variable d’environnement et exécution du planificateur Laravel.
+
+**Validation du portail enseignant — 4 décembre 2026 :** tests ciblés, 18 tests / 434 assertions ; `npm run build`, Pint ciblé et `git diff --check` réussis. Les tests incluent l’accès aux cinq pages récentes avec le seul rôle enseignant, ainsi que l’affichage des groupes et effectifs admissibles.
+
+**Validation anti-triche et accès — 5 décembre 2026 :** 12 tests ciblés / 128 assertions réussis sur les tentatives, les évaluations enseignant et les permissions; `npm run build` (TypeScript, client Vite et SSR), Pint ciblé, vérification de la route de signalement et `git diff --check` réussis. La suite complète n’a pas été relancée.
 
 ## 2. État d’avancement estimé
 
@@ -124,11 +130,11 @@ Pour ne faire que la répartition sur une base où les 1 000 enregistrements exi
 | Emplois du temps               | 65 %       | Avancé           |
 | Évaluations et notes           | 55 %       | Amorcé/avancé    |
 | Portail étudiant               | 55 %       | Partiel          |
-| Portail enseignant             | 50 %       | Partiel          |
+| Portail enseignant             | 45 %       | Socle livré ; couverture du cahier des charges partielle (voir 4.5) |
 | Finance                        | 100 %      | Périmètre opérationnel convenu livré (hors exigences institutionnelles futures) |
 | Sécurité et permissions        | 25 %       | Insuffisant      |
 | Portail parent                 | 10 %       | Maquette         |
-| Présences                      | 5 %        | Absent           |
+| Présences                      | 20 %       | Partiel : appels aux séances du portail enseignant |
 | Comptabilité                   | 5 %        | Absent           |
 | RH                             | 5 %        | Absent           |
 | Bibliothèque                   | 0 %        | Absent           |
@@ -285,7 +291,7 @@ Contrôleur principal :
 - Tentatives
 - Sauvegarde automatique
 - Correction automatique/manuelle
-- Anti-triche par perte de focus
+- Anti-triche facultative : signaux de focus/visibilité/navigation, plein écran et presse-papiers; remise après trois signaux sans zéro automatique, examen humain et exemptions motivées et auditées
 - Suivi de la progression des cours
 
 Contrôleurs principaux :
@@ -406,24 +412,50 @@ Absent :
 
 ### 4.5 Portail enseignant
 
-Présent :
+#### Fonctionnalités présentes dans le dépôt
 
-- Matières
-- Planning
-- Saisie des notes
-- Évaluations
-- Résultats étudiants
-- Suivi des cours
+- Consultation des matières et groupes affectés, emploi du temps hebdomadaire et saisie des notes brouillon pour les inscriptions admissibles
+- Évaluations en ligne QCM/écrites, lancées dans une plage horaire, avec résultats et correction par l’enseignant
+- Consentement affiché avant le démarrage; détails des signaux visibles dans les copies, avec marqueur d’examen par l’enseignant. Admin, responsable de département dans son périmètre et enseignant propriétaire peuvent enregistrer une exemption motivée pour une tentative en cours.
+- Les coupures réseau ne sont pas interprétées comme une triche; la tentative reste récupérable jusqu’à son échéance serveur et les réponses se sauvegardent régulièrement. Les signaux navigateur ne sont pas une preuve de fraude; aucun média audio/vidéo/écran n’est capturé. Les signaux sont purgés 30 jours après publication de la note.
+- Publication distincte des notes par un rôle autorisé à `grades.publish`; le rôle enseignant ne possède pas cette permission
+- Appel des étudiants actifs inscrits à la séance planifiée : présent, absent, en retard ou absence justifiée
+- Modification par l’enseignant jusqu’à la clôture explicite de l’appel; après clôture, correction réservée à l’admin ou au responsable du département de l’étudiant, avec motif obligatoire et audit
+- Supports PDF stockés sur le disque privé et liens HTTP(S), ciblés sur les étudiants admissibles à la matière ou au groupe
+- Annonces unidirectionnelles aux groupes/matières affectés; aucun message privé
+- Statistiques agrégées par matière : progression horaire, effectif actif, moyenne des notes publiées et taux de présence sur les appels clôturés
+- Proposition de nouveaux créneaux récurrents hebdomadaires par l’enseignant, avec approbation administrative et vérification des conflits avant insertion au planning
+- Campagnes d’évaluation configurées par l’administration (année, matières, dates); un étudiant actif répond une seule fois par matière sur une échelle de 1 à 5
+- Réponses d’évaluation dépourvues d’identifiant d’étudiant et d’horodatage; suivi de participation conservé séparément; seuls les résultats agrégés sont consultables après clôture
 
-Absent :
+#### Confrontation au cahier des charges
 
-- Présence
-- Supports de cours
-- Ressources numériques
-- Messagerie
-- Récurrence avancée du planning
-- Statistiques pédagogiques
-- Évaluation des enseignements
+Le [cahier des charges](./CAHIER_DES_CHARGES_ERP.md) est une version de cadrage 0.1 indiquée comme document de travail. Le tableau compare les exigences explicites des sections 4.3 à 4.9 qui concernent les enseignants; les options annoncées comme facultatives ne sont pas traitées comme des obligations. Le taux d’environ 45 % est une estimation qualitative de couverture fonctionnelle, pas une recette contractuelle. Il remplace l’affirmation précédente de « 100 % » : celle-ci ne concernait que le périmètre additionnel convenu pendant les échanges, pas l’ensemble des exigences du cahier.
+
+| Exigence du cahier | Ce qui est vérifiable dans le dépôt | État |
+|---|---|---|
+| Profil enseignant : recrutement, diplômes, CV, spécialités, disponibilité, contrats et documents (4.3) | La création de compte admin enregistre principalement nom et e-mail; le dossier professionnel complet et sa gestion ne sont pas présents. Voir [TeacherController](../app/Http/Controllers/Admin/TeacherController.php). | Non développé |
+| Affectations avec période, volume horaire et validation (4.3) | Les affectations sont liées à une année universitaire; le champ `planned_hours` existe, mais le formulaire courant ne permet pas de le renseigner. Période d’effet et workflow de validation de l’affectation non établis. Voir [TeachingController](../app/Http/Controllers/Admin/TeachingController.php) et [SubjectTeacherAssignment](../app/Models/SubjectTeacherAssignment.php). | Partiel |
+| Planning, groupes, examens et soutenances (4.5, 4.9) | Le portail expose les groupes, les créneaux hebdomadaires et des propositions de créneaux. Pas de périodes d’effet, calendrier d’examens/soutenances ni exceptions de calendrier. Les chevauchements salle/enseignant/groupe sont contrôlés, mais la protection contre toute création concurrente au niveau du groupe n’est pas démontrée par une contrainte transactionnelle dédiée. Voir [TimetableConflictChecker](../app/Services/TimetableConflictChecker.php). | Partiel |
+| Supports et ressources numériques pour les groupes autorisés (4.4, 4.9) | PDF privé et liens HTTP(S) sont ciblés et l’accès étudiant est vérifié. Les vidéos, exercices et travaux pratiques ne disposent pas de types ou de workflows dédiés. Voir [CourseContentController](../app/Http/Controllers/Teacher/CourseContentController.php) et [CourseController](../app/Http/Controllers/Student/CourseController.php). | Partiel |
+| Présence avec auteur, source, date et correction tracée; étudiants, enseignants et personnel (4.5, 4.9) | L’appel porte sur les étudiants des séances planifiées; auteur, clôture, corrections motivées et audit sont conservés. Les présences des enseignants/personnels, les rapports institutionnels et une source générique ne sont pas couverts. QR et badge restent des options à valider; aucune biométrie n’est activée. Voir [AttendanceController](../app/Http/Controllers/Teacher/AttendanceController.php) et [AttendanceCorrectionController](../app/Http/Controllers/Admin/AttendanceCorrectionController.php). | Partiel |
+| Notes : catégories, pondérations, limites, échéances et autorisations (4.6, 4.9) | Le compte enseignant saisit des notes sur 10 pour ses matières et inscriptions admissibles; la publication est séparée et permissionnée. Les catégories/pondérations configurables et une échéance générale de saisie des notes ne sont pas établies. Les évaluations en ligne ont, elles, un créneau de début/fin. Voir [GradeController](../app/Http/Controllers/GradeController.php), [GradePublicationController](../app/Http/Controllers/Admin/GradePublicationController.php) et [RolePermissionSeeder](../database/seeders/RolePermissionSeeder.php). | Partiel |
+| Délibération, crédits, mentions, rectification versionnée et documents officiels (4.6) | La publication de notes et la correction de tentatives d’évaluation existent; calcul complet de validation des crédits/mentions, délibération, rectification versionnée après publication et génération des bulletins/relevés/PV PDF ne sont pas établis dans le portail. | Partiel à absent |
+| Communication : annonces, e-mail, SMS, notifications et messagerie avec traçabilité (4.8) | Annonces ciblées visibles dans le portail; pas d’envoi e-mail/SMS/push depuis ces annonces, de messagerie privée, de préférences ni de suivi de livraison. | Partiel |
+| Tableau de bord et indicateurs fiables selon le rôle (4.9) | Le tableau enseignant et les statistiques par matière affichent progression, effectif, moyenne publiée et présence clôturée; couverture et fréquence de rafraîchissement restent limitées à ces indicateurs. Voir [StatisticsController](../app/Http/Controllers/Teacher/StatisticsController.php). | Partiel |
+
+#### Fonctionnalités additionnelles au cahier
+
+Les propositions de nouveaux créneaux hebdomadaires et les campagnes d’évaluation pédagogique anonymes ont été livrées dans le périmètre convenu, mais ne figurent pas comme exigences explicites du cahier 0.1. Elles ne compensent donc pas les lacunes listées ci-dessus.
+
+#### Limites et prochaines étapes
+
+- Le planning existant et les propositions couvrent la récurrence hebdomadaire; les périodes d’effet, vacances et exceptions de calendrier ne sont pas modélisées
+- Compléter le dossier professionnel enseignant et les périodes/validations d’affectation
+- Étendre la présence au périmètre institutionnel et ajouter les rapports d’absence
+- Formaliser le workflow pédagogique : pondérations, délibération, rectifications historiques et documents officiels
+- Définir les règles de communication et les livraisons e-mail/SMS avant leur activation
+- Les évaluations anonymes actuelles collectent une note de 1 à 5 sans commentaire libre
 
 ### 4.6 Finance
 
@@ -444,19 +476,16 @@ Présent :
 - États dédiés par caisse ou par méthode si le besoin est confirmé
 - Remboursements partiels et comptabilité en partie double hors périmètre actuel; la comptabilité générale reste distincte
 
-## 5. Modules absents
+## 5. Modules partiellement couverts ou absents
 
 ### Présences
 
-À construire :
+Partiellement couvertes par l’appel étudiant aux séances du portail enseignant décrit en 4.5.
 
-- présence étudiant
+À construire pour un module institutionnel complet :
+
 - présence enseignant
 - présence personnel
-- auteur
-- source
-- date
-- correction tracée
 - rapports d’absence
 - QR code
 - badge
