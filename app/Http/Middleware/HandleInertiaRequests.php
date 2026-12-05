@@ -1,9 +1,10 @@
 <?php
 
-
 namespace App\Http\Middleware;
 
 use App\Models\PlatformSetting;
+use App\Notifications\GradesPublishedNotification;
+use App\Notifications\WorkflowNotification;
 use App\Services\StudentFeeLedger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -29,6 +30,7 @@ class HandleInertiaRequests extends Middleware
 
     /**
      * Partage les données de navigation et de compte ainsi que les indicateurs communs des pages Inertia.
+     *
      * @return array<string, mixed>
      */
     public function share(Request $request): array
@@ -65,7 +67,7 @@ class HandleInertiaRequests extends Middleware
                 return $settings;
             },
             'teacherNotifications' => fn () => $request->user()?->role === 'teacher'
-                ? $request->user()->unreadNotifications()->latest()->limit(8)->get()->map(fn ($notification) => [
+                ? $request->user()->unreadNotifications()->where('type', GradesPublishedNotification::class)->latest()->limit(8)->get()->map(fn ($notification) => [
                     'id' => $notification->id,
                     'title' => $notification->data['title'] ?? 'Notification',
                     'message' => $notification->data['message'] ?? '',
@@ -73,6 +75,26 @@ class HandleInertiaRequests extends Middleware
                     'created_at' => $notification->created_at?->toIso8601String(),
                 ])->values()
                 : [],
+            'notifications' => function () use ($request): array {
+                $user = $request->user();
+                if ($user === null) {
+                    return ['unread_count' => 0, 'items' => []];
+                }
+
+                $unreadNotifications = $user->unreadNotifications()
+                    ->when($user->role === 'teacher', fn ($query) => $query->where('type', WorkflowNotification::class));
+
+                return [
+                    'unread_count' => $unreadNotifications->count(),
+                    'items' => $unreadNotifications->latest()->limit(8)->get()->map(fn ($notification) => [
+                        'id' => $notification->id,
+                        'title' => $notification->data['title'] ?? 'Notification',
+                        'message' => $notification->data['message'] ?? '',
+                        'url' => $notification->data['url'] ?? route('dashboard'),
+                        'created_at' => $notification->created_at?->toIso8601String(),
+                    ])->values(),
+                ];
+            },
         ]);
     }
 

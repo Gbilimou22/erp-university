@@ -19,6 +19,7 @@ use App\Services\FinanceCashClosingService;
 use App\Services\FinanceReconciliationService;
 use App\Services\FinanceReportingService;
 use App\Services\StudentFeeLedger;
+use App\Services\WorkflowNotifier;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
@@ -900,7 +901,7 @@ class FinanceController extends Controller
     /**
      * Enregistre un paiement d’échéance après verrouillage du frais, en refusant tout montant supérieur au solde restant.
      */
-    public function recordPayment(Request $request, StudentFee $fee): RedirectResponse
+    public function recordPayment(Request $request, StudentFee $fee, WorkflowNotifier $notifier): RedirectResponse
     {
         $validated = $request->validate([
             'amount' => ['required', 'regex:/^\d+(?:\.\d{1,2})?$/', 'not_regex:/^0+(?:\.0{1,2})?$/', 'max:9999999999.99'],
@@ -919,7 +920,8 @@ class FinanceController extends Controller
             'reference_number' => $referenceNumber,
         ];
 
-        DB::transaction(function () use ($request, $fee, $validated, $paymentCents, $referenceNumber, $idempotencyPayload, &$receiptNumber): void {
+        DB::transaction(function () use ($request, $fee, $validated, $paymentCents, $referenceNumber, $idempotencyPayload, &$receiptNumber, $notifier): void {
+            $enrollmentActivated = false;
             $paymentRequest = $this->beginPaymentRequest(
                 $validated['idempotency_key'],
                 $request->user()->id,
@@ -969,6 +971,7 @@ class FinanceController extends Controller
                 && $lockedFee->enrollment()->where('status', 'pending')->exists()) {
                 $enrollment = $lockedFee->enrollment()->firstOrFail();
                 $enrollment->update(['status' => 'active']);
+                $enrollmentActivated = true;
                 AuditEvent::create([
                     'actor_id' => $request->user()->id,
                     'action' => 'student.enrollment_activated_after_registration_payment',
@@ -1004,6 +1007,16 @@ class FinanceController extends Controller
                 ],
                 'completed_at' => now(),
             ]);
+            $lockedFee->loadMissing('enrollment.student.user');
+            $notifier->toUser(
+                $lockedFee->enrollment?->student?->user,
+                $enrollmentActivated ? 'student.enrollment_activated' : 'finance.payment_recorded',
+                $enrollmentActivated ? 'Inscription activée' : 'Paiement enregistré',
+                $enrollmentActivated
+                    ? 'Votre inscription est activée après le règlement des frais d’inscription.'
+                    : 'Un paiement a été enregistré sur votre dossier. Consultez votre situation financière.',
+                route('student.finance.index'),
+            );
         });
 
         return back()->with('success', "Règlement enregistré (reçu {$receiptNumber}). Le solde de l’échéance a été mis à jour.");
@@ -1012,8 +1025,11 @@ class FinanceController extends Controller
     /**
      * Verrouille l’inscription et ses frais, applique soit la remise du barème soit les ajustements manuels, puis enregistre le règlement et l’audit dans une transaction.
      */
-    public function payEnrollmentInFull(Request $request, Enrollment $enrollment): RedirectResponse
-    {
+    public function payEnrollmentInFull(
+        Request $request,
+        Enrollment $enrollment,
+        WorkflowNotifier $notifier,
+    ): RedirectResponse {
         $validated = $request->validate([
             'payment_method' => ['required', 'in:cash,bank_transfer,mobile_money,card,other'],
             'reference_number' => ['nullable', 'string', 'max:100'],
@@ -1052,7 +1068,8 @@ class FinanceController extends Controller
             ], $manualAdjustments),
         ];
 
-        DB::transaction(function () use ($request, $enrollment, $validated, $applyDiscount, $manualAdjustments, $baseReference, $idempotencyPayload, &$receiptNumbers, &$summaryResult, &$approvalPending, &$manualApprovalId): void {
+        DB::transaction(function () use ($request, $enrollment, $validated, $applyDiscount, $manualAdjustments, $baseReference, $idempotencyPayload, &$receiptNumbers, &$summaryResult, &$approvalPending, &$manualApprovalId, $notifier): void {
+            $enrollmentActivated = false;
             $paymentRequest = $this->beginPaymentRequest(
                 $validated['idempotency_key'],
                 $request->user()->id,
@@ -1153,6 +1170,15 @@ class FinanceController extends Controller
                             'ip_address' => $request->ip(),
                             'user_agent' => $request->userAgent(),
                         ]);
+                        $notifier->toPermission(
+                            'finance.approve',
+                            'finance.operation_requested',
+                            'Ajustement financier à approuver',
+                            'Une demande d’ajustement manuel attend une validation.',
+                            route('admin.finance.index'),
+                            null,
+                            $request->user()->id,
+                        );
                     }
 
                     $paymentRequest->update([
@@ -1339,6 +1365,7 @@ class FinanceController extends Controller
 
                 if ($registrationRemaining <= 0) {
                     $lockedEnrollment->update(['status' => 'active']);
+                    $enrollmentActivated = true;
                     AuditEvent::create([
                         'actor_id' => $request->user()->id,
                         'action' => 'student.enrollment_activated_after_registration_payment',
@@ -1409,6 +1436,21 @@ class FinanceController extends Controller
                 ],
                 'completed_at' => now(),
             ]);
+            $lockedEnrollment->loadMissing('student.user');
+            $isFullySettledByAdjustments = $summaryResult['net_cents'] <= 0;
+            $notifier->toUser(
+                $lockedEnrollment->student?->user,
+                $enrollmentActivated ? 'student.enrollment_activated' : 'finance.enrollment_settled',
+                $enrollmentActivated
+                    ? 'Inscription activée'
+                    : ($isFullySettledByAdjustments ? 'Solde de scolarité réglé' : 'Règlement intégral enregistré'),
+                $enrollmentActivated
+                    ? 'Votre inscription est activée après le règlement des frais d’inscription.'
+                    : ($isFullySettledByAdjustments
+                        ? 'Le solde de votre inscription est réglé. Consultez votre situation financière.'
+                        : 'Le règlement intégral de votre inscription a été enregistré. Consultez votre situation financière.'),
+                route('student.finance.index'),
+            );
         });
 
         if ($approvalPending) {
@@ -1491,8 +1533,11 @@ class FinanceController extends Controller
     /**
      * Soumet l’annulation d’un paiement confirmé à un approbateur distinct.
      */
-    public function cancelPayment(Request $request, Payment $payment): RedirectResponse
-    {
+    public function cancelPayment(
+        Request $request,
+        Payment $payment,
+        WorkflowNotifier $notifier,
+    ): RedirectResponse {
         $validated = $request->validate([
             'reason' => ['required', 'string', 'min:3', 'max:500'],
         ]);
@@ -1503,14 +1548,18 @@ class FinanceController extends Controller
             'payment_cancel',
             ['reason' => trim($validated['reason'])],
             trim($validated['reason']),
+            $notifier,
         );
     }
 
     /**
      * Soumet le remboursement d’un paiement confirmé à un approbateur distinct.
      */
-    public function refundPayment(Request $request, Payment $payment): RedirectResponse
-    {
+    public function refundPayment(
+        Request $request,
+        Payment $payment,
+        WorkflowNotifier $notifier,
+    ): RedirectResponse {
         $validated = $request->validate([
             'reason' => ['required', 'string', 'min:3', 'max:500'],
             'refund_reference' => ['nullable', 'string', 'max:100'],
@@ -1528,6 +1577,7 @@ class FinanceController extends Controller
                 'refund_reference' => $refundReference,
             ],
             $reason,
+            $notifier,
         );
     }
 
@@ -1542,8 +1592,9 @@ class FinanceController extends Controller
         string $operationType,
         array $payload,
         string $reason,
+        WorkflowNotifier $notifier,
     ): RedirectResponse {
-        DB::transaction(function () use ($request, $payment, $operationType, $payload, $reason): void {
+        DB::transaction(function () use ($request, $payment, $operationType, $payload, $reason, $notifier): void {
             $lockedPayment = Payment::query()->lockForUpdate()->findOrFail($payment->id);
             if (($lockedPayment->status ?? 'confirmed') !== 'confirmed') {
                 throw ValidationException::withMessages([
@@ -1588,6 +1639,15 @@ class FinanceController extends Controller
                 'ip_address' => $request->ip(),
                 'user_agent' => $request->userAgent(),
             ]);
+            $notifier->toPermission(
+                'finance.approve',
+                'finance.operation_requested',
+                'Correction de paiement à approuver',
+                'Une demande d’annulation ou de remboursement attend une validation.',
+                route('admin.finance.index'),
+                null,
+                $request->user()->id,
+            );
         });
 
         return back()->with('success', 'La demande a été envoyée pour approbation. Le paiement n’a pas encore été modifié.');
@@ -1596,8 +1656,11 @@ class FinanceController extends Controller
     /**
      * Approuve et exécute les corrections de paiement, ou autorise un règlement intégral avec remise manuelle.
      */
-    public function approveOperation(Request $request, FinanceOperationApproval $approval): RedirectResponse
-    {
+    public function approveOperation(
+        Request $request,
+        FinanceOperationApproval $approval,
+        WorkflowNotifier $notifier,
+    ): RedirectResponse {
         $validated = $request->validate([
             'decision_note' => ['nullable', 'string', 'max:500'],
         ]);
@@ -1615,7 +1678,7 @@ class FinanceController extends Controller
             ]);
         }
 
-        DB::transaction(function () use ($request, $approval, $validated, $approver): void {
+        DB::transaction(function () use ($request, $approval, $validated, $approver, $notifier): void {
             $lockedApproval = FinanceOperationApproval::query()->lockForUpdate()->findOrFail($approval->id);
             if ($lockedApproval->status !== 'pending') {
                 throw ValidationException::withMessages([
@@ -1667,6 +1730,30 @@ class FinanceController extends Controller
                 'ip_address' => $request->ip(),
                 'user_agent' => $request->userAgent(),
             ]);
+            $notifier->toUser(
+                User::query()->find($lockedApproval->requested_by),
+                'finance.operation_approved',
+                'Demande financière approuvée',
+                in_array($lockedApproval->operation_type, ['payment_cancel', 'payment_refund'], true)
+                    ? 'Votre demande de correction de paiement a été approuvée.'
+                    : 'Votre demande d’ajustement a été approuvée. Reprenez le règlement intégral.',
+                route('admin.finance.index'),
+            );
+            if (in_array($lockedApproval->operation_type, ['payment_cancel', 'payment_refund'], true)) {
+                $feeId = Payment::query()->whereKey($lockedApproval->target_id)->value('student_fee_id');
+                $fee = $feeId
+                    ? StudentFee::query()->with('enrollment.student.user')->find($feeId)
+                    : null;
+                $notifier->toUser(
+                    $fee?->enrollment?->student?->user,
+                    'finance.payment_reversed',
+                    'Mise à jour d’un paiement',
+                    $lockedApproval->operation_type === 'payment_cancel'
+                        ? 'Un paiement de votre dossier a été annulé. Consultez votre situation financière.'
+                        : 'Un paiement de votre dossier a été remboursé. Consultez votre situation financière.',
+                    route('student.finance.index'),
+                );
+            }
         });
 
         return back()->with('success', 'La demande a été approuvée.');
@@ -1675,8 +1762,11 @@ class FinanceController extends Controller
     /**
      * Refuse une demande sensible avec motif et conserve la décision dans l’historique.
      */
-    public function rejectOperation(Request $request, FinanceOperationApproval $approval): RedirectResponse
-    {
+    public function rejectOperation(
+        Request $request,
+        FinanceOperationApproval $approval,
+        WorkflowNotifier $notifier,
+    ): RedirectResponse {
         $validated = $request->validate([
             'decision_note' => ['required', 'string', 'min:3', 'max:500'],
         ]);
@@ -1694,7 +1784,7 @@ class FinanceController extends Controller
             ]);
         }
 
-        DB::transaction(function () use ($request, $approval, $validated, $approver): void {
+        DB::transaction(function () use ($request, $approval, $validated, $approver, $notifier): void {
             $lockedApproval = FinanceOperationApproval::query()->lockForUpdate()->findOrFail($approval->id);
             if ($lockedApproval->status !== 'pending') {
                 throw ValidationException::withMessages([
@@ -1730,6 +1820,13 @@ class FinanceController extends Controller
                 'ip_address' => $request->ip(),
                 'user_agent' => $request->userAgent(),
             ]);
+            $notifier->toUser(
+                User::query()->find($lockedApproval->requested_by),
+                'finance.operation_rejected',
+                'Demande financière refusée',
+                'Votre demande financière a été refusée. Consultez le suivi dans le service Finance.',
+                route('admin.finance.index'),
+            );
         });
 
         return back()->with('success', 'La demande a été refusée.');

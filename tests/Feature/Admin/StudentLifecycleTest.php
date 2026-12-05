@@ -11,8 +11,10 @@ use App\Models\Faculty;
 use App\Models\Program;
 use App\Models\Student;
 use App\Models\User;
+use App\Notifications\WorkflowNotification;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -42,6 +44,7 @@ class StudentLifecycleTest extends TestCase
     // Vérifie que registrar can reenroll student and generate all fees.
     public function test_registrar_can_reenroll_student_and_generate_all_fees(): void
     {
+        Notification::fake();
         [$admin, $student, , $program, , $newYear] = $this->context();
         $registrar = User::factory()->create(['role' => 'registrar', 'is_active' => true, 'must_change_password' => false]);
         $this->seed(RolePermissionSeeder::class);
@@ -57,6 +60,11 @@ class StudentLifecycleTest extends TestCase
         $this->assertSame('pending', $newEnrollment->status);
         $this->assertSame(4, $newEnrollment->fees()->count());
         $this->assertDatabaseHas('student_status_events', ['student_id' => $student->id, 'enrollment_id' => $newEnrollment->id, 'event_type' => 're_enrollment']);
+        Notification::assertSentTo(
+            $student->user,
+            WorkflowNotification::class,
+            fn (WorkflowNotification $notification) => $notification->toArray($student->user)['kind'] === 'student.re_enrolled',
+        );
     }
 
     // Vérifie que abandon cancels current enrollment and preserves event.

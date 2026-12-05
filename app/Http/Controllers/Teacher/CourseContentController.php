@@ -7,13 +7,14 @@ use App\Models\CourseAnnouncement;
 use App\Models\CourseResource;
 use App\Models\SubjectTeacherAssignment;
 use App\Services\CourseEnrollmentResolver;
+use App\Services\WorkflowNotifier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use RuntimeException;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use RuntimeException;
 
 class CourseContentController extends Controller
 {
@@ -63,8 +64,11 @@ class CourseContentController extends Controller
         ]);
     }
 
-    public function storeResource(Request $request, CourseEnrollmentResolver $resolver): RedirectResponse
-    {
+    public function storeResource(
+        Request $request,
+        CourseEnrollmentResolver $resolver,
+        WorkflowNotifier $notifier,
+    ): RedirectResponse {
         $assignment = $this->teacherAssignment($request, (int) $request->input('assignment_id'));
         $data = $request->validate([
             'assignment_id' => ['required', 'integer'],
@@ -101,12 +105,25 @@ class CourseContentController extends Controller
             'file_path' => $filePath,
             'url' => $file === null ? $data['url'] : null,
         ]);
+        $studentUsers = $resolver->forAssignment($assignment, $classId)
+            ->get()
+            ->map(fn ($enrollment) => $enrollment->student?->user);
+        $notifier->toUsers(
+            $studentUsers,
+            'course.resource_published',
+            'Nouvelle ressource de cours',
+            'Une nouvelle ressource est disponible dans votre espace de cours.',
+            route('student.courses.index'),
+        );
 
         return back()->with('success', 'Ressource ajoutée à l’espace du cours.');
     }
 
-    public function storeAnnouncement(Request $request, CourseEnrollmentResolver $resolver): RedirectResponse
-    {
+    public function storeAnnouncement(
+        Request $request,
+        CourseEnrollmentResolver $resolver,
+        WorkflowNotifier $notifier,
+    ): RedirectResponse {
         $assignment = $this->teacherAssignment($request, (int) $request->input('assignment_id'));
         $data = $request->validate([
             'assignment_id' => ['required', 'integer'],
@@ -127,6 +144,16 @@ class CourseContentController extends Controller
             'body' => trim($data['body']),
             'published_at' => now(),
         ]);
+        $studentUsers = $resolver->forAssignment($assignment, $classId)
+            ->get()
+            ->map(fn ($enrollment) => $enrollment->student?->user);
+        $notifier->toUsers(
+            $studentUsers,
+            'course.announcement_published',
+            'Nouvelle annonce de cours',
+            'Une nouvelle annonce est disponible dans votre espace de cours.',
+            route('student.courses.index'),
+        );
 
         return back()->with('success', 'Annonce publiée auprès des étudiants concernés.');
     }

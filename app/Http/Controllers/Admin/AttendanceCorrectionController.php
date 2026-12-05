@@ -7,6 +7,7 @@ use App\Models\AuditEvent;
 use App\Models\TeachingAttendanceRecord;
 use App\Models\TeachingAttendanceSession;
 use App\Services\AcademicScope;
+use App\Services\WorkflowNotifier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -61,8 +62,12 @@ class AttendanceCorrectionController extends Controller
         ]);
     }
 
-    public function update(Request $request, TeachingAttendanceRecord $record, AcademicScope $scope): RedirectResponse
-    {
+    public function update(
+        Request $request,
+        TeachingAttendanceRecord $record,
+        AcademicScope $scope,
+        WorkflowNotifier $notifier,
+    ): RedirectResponse {
         $record->loadMissing('attendanceSession', 'enrollment.student');
         abort_unless($record->attendanceSession?->closed_at !== null, 404);
         abort_unless($scope->allowsDepartment($request->user(), $record->enrollment?->student?->department_id), 404);
@@ -72,8 +77,9 @@ class AttendanceCorrectionController extends Controller
             'reason' => ['required', 'string', 'min:5', 'max:1000'],
         ]);
 
-        DB::transaction(function () use ($request, $record, $data) {
+        DB::transaction(function () use ($request, $record, $data, $notifier) {
             $lockedRecord = TeachingAttendanceRecord::query()->whereKey($record->id)->lockForUpdate()->firstOrFail();
+            $lockedRecord->loadMissing('enrollment.student.user');
             $before = [
                 'status' => $lockedRecord->status,
                 'justification' => $lockedRecord->justification,
@@ -99,6 +105,19 @@ class AttendanceCorrectionController extends Controller
                 'ip_address' => $request->ip(),
                 'user_agent' => $request->userAgent(),
             ]);
+            $statusLabel = match ($lockedRecord->status) {
+                'present' => 'présent',
+                'absent' => 'absent',
+                'late' => 'en retard',
+                'justified' => 'absence justifiée',
+            };
+            $notifier->toUser(
+                $lockedRecord->enrollment?->student?->user,
+                'attendance.corrected',
+                'Présence mise à jour',
+                "Votre présence a été corrigée : {$statusLabel}. Consultez votre relevé de présence.",
+                route('student.attendance.index'),
+            );
         });
 
         return back()->with('success', 'Présence corrigée et correction ajoutée au journal d’audit.');

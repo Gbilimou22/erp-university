@@ -1,5 +1,6 @@
 import UniversityLogo from '@/Components/UniversityLogo';
 import VerifiedAccountBadge from '@/Components/VerifiedAccountBadge';
+import NotificationCenter from '@/Components/NotificationCenter';
 import BackButton from '@/Components/BackButton';
 import { Link, usePage } from '@inertiajs/react';
 import { PropsWithChildren, ReactNode, useEffect, useState } from 'react';
@@ -229,7 +230,21 @@ export default function Authenticated({ header, children }: PropsWithChildren<{ 
             </div>
         </aside>
 
-        <div className="flex min-w-0 flex-1 flex-col">{header && <header className="min-w-0 border-b border-slate-200 bg-white"><div className="mx-auto flex min-w-0 max-w-7xl flex-col gap-4 px-4 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8"><div className="min-w-0 flex-1">{header}</div>{!route().current('admin.dashboard') && !route().current('student.dashboard') && !route().current('teacher.dashboard') && !route().current('parent.dashboard') && !route().current('student.assessments.show') && <div id="page-back-button" className="flex shrink-0 self-start sm:self-center">{!hasContextualBack && <Link href={route(isAdmin ? 'admin.dashboard' : isTeacher ? 'teacher.dashboard' : isStudent ? 'student.dashboard' : 'parent.dashboard')} className="group inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-600 shadow-sm transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-100"><ArrowLeft className="h-4 w-4" aria-hidden="true" /><span>Retour au tableau de bord</span></Link>}</div>}</div></header>}{children}
+        <div className="flex min-w-0 flex-1 flex-col">
+            {header ? <header className="min-w-0 border-b border-slate-200 bg-white">
+                <div className="mx-auto flex min-w-0 max-w-7xl flex-col gap-4 px-4 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+                    <div className="min-w-0 flex-1">{header}</div>
+                    <div className="flex shrink-0 items-center gap-3 self-start sm:self-center">
+                        <NotificationCenter />
+                        {!route().current('admin.dashboard') && !route().current('student.dashboard') && !route().current('teacher.dashboard') && !route().current('parent.dashboard') && !route().current('student.assessments.show') && <div id="page-back-button">
+                            {!hasContextualBack && <Link href={route(isAdmin ? 'admin.dashboard' : isTeacher ? 'teacher.dashboard' : isStudent ? 'student.dashboard' : 'parent.dashboard')} className="group inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-600 shadow-sm transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-100"><ArrowLeft className="h-4 w-4" aria-hidden="true" /><span>Retour au tableau de bord</span></Link>}
+                        </div>}
+                    </div>
+                </div>
+            </header> : <div className="flex justify-end border-b border-slate-200 bg-white px-4 py-2 sm:px-6 lg:px-8">
+                <NotificationCenter />
+            </div>}
+            {children}
         </div>
         </div>
     </>;

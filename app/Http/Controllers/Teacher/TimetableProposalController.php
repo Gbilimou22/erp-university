@@ -8,6 +8,7 @@ use App\Models\Room;
 use App\Models\SubjectTeacherAssignment;
 use App\Models\TeacherTimetableProposal;
 use App\Services\CourseEnrollmentResolver;
+use App\Services\WorkflowNotifier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -26,6 +27,7 @@ class TimetableProposalController extends Controller
                 ->where('academic_year_id', $year->id)
                 ->get()
             : collect();
+
         return Inertia::render('Teacher/TimetableProposals/Index', [
             'academicYear' => $year?->only(['id', 'name']),
             'assignments' => $assignments->map(fn (SubjectTeacherAssignment $assignment) => [
@@ -53,8 +55,11 @@ class TimetableProposalController extends Controller
         ]);
     }
 
-    public function store(Request $request, CourseEnrollmentResolver $resolver): RedirectResponse
-    {
+    public function store(
+        Request $request,
+        CourseEnrollmentResolver $resolver,
+        WorkflowNotifier $notifier,
+    ): RedirectResponse {
         $data = $request->validate([
             'assignment_id' => ['required', 'integer'],
             'class_id' => ['nullable', 'uuid'],
@@ -81,6 +86,15 @@ class TimetableProposalController extends Controller
             'start_time' => $data['start_time'],
             'end_time' => $data['end_time'],
         ]);
+        $notifier->toPermission(
+            'scheduling.manage',
+            'timetable.proposal_submitted',
+            'Proposition de planning à examiner',
+            'Un enseignant a soumis une proposition de créneau hebdomadaire.',
+            route('admin.timetable-proposals.index'),
+            null,
+            $request->user()->id,
+        );
 
         return back()->with('success', 'Proposition de créneau hebdomadaire envoyée à l’administration.');
     }

@@ -10,10 +10,12 @@ use App\Models\AssessmentOption;
 use App\Models\AssessmentQuestion;
 use App\Models\AuditEvent;
 use App\Models\Department;
+use App\Models\Enrollment;
 use App\Models\Grade;
 use App\Models\Program;
 use App\Models\Subject;
 use App\Services\SubjectEligibility;
+use App\Services\WorkflowNotifier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -316,13 +318,17 @@ class AssessmentController extends Controller
     /**
      * Lance une évaluation appartenant à l’enseignant seulement pendant son créneau planifié et journalise l’action.
      */
-    public function launch(Request $request, Assessment $assessment): RedirectResponse
-    {
+    public function launch(
+        Request $request,
+        Assessment $assessment,
+        SubjectEligibility $eligibility,
+        WorkflowNotifier $notifier,
+    ): RedirectResponse {
         abort_unless($assessment->teacher_id === $request->user()->id, 404);
         abort_unless($assessment->status === 'draft', 409, 'Cette évaluation a déjà été lancée ou clôturée.');
         abort_if(now()->lt($assessment->starts_at) || now()->gte($assessment->ends_at), 422, 'L’évaluation ne peut être lancée qu’entre ses heures de début et de fin.');
 
-        DB::transaction(function () use ($assessment, $request) {
+        DB::transaction(function () use ($assessment, $request, $eligibility, $notifier) {
             $assessment->forceFill(['status' => 'launched', 'launched_at' => now()])->save();
             AuditEvent::create([
                 'actor_id' => $request->user()->id,
@@ -333,6 +339,24 @@ class AssessmentController extends Controller
                 'ip_address' => $request->ip(),
                 'user_agent' => $request->userAgent(),
             ]);
+            $subject = Subject::query()->with('courseUnit')->findOrFail($assessment->subject_id);
+            $programIds = $eligibility->programIds($subject, (int) $assessment->academic_year_id);
+            $studentUsers = Enrollment::query()
+                ->with('student.user')
+                ->where('academic_year_id', $assessment->academic_year_id)
+                ->where('status', 'active')
+                ->whereIn('program_id', $programIds)
+                ->whereHas('program', fn ($programs) => $programs->where('department_id', $assessment->department_id))
+                ->whereHas('student.user', fn ($users) => $users->where('is_active', true))
+                ->get()
+                ->map(fn (Enrollment $enrollment) => $enrollment->student?->user);
+            $notifier->toUsers(
+                $studentUsers,
+                'assessment.launched',
+                'Nouvelle évaluation disponible',
+                'Une évaluation est maintenant ouverte. Consultez votre espace évaluations.',
+                route('student.assessments.index'),
+            );
         });
 
         return back()->with('success', 'Évaluation lancée : elle est maintenant visible par les étudiants concernés.');

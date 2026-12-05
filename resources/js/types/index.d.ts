@@ -6,6 +6,13 @@ export interface User {
     role?: string;
     email_verified_at?: string;
 }
+export interface AppNotification {
+    id: string;
+    title: string;
+    message: string;
+    url: string;
+    created_at: string | null;
+}
 export type PageProps<
     T extends Record<string, unknown> = Record<string, unknown>,
 > = T & {
@@ -23,6 +30,10 @@ export type PageProps<
         platform_tagline?: string | null;
         logo_url?: string | null;
         emblem_url?: string | null;
+    };
+    notifications?: {
+        unread_count: number;
+        items: AppNotification[];
     };
     ziggy: Config & { location: string };
 };

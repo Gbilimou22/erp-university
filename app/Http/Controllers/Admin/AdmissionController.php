@@ -1,6 +1,5 @@
 <?php
 
-
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
@@ -10,6 +9,7 @@ use App\Models\AuditEvent;
 use App\Models\Program;
 use App\Services\AcademicScope;
 use App\Services\AdmissionDocumentRequirements;
+use App\Services\WorkflowNotifier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -176,8 +176,11 @@ class AdmissionController extends Controller
     /**
      * Valide une candidature et ses pièces obligatoires avant de créer le dossier et d’enregistrer la réception.
      */
-    public function store(Request $request, AdmissionDocumentRequirements $documentRequirements): RedirectResponse
-    {
+    public function store(
+        Request $request,
+        AdmissionDocumentRequirements $documentRequirements,
+        WorkflowNotifier $notifier,
+    ): RedirectResponse {
         $validated = $request->validate([
             'candidate_first_name' => ['required', 'string', 'max:100'],
             'candidate_last_name' => ['required', 'string', 'max:100'],
@@ -251,6 +254,29 @@ class AdmissionController extends Controller
             throw $exception;
         }
 
+        $departmentId = Program::query()->whereKey($validated['desired_program_id'])->value('department_id');
+        if ($departmentId !== null) {
+            $notifier->toPermission(
+                'admissions.review',
+                'admissions.received',
+                'Nouvelle candidature à examiner',
+                'Une candidature attend une première revue départementale.',
+                route('admin.admissions.index'),
+                (int) $departmentId,
+                $request->user()?->id,
+            );
+        } else {
+            $notifier->toPermission(
+                'admissions.manage',
+                'admissions.department_unassigned',
+                'Candidature sans département assigné',
+                'Une candidature ne peut pas être orientée vers un responsable départemental.',
+                route('admin.admissions.index'),
+                null,
+                $request->user()?->id,
+            );
+        }
+
         return back()->with('success', 'Candidature enregistrée.');
     }
 
@@ -261,6 +287,7 @@ class AdmissionController extends Controller
         Request $request,
         Admission $admission,
         AdmissionDocumentRequirements $documentRequirements,
+        WorkflowNotifier $notifier,
     ): RedirectResponse {
         $validated = $request->validate([
             'document_type' => ['required', 'string', 'min:2', 'max:100'],
@@ -321,21 +348,36 @@ class AdmissionController extends Controller
             throw $exception;
         }
 
+        $departmentId = Program::query()->whereKey($admission->desired_program_id)->value('department_id');
+        $notifier->toPermission(
+            'admissions.manage',
+            'admissions.document_received',
+            'Nouvelle pièce de candidature',
+            'Une pièce ajoutée à un dossier attend une vérification.',
+            route('admin.admissions.index'),
+            $departmentId ? (int) $departmentId : null,
+            $request->user()?->id,
+        );
+
         return back()->with('success', 'Pièce ajoutée au dossier de candidature.');
     }
 
     /**
      * Enregistre la revue départementale après contrôle du périmètre et de la consultation préalable du dossier complet par le responsable.
      */
-    public function reviewDepartment(Request $request, Admission $admission, AcademicScope $academicScope): RedirectResponse
-    {
+    public function reviewDepartment(
+        Request $request,
+        Admission $admission,
+        AcademicScope $academicScope,
+        WorkflowNotifier $notifier,
+    ): RedirectResponse {
         $validated = $request->validate([
             'decision' => ['required', 'in:approved,rejected'],
             'decision_reason' => ['required_if:decision,rejected', 'nullable', 'string', 'max:2000'],
         ]);
         $user = $request->user();
 
-        DB::transaction(function () use ($request, $admission, $validated, $academicScope, $user): void {
+        DB::transaction(function () use ($request, $admission, $validated, $academicScope, $user, $notifier): void {
             $locked = Admission::query()->lockForUpdate()->findOrFail($admission->id);
             if ($locked->student_id || in_array($locked->status, ['admitted', 'rejected'], true)) {
                 throw ValidationException::withMessages([
@@ -400,6 +442,18 @@ class AdmissionController extends Controller
                 'ip_address' => $request->ip(),
                 'user_agent' => $request->userAgent(),
             ]);
+
+            if ($validated['decision'] === 'approved') {
+                $notifier->toPermission(
+                    'admissions.manage',
+                    'admissions.department_approved',
+                    'Candidature prête pour la décision finale',
+                    'Une candidature a été approuvée par le département et attend la décision de la scolarité.',
+                    route('admin.admissions.index'),
+                    null,
+                    $user->id,
+                );
+            }
         });
 
         return back()->with('success', 'Examen départemental enregistré.');
@@ -467,8 +521,10 @@ class AdmissionController extends Controller
     /**
      * Modifie l’état de vérification d’une pièce seulement après son ouverture par le compte qui effectue cette action.
      */
-    public function verifyDocument(Request $request, AdmissionDocument $document): RedirectResponse
-    {
+    public function verifyDocument(
+        Request $request,
+        AdmissionDocument $document,
+    ): RedirectResponse {
         $validated = $request->validate([
             'verification_status' => ['required', 'in:pending,verified,rejected'],
         ]);

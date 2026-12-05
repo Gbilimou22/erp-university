@@ -25,6 +25,7 @@ use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AssessmentAntiCheatController;
 use App\Http\Controllers\Auth\FirstLoginPasswordController;
 use App\Http\Controllers\GradeController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PortalController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Student\AssessmentController as StudentAssessmentController;
@@ -63,6 +64,7 @@ Route::middleware(['auth', 'active'])->prefix('first-login')->name('first-login.
 
 // 3. Espaces Sécurisés
 Route::middleware(['auth', 'active', 'verified', RequirePasswordChange::class])->group(function () {
+    Route::patch('/notifications/{notification}/read', [NotificationController::class, 'markRead'])->name('notifications.read');
 
     // --- DASHBOARD GÉNÉRAL DE REDIRECTION (/dashboard) ---
     Route::get('/dashboard', function () {

@@ -21,11 +21,13 @@ use App\Models\Program;
 use App\Models\Student;
 use App\Models\StudentFee;
 use App\Models\User;
+use App\Notifications\WorkflowNotification;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -704,6 +706,7 @@ class FinanceAccessTest extends TestCase
     // Vérifie que l’annulation et le remboursement attendent l’approbation d’un autre agent.
     public function test_finance_user_can_cancel_and_refund_payments_without_deleting_history(): void
     {
+        Notification::fake();
         $registrar = User::factory()->create([
             'role' => 'finance',
             'is_active' => true,
@@ -733,6 +736,11 @@ class FinanceAccessTest extends TestCase
 
         $firstPayment = Payment::query()->latest('id')->firstOrFail();
         $this->assertSame('active', $fixtures['enrollment']->fresh()->status);
+        Notification::assertSentTo(
+            $fixtures['studentUser'],
+            WorkflowNotification::class,
+            fn (WorkflowNotification $notification) => $notification->toArray($fixtures['studentUser'])['kind'] === 'student.enrollment_activated',
+        );
 
         $this->actingAs($registrar)->post(route('admin.finance.payments.cancel', $firstPayment), [
             'reason' => 'Erreur de caisse sur le dossier',
@@ -745,6 +753,12 @@ class FinanceAccessTest extends TestCase
         $this->assertSame('pending', $cancelApproval->status);
         $this->assertSame('confirmed', $firstPayment->fresh()->status);
         $this->assertSame('active', $fixtures['enrollment']->fresh()->status);
+        Notification::assertSentTo(
+            $approver,
+            WorkflowNotification::class,
+            fn (WorkflowNotification $notification) => $notification->toArray($approver)['kind'] === 'finance.operation_requested',
+        );
+        Notification::assertNotSentTo($registrar, WorkflowNotification::class);
 
         // Cannot cancel twice
         $this->actingAs($registrar)->post(route('admin.finance.payments.cancel', $firstPayment), [
@@ -761,6 +775,16 @@ class FinanceAccessTest extends TestCase
         $this->assertSame('cancelled', $firstPayment->fresh()->status);
         $this->assertSame($approver->id, $firstPayment->fresh()->cancelled_by);
         $this->assertSame('pending', $fixtures['enrollment']->fresh()->status);
+        Notification::assertSentTo(
+            $registrar,
+            WorkflowNotification::class,
+            fn (WorkflowNotification $notification) => $notification->toArray($registrar)['kind'] === 'finance.operation_approved',
+        );
+        Notification::assertSentTo(
+            $fixtures['studentUser'],
+            WorkflowNotification::class,
+            fn (WorkflowNotification $notification) => $notification->toArray($fixtures['studentUser'])['kind'] === 'finance.payment_reversed',
+        );
 
         // Re-record and refund
         $this->actingAs($registrar)->post(route('admin.finance.payments.store', $regFee), [

@@ -7,7 +7,9 @@ use App\Models\AuditEvent;
 use App\Models\ClassGroup;
 use App\Models\TeacherTimetableProposal;
 use App\Models\TimetableEntry;
+use App\Services\CourseEnrollmentResolver;
 use App\Services\TimetableConflictChecker;
+use App\Services\WorkflowNotifier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -49,13 +51,15 @@ class TimetableProposalController extends Controller
         Request $request,
         TeacherTimetableProposal $proposal,
         TimetableConflictChecker $checker,
+        WorkflowNotifier $notifier,
+        CourseEnrollmentResolver $resolver,
     ): RedirectResponse {
         $data = $request->validate([
             'decision' => ['required', Rule::in(['approved', 'rejected'])],
             'reason' => ['nullable', 'string', 'max:1000', 'required_if:decision,rejected'],
         ]);
 
-        DB::transaction(function () use ($request, $proposal, $checker, $data) {
+        DB::transaction(function () use ($request, $proposal, $checker, $data, $notifier, $resolver) {
             $lockedProposal = TeacherTimetableProposal::query()
                 ->with(['assignment.subject.courseUnit', 'assignment.teacher'])
                 ->whereKey($proposal->id)->lockForUpdate()->firstOrFail();
@@ -107,6 +111,28 @@ class TimetableProposalController extends Controller
                 'ip_address' => $request->ip(),
                 'user_agent' => $request->userAgent(),
             ]);
+            $notifier->toUser(
+                $lockedProposal->assignment?->teacher,
+                'timetable.proposal_'.$data['decision'],
+                $data['decision'] === 'approved' ? 'Proposition de planning approuvée' : 'Proposition de planning refusée',
+                $data['decision'] === 'approved'
+                    ? 'Votre proposition a été approuvée et ajoutée au planning hebdomadaire.'
+                    : 'Votre proposition a été refusée. Consultez le détail dans vos propositions de planning.',
+                route('teacher.timetable-proposals.index'),
+            );
+            if ($data['decision'] === 'approved') {
+                $studentUsers = $resolver->forAssignment(
+                    $lockedProposal->assignment,
+                    $lockedProposal->class_id === null ? null : (string) $lockedProposal->class_id,
+                )->get()->map(fn ($enrollment) => $enrollment->student?->user);
+                $notifier->toUsers(
+                    $studentUsers,
+                    'timetable.entry_added',
+                    'Emploi du temps mis à jour',
+                    'Un créneau a été ajouté à votre emploi du temps.',
+                    route('student.timetable'),
+                );
+            }
         });
 
         return back()->with('success', $data['decision'] === 'approved'

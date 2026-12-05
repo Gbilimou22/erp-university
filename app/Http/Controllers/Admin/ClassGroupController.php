@@ -10,6 +10,7 @@ use App\Models\Program;
 use App\Models\Student;
 use App\Models\TimetableEntry;
 use App\Services\AcademicScope;
+use App\Services\WorkflowNotifier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -24,9 +25,7 @@ class ClassGroupController extends Controller
     /**
      * Injecte le service utilisé pour restreindre les groupes au périmètre académique du compte.
      */
-    public function __construct(private AcademicScope $academicScope)
-    {
-    }
+    public function __construct(private AcademicScope $academicScope) {}
 
     /**
      * Liste les programmes et groupes paginés accessibles, avec leurs années et effectifs.
@@ -68,7 +67,7 @@ class ClassGroupController extends Controller
 
                 return [
                     'id' => $student?->id,
-                    'name' => trim(($student?->first_name ?? '') . ' ' . ($student?->last_name ?? '')),
+                    'name' => trim(($student?->first_name ?? '').' '.($student?->last_name ?? '')),
                     'registration_number' => $student?->registration_number,
                     'email' => $student?->email,
                 ];
@@ -96,7 +95,7 @@ class ClassGroupController extends Controller
             ->map(fn (Enrollment $enrollment) => [
                 'id' => $enrollment->student?->id,
                 'registration_number' => $enrollment->student?->registration_number,
-                'name' => trim(($enrollment->student?->first_name ?? '') . ' ' . ($enrollment->student?->last_name ?? '')),
+                'name' => trim(($enrollment->student?->first_name ?? '').' '.($enrollment->student?->last_name ?? '')),
                 'email' => $enrollment->student?->email,
             ])
             ->filter(fn (array $student) => $student['id'] !== null)
@@ -122,8 +121,12 @@ class ClassGroupController extends Controller
     /**
      * Affecte un étudiant au groupe après vérification de son inscription et de la compatibilité du programme.
      */
-    public function assignStudent(Request $request, ClassGroup $classGroup, Student $student): RedirectResponse
-    {
+    public function assignStudent(
+        Request $request,
+        ClassGroup $classGroup,
+        Student $student,
+        WorkflowNotifier $notifier,
+    ): RedirectResponse {
         $this->ensureGroupAccess($classGroup);
         abort_unless($this->academicScope->allowsDepartment($request->user(), $student->department_id), 404);
 
@@ -153,16 +156,27 @@ class ClassGroupController extends Controller
 
             $enrollment->update(['class_id' => $group->id]);
         });
+        $notifier->toUser(
+            $student->user,
+            'student.group_assigned',
+            'Groupe pédagogique attribué',
+            "Vous avez été affecté au groupe {$classGroup->code}. Consultez votre espace étudiant.",
+            route('student.group'),
+        );
 
         return redirect()->route('admin.academic-groups.show', $classGroup)
-            ->with('success', 'L’étudiant a été affecté au groupe ' . $classGroup->code . '.');
+            ->with('success', 'L’étudiant a été affecté au groupe '.$classGroup->code.'.');
     }
 
     /**
      * Déplace un étudiant d’un groupe vers un autre en contrôlant les inscriptions et la capacité du groupe cible.
      */
-    public function moveStudent(Request $request, ClassGroup $classGroup, Student $student): RedirectResponse
-    {
+    public function moveStudent(
+        Request $request,
+        ClassGroup $classGroup,
+        Student $student,
+        WorkflowNotifier $notifier,
+    ): RedirectResponse {
         $this->ensureGroupAccess($classGroup);
         abort_unless($this->academicScope->allowsDepartment($request->user(), $student->department_id), 404);
 
@@ -217,9 +231,16 @@ class ClassGroupController extends Controller
 
             return $destinationGroup;
         });
+        $notifier->toUser(
+            $student->user,
+            'student.group_changed',
+            'Groupe pédagogique modifié',
+            "Votre groupe est maintenant {$newGroup->code}. Consultez votre espace étudiant.",
+            route('student.group'),
+        );
 
         return redirect()->route('admin.academic-groups.show', $classGroup)
-            ->with('success', 'L’étudiant a été déplacé vers le groupe ' . $newGroup->code . '.');
+            ->with('success', 'L’étudiant a été déplacé vers le groupe '.$newGroup->code.'.');
     }
 
     /**

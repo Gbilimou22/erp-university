@@ -16,8 +16,10 @@ use App\Models\Program;
 use App\Models\Student;
 use App\Models\Subject;
 use App\Models\User;
+use App\Notifications\WorkflowNotification;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 // GradeIntegrityTest encapsule les responsabilités propres à ce composant.
@@ -104,6 +106,7 @@ class GradeIntegrityTest extends TestCase
     // Vérifie que publishing one evaluation does not publish same title evaluation or manual note.
     public function test_publishing_one_evaluation_does_not_publish_same_title_evaluation_or_manual_note(): void
     {
+        Notification::fake();
         $data = $this->createData();
         $title = 'Contrôle commun';
         $assessment = Assessment::create([
@@ -169,6 +172,11 @@ class GradeIntegrityTest extends TestCase
         $this->assertDatabaseHas('grades', ['id' => $target->id, 'status' => 'published']);
         $this->assertDatabaseHas('grades', ['id' => $other->id, 'status' => 'draft']);
         $this->assertDatabaseHas('grades', ['id' => $manual->id, 'status' => 'draft']);
+        Notification::assertSentTo(
+            $data['studentUser'],
+            WorkflowNotification::class,
+            fn (WorkflowNotification $notification) => $notification->toArray($data['studentUser'])['kind'] === 'grades.published',
+        );
     }
 
     // Fournit le traitement interne utilisé par ce scénario.
@@ -217,6 +225,6 @@ class GradeIntegrityTest extends TestCase
         ]);
         $teacher = User::factory()->create(['role' => 'teacher', 'is_active' => true, 'must_change_password' => false]);
 
-        return compact('department', 'subject', 'year', 'enrollment', 'teacher');
+        return compact('department', 'subject', 'year', 'enrollment', 'teacher', 'studentUser');
     }
 }

@@ -1,17 +1,18 @@
 <?php
 
-
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AcademicYear;
 use App\Models\AuditEvent;
+use App\Models\Enrollment;
 use App\Models\Grade;
 use App\Models\Subject;
 use App\Models\SubjectTeacherAssignment;
 use App\Models\User;
 use App\Notifications\GradesPublishedNotification;
 use App\Services\AcademicScope;
+use App\Services\WorkflowNotifier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -71,7 +72,7 @@ class GradePublicationController extends Controller
     /**
      * Publie les notes admissibles du périmètre et notifie les étudiants concernés.
      */
-    public function publish(Request $request): RedirectResponse
+    public function publish(Request $request, WorkflowNotifier $notifier): RedirectResponse
     {
         $data = $request->validate([
             'subject_id' => ['required', 'integer', Rule::exists('subjects', 'id')],
@@ -83,7 +84,7 @@ class GradePublicationController extends Controller
         $subject = Subject::query()->findOrFail($data['subject_id']);
         abort_unless($this->academicScope->allowsDepartment($request->user(), $subject->department_id), 404);
 
-        $count = DB::transaction(function () use ($data, $request) {
+        $count = DB::transaction(function () use ($data, $request, $notifier) {
             $subject = Subject::query()->lockForUpdate()->findOrFail($data['subject_id']);
             abort_unless($this->academicScope->allowsDepartment($request->user(), $subject->department_id), 404);
 
@@ -100,7 +101,7 @@ class GradePublicationController extends Controller
                 )
                 ->lockForUpdate();
 
-            $gradeRows = $grades->get(['id', 'entered_by']);
+            $gradeRows = $grades->get(['id', 'entered_by', 'enrollment_id']);
             $gradeIds = $gradeRows->pluck('id');
             $count = $gradeIds->count();
             if ($count === 0) {
@@ -131,6 +132,20 @@ class GradePublicationController extends Controller
                     gradeCount: $count,
                 ));
             }
+
+            $studentUsers = Enrollment::query()
+                ->with('student.user')
+                ->whereIn('id', $gradeRows->pluck('enrollment_id')->unique())
+                ->get()
+                ->map(fn (Enrollment $enrollment) => $enrollment->student?->user)
+                ->filter();
+            $notifier->toUsers(
+                $studentUsers,
+                'grades.published',
+                'Notes disponibles',
+                'Les notes d’une évaluation ont été publiées. Consultez votre relevé de notes.',
+                route('student.grades.index'),
+            );
 
             AuditEvent::create([
                 'actor_id' => $request->user()->id,

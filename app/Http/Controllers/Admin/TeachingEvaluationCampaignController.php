@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\AcademicYear;
 use App\Models\SubjectTeacherAssignment;
 use App\Models\TeachingEvaluationCampaign;
+use App\Services\CourseEnrollmentResolver;
+use App\Services\WorkflowNotifier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -23,6 +25,7 @@ class TeachingEvaluationCampaignController extends Controller
             ->latest()->get()
             ->map(function (TeachingEvaluationCampaign $campaign) {
                 $closed = $campaign->closed_at !== null || $campaign->closes_at->isPast();
+
                 return [
                     'id' => $campaign->id,
                     'title' => $campaign->title,
@@ -53,8 +56,11 @@ class TeachingEvaluationCampaignController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
-    {
+    public function store(
+        Request $request,
+        CourseEnrollmentResolver $resolver,
+        WorkflowNotifier $notifier,
+    ): RedirectResponse {
         $data = $request->validate([
             'title' => ['required', 'string', 'max:160'],
             'academic_year_id' => ['required', 'integer', 'exists:academic_years,id'],
@@ -74,7 +80,7 @@ class TeachingEvaluationCampaignController extends Controller
             ]);
         }
 
-        DB::transaction(function () use ($data, $request) {
+        $campaign = DB::transaction(function () use ($data, $request) {
             $campaign = TeachingEvaluationCampaign::query()->create([
                 'academic_year_id' => $data['academic_year_id'],
                 'created_by' => $request->user()->id,
@@ -83,15 +89,55 @@ class TeachingEvaluationCampaignController extends Controller
                 'closes_at' => $data['closes_at'],
             ]);
             $campaign->assignments()->sync($data['assignment_ids']);
+
+            return $campaign;
         });
+
+        if ($campaign->closes_at->gt(now())) {
+            $assignments = SubjectTeacherAssignment::query()
+                ->whereIn('id', $data['assignment_ids'])
+                ->with('subject')
+                ->get();
+            $studentUsers = $assignments->flatMap(
+                fn (SubjectTeacherAssignment $assignment) => $resolver->forAssignment($assignment)
+                    ->get()
+                    ->map(fn ($enrollment) => $enrollment->student?->user)
+            );
+            $notifier->toUsers(
+                $studentUsers,
+                $campaign->opens_at->lte(now())
+                    ? 'teaching_evaluation.campaign_opened'
+                    : 'teaching_evaluation.campaign_scheduled',
+                $campaign->opens_at->lte(now())
+                    ? 'Évaluation des enseignements ouverte'
+                    : 'Évaluation des enseignements programmée',
+                $campaign->opens_at->lte(now())
+                    ? 'Une campagne d’évaluation anonyme est ouverte pour vos enseignements.'
+                    : 'Une campagne anonyme ouvrira le '.$campaign->opens_at->format('d/m/Y H:i').'. Consultez votre espace étudiant pendant cette période.',
+                route('student.teaching-evaluations.index'),
+            );
+        }
 
         return back()->with('success', 'Campagne d’évaluation créée.');
     }
 
-    public function close(TeachingEvaluationCampaign $campaign): RedirectResponse
-    {
+    public function close(
+        TeachingEvaluationCampaign $campaign,
+        WorkflowNotifier $notifier,
+    ): RedirectResponse {
         if ($campaign->closed_at === null) {
             $campaign->update(['closed_at' => now()]);
+            $teacherUsers = $campaign->assignments()
+                ->with('teacher')
+                ->get()
+                ->map(fn (SubjectTeacherAssignment $assignment) => $assignment->teacher);
+            $notifier->toUsers(
+                $teacherUsers,
+                'teaching_evaluation.campaign_closed',
+                'Résultats d’évaluation disponibles',
+                'Les résultats agrégés de la campagne sont disponibles dans votre espace enseignant.',
+                route('teacher.teaching-evaluations.index'),
+            );
         }
 
         return back()->with('success', 'Campagne clôturée; ses résultats agrégés sont maintenant disponibles.');

@@ -3,12 +3,15 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Campus;
 use App\Models\AcademicYear;
+use App\Models\Campus;
 use App\Models\ClassGroup;
 use App\Models\Room;
 use App\Models\SubjectTeacherAssignment;
 use App\Models\TimetableEntry;
+use App\Services\CourseEnrollmentResolver;
+use App\Services\TimetableConflictChecker;
+use App\Services\WorkflowNotifier;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,7 +30,7 @@ class TimetableController extends Controller
     public function index(): Response
     {
         $assignments = SubjectTeacherAssignment::query()->with(['subject:id,course_unit_id,code,name', 'subject.courseUnit:id,faculty_id,code,name', 'teacher:id,name', 'academicYear:id,name,is_current'])
-            ->whereHas('teacher', fn(Builder $query) => $query->where('is_active', true))
+            ->whereHas('teacher', fn (Builder $query) => $query->where('is_active', true))
             ->orderByDesc('academic_year_id')->get();
 
         return Inertia::render('Admin/Teachers/Timetable', [
@@ -43,7 +46,7 @@ class TimetableController extends Controller
                 ])
                 ->orderBy('code')
                 ->get(['id', 'program_id', 'academic_year_id', 'level_code', 'code', 'name']),
-            'currentYearId' => $assignments->first(fn($assignment) => $assignment->academicYear->is_current)?->academic_year_id
+            'currentYearId' => $assignments->first(fn ($assignment) => $assignment->academicYear->is_current)?->academic_year_id
                 ?? $assignments->first()?->academic_year_id,
         ]);
     }
@@ -74,7 +77,7 @@ class TimetableController extends Controller
             'room.campus:id,name',
         ])->orderBy('weekday')->orderBy('start_time')->get();
 
-        $currentEntry = $entries->first(fn($entry) => $entry->assignment?->academicYear?->is_current);
+        $currentEntry = $entries->first(fn ($entry) => $entry->assignment?->academicYear?->is_current);
 
         return Inertia::render('Admin/Teachers/Entries', [
             'entries' => $entries,
@@ -119,8 +122,11 @@ class TimetableController extends Controller
     /**
      * Valide la requête puis crée les données métier associées à cette opération.
      */
-    public function storeEntry(Request $request): RedirectResponse
-    {
+    public function storeEntry(
+        Request $request,
+        CourseEnrollmentResolver $resolver,
+        WorkflowNotifier $notifier,
+    ): RedirectResponse {
         $data = $request->validate([
             'subject_teacher_assignment_id' => ['required', 'exists:subject_teacher_assignments,id'],
             'class_id' => ['nullable', 'exists:classes,id'],
@@ -133,16 +139,16 @@ class TimetableController extends Controller
         DB::transaction(function () use ($data) {
             $assignment = SubjectTeacherAssignment::query()->with('teacher')->findOrFail($data['subject_teacher_assignment_id']);
             $assignment->loadMissing('subject.courseUnit');
-            if (!$assignment->teacher->is_active) {
+            if (! $assignment->teacher->is_active) {
                 throw ValidationException::withMessages(['subject_teacher_assignment_id' => 'Cet enseignant est désactivé.']);
             }
 
             $classGroup = null;
-            if (!empty($data['class_id'])) {
+            if (! empty($data['class_id'])) {
                 $classGroup = ClassGroup::query()->findOrFail($data['class_id']);
             }
 
-            $checker = app(\App\Services\TimetableConflictChecker::class);
+            $checker = app(TimetableConflictChecker::class);
             $checker->assertClassCompatible($assignment, $classGroup);
             $checker->assertNoConflicts(
                 $assignment,
@@ -156,24 +162,68 @@ class TimetableController extends Controller
             // Enregistrement direct avec la structure réelle de la table
             TimetableEntry::create([
                 'subject_teacher_assignment_id' => $data['subject_teacher_assignment_id'],
-                'class_id'                     => $classGroup?->id,
-                'room_id'                       => $data['room_id'],
-                'weekday'                       => $data['weekday'],
-                'start_time'                    => $data['start_time'],
-                'end_time'                      => $data['end_time'],
+                'class_id' => $classGroup?->id,
+                'room_id' => $data['room_id'],
+                'weekday' => $data['weekday'],
+                'start_time' => $data['start_time'],
+                'end_time' => $data['end_time'],
             ]);
         });
 
+        $assignment = SubjectTeacherAssignment::query()
+            ->with('teacher')
+            ->findOrFail($data['subject_teacher_assignment_id']);
+        $notifier->toUser(
+            $assignment->teacher,
+            'timetable.entry_added',
+            'Créneau ajouté au planning',
+            'Un nouveau créneau a été ajouté à votre emploi du temps.',
+            route('teacher.timetable'),
+        );
+        $studentUsers = $resolver->forAssignment($assignment, $data['class_id'] ?? null)
+            ->get()
+            ->map(fn ($enrollment) => $enrollment->student?->user);
+        $notifier->toUsers(
+            $studentUsers,
+            'timetable.entry_added',
+            'Emploi du temps mis à jour',
+            'Un créneau a été ajouté à votre emploi du temps.',
+            route('student.timetable'),
+        );
+
         return redirect()->route('admin.timetable.entries.index')->with('success', 'Créneau ajouté à l’emploi du temps.');
     }
+
     /**
      * Supprime ou désactive la ressource après contrôle des règles et dépendances métier.
      */
-    public function destroyEntry(TimetableEntry $entry): RedirectResponse
-    {
+    public function destroyEntry(
+        TimetableEntry $entry,
+        CourseEnrollmentResolver $resolver,
+        WorkflowNotifier $notifier,
+    ): RedirectResponse {
+        $entry->loadMissing('assignment.teacher');
+        $assignment = $entry->assignment;
+        $classId = $entry->class_id === null ? null : (string) $entry->class_id;
+        $studentUsers = $assignment
+            ? $resolver->forAssignment($assignment, $classId)->get()->map(fn ($enrollment) => $enrollment->student?->user)
+            : collect();
         $entry->delete();
+        $notifier->toUser(
+            $assignment?->teacher,
+            'timetable.entry_removed',
+            'Créneau retiré du planning',
+            'Un créneau a été retiré de votre emploi du temps.',
+            route('teacher.timetable'),
+        );
+        $notifier->toUsers(
+            $studentUsers,
+            'timetable.entry_removed',
+            'Emploi du temps mis à jour',
+            'Un créneau a été retiré de votre emploi du temps.',
+            route('student.timetable'),
+        );
 
         return back()->with('success', 'Créneau supprimé.');
     }
-
 }

@@ -13,6 +13,7 @@ use App\Models\Student;
 use App\Models\StudentFee;
 use App\Models\StudentStatusEvent;
 use App\Services\AcademicScope;
+use App\Services\WorkflowNotifier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -24,14 +25,12 @@ class StudentLifecycleController extends Controller
     /**
      * Initialise les propriétés à partir des dépendances ou valeurs fournies au constructeur.
      */
-    public function __construct(private AcademicScope $academicScope)
-    {
-    }
+    public function __construct(private AcademicScope $academicScope) {}
 
     /**
      * Crée une nouvelle inscription à partir du parcours existant, vérifie le groupe et le barème puis journalise la transition.
      */
-    public function reEnroll(Request $request, Student $student): RedirectResponse
+    public function reEnroll(Request $request, Student $student, WorkflowNotifier $notifier): RedirectResponse
     {
         $this->authorize('update', $student);
         $data = $request->validate([
@@ -42,7 +41,7 @@ class StudentLifecycleController extends Controller
             'reason' => ['required', 'string', 'max:1000'],
         ]);
 
-        DB::transaction(function () use ($data, $request, $student): void {
+        DB::transaction(function () use ($data, $request, $student, $notifier): void {
             $lockedStudent = Student::query()->lockForUpdate()->findOrFail($student->id);
             if (Enrollment::query()->where('student_id', $lockedStudent->id)->where('academic_year_id', $data['academic_year_id'])->exists()) {
                 throw ValidationException::withMessages(['academic_year_id' => 'Cet étudiant possède déjà une inscription pour cette année universitaire.']);
@@ -86,6 +85,13 @@ class StudentLifecycleController extends Controller
                 'actor_id' => $request->user()->id,
             ]);
             $this->audit($request, $lockedStudent, 'student.re_enrolled', ['enrollment_id' => $enrollment->id, 'academic_year_id' => $data['academic_year_id']]);
+            $notifier->toUser(
+                $lockedStudent->user,
+                'student.re_enrolled',
+                'Réinscription enregistrée',
+                'Votre réinscription a été enregistrée. Consultez votre historique étudiant.',
+                route('student.history.index'),
+            );
         });
 
         return back()->with('success', 'Réinscription créée. Les frais de réinscription et les trois tranches ont été générés.');
@@ -94,7 +100,7 @@ class StudentLifecycleController extends Controller
     /**
      * Modifie le programme ou le groupe d’une inscription admissible, puis journalise le changement avec son motif.
      */
-    public function changeProgram(Request $request, Student $student): RedirectResponse
+    public function changeProgram(Request $request, Student $student, WorkflowNotifier $notifier): RedirectResponse
     {
         $this->authorize('update', $student);
         $data = $request->validate([
@@ -105,7 +111,7 @@ class StudentLifecycleController extends Controller
             'is_transfer' => ['nullable', 'boolean'],
         ]);
 
-        DB::transaction(function () use ($data, $request, $student): void {
+        DB::transaction(function () use ($data, $request, $student, $notifier): void {
             $lockedStudent = Student::query()->lockForUpdate()->findOrFail($student->id);
             $enrollment = Enrollment::query()->where('student_id', $lockedStudent->id)->lockForUpdate()->findOrFail($data['enrollment_id']);
             if (! in_array($enrollment->status, ['pending', 'active', 'suspended'], true)) {
@@ -132,6 +138,13 @@ class StudentLifecycleController extends Controller
                 'actor_id' => $request->user()->id,
             ]);
             $this->audit($request, $lockedStudent, $request->boolean('is_transfer') ? 'student.transferred' : 'student.program_changed', ['enrollment_id' => $enrollment->id, 'from_program_id' => $previousProgram->id, 'to_program_id' => $program->id]);
+            $notifier->toUser(
+                $lockedStudent->user,
+                $request->boolean('is_transfer') ? 'student.transferred' : 'student.program_changed',
+                'Parcours académique mis à jour',
+                'Votre filière ou votre groupe a été modifié. Consultez votre historique étudiant.',
+                route('student.history.index'),
+            );
         });
 
         return back()->with('success', 'Parcours académique mis à jour et historisé.');
@@ -140,7 +153,7 @@ class StudentLifecycleController extends Controller
     /**
      * Enregistre un changement d’état étudiant et son motif dans l’historique immuable du parcours.
      */
-    public function changeStatus(Request $request, Student $student): RedirectResponse
+    public function changeStatus(Request $request, Student $student, WorkflowNotifier $notifier): RedirectResponse
     {
         $this->authorize('update', $student);
         $data = $request->validate([
@@ -149,7 +162,7 @@ class StudentLifecycleController extends Controller
             'reason' => ['required', 'string', 'max:1000'],
         ]);
 
-        DB::transaction(function () use ($data, $request, $student): void {
+        DB::transaction(function () use ($data, $request, $student, $notifier): void {
             $lockedStudent = Student::query()->lockForUpdate()->findOrFail($student->id);
             $enrollment = Enrollment::query()->where('student_id', $lockedStudent->id)->lockForUpdate()->findOrFail($data['enrollment_id']);
             $previousStatus = $lockedStudent->status;
@@ -181,6 +194,19 @@ class StudentLifecycleController extends Controller
                 'actor_id' => $request->user()->id,
             ]);
             $this->audit($request, $lockedStudent, 'student.status_changed', ['enrollment_id' => $enrollment->id, 'from_status' => $previousStatus, 'to_status' => $data['status']]);
+            $statusLabel = match ($data['status']) {
+                'active' => 'actif',
+                'suspended' => 'suspendu',
+                'abandoned' => 'abandonné',
+                'excluded' => 'exclu',
+            };
+            $notifier->toUser(
+                $lockedStudent->user,
+                'student.status_changed',
+                'Statut étudiant mis à jour',
+                "Le statut de votre dossier est maintenant « {$statusLabel} ». Consultez votre historique étudiant.",
+                route('student.history.index'),
+            );
         });
 
         return back()->with('success', 'Statut du dossier modifié et ajouté à l’historique.');
@@ -191,7 +217,9 @@ class StudentLifecycleController extends Controller
      */
     private function validatedClassGroup(array $data, Program $program, ?int $ignoreEnrollmentId = null): ?ClassGroup
     {
-        if (empty($data['class_id'])) return null;
+        if (empty($data['class_id'])) {
+            return null;
+        }
         $classGroup = ClassGroup::query()->with('program.department')->lockForUpdate()->findOrFail($data['class_id']);
         abort_unless($this->academicScope->allowsDepartment(request()->user(), $classGroup->program?->department_id), 404);
         if ((string) $classGroup->program_id !== (string) $program->id || (int) $classGroup->academic_year_id !== (int) $data['academic_year_id'] || $classGroup->level_code !== strtoupper($data['level'])) {
@@ -201,6 +229,7 @@ class StudentLifecycleController extends Controller
         if ($occupancy >= $classGroup->capacity) {
             throw ValidationException::withMessages(['class_id' => 'Ce groupe a atteint sa capacité maximale.']);
         }
+
         return $classGroup;
     }
 
