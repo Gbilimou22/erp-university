@@ -1,6 +1,6 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link } from '@inertiajs/react';
-import { ArrowRight, BookOpen, CalendarDays, ClipboardList, GraduationCap, UsersRound, CreditCard } from 'lucide-react';
+import { ArrowRight, BookOpen, CalendarDays, ClipboardCheck, ClipboardList, FileBarChart2, FileText, GraduationCap, History, UsersRound, CreditCard } from 'lucide-react';
 type Student = {
     first_name: string;
     last_name: string;
@@ -17,10 +17,15 @@ type Enrollment = {
 
 const services = [
     { title: 'Mon emploi du temps', description: 'Consultez vos cours, horaires et salles.', href: 'student.timetable', icon: CalendarDays, action: 'Voir mon planning' },
+    { title: 'Mes présences', description: 'Suivez les présences enregistrées lors des séances clôturées.', href: 'student.attendance.index', icon: ClipboardCheck, action: 'Consulter mes présences' },
+    { title: 'Mes cours', description: 'Retrouvez les annonces et ressources de vos matières.', href: 'student.courses.index', icon: BookOpen, action: 'Ouvrir mes cours' },
     { title: 'Mes évaluations', description: 'Retrouvez les épreuves ouvertes et vos copies remises.', href: 'student.assessments.index', icon: ClipboardList, action: 'Consulter les évaluations' },
     { title: 'Mes résultats', description: 'Consultez les notes publiées pour vos matières.', href: 'student.grades.index', icon: BookOpen, action: 'Voir mes résultats' },
     { title: 'Mon groupe', description: 'Retrouvez votre groupe pédagogique et ses informations.', href: 'student.group', icon: UsersRound, action: 'Voir mon groupe' },
     { title: 'Frais et paiements', description: 'Consultez les frais dus, votre solde et vos règlements.', href: 'student.finance.index', icon: CreditCard, action: 'Voir ma situation' },
+    { title: 'Mon parcours', description: 'Consultez vos inscriptions et les changements enregistrés.', href: 'student.history.index', icon: History, action: 'Voir mon historique' },
+    { title: 'Mes documents', description: 'Accédez à vos pièces et aux attestations déjà délivrées.', href: 'student.documents.index', icon: FileText, action: 'Consulter mes documents' },
+    { title: 'Évaluer les enseignements', description: 'Répondez de façon anonyme aux campagnes ouvertes.', href: 'student.teaching-evaluations.index', icon: FileBarChart2, action: 'Donner mon avis' },
 ];
 /**
  * Affiche le composant StudentDashboard et coordonne ses interactions avec les données et actions disponibles.

@@ -6,7 +6,7 @@ import { Link, usePage } from '@inertiajs/react';
 import { PropsWithChildren, ReactNode, useEffect, useState } from 'react';
 import {
     ArrowLeft, BookMarked, BookOpen, Building2, CalendarDays, ChevronDown, CircleUserRound, ClipboardCheck, ClipboardList,
-    DoorOpen, Download, FileBarChart2, FileText, GraduationCap, LayoutDashboard, LogOut, Menu, Plus, School, Settings, ShieldCheck,
+    DoorOpen, Download, FileBarChart2, FileText, GraduationCap, History, LayoutDashboard, LogOut, Menu, Plus, School, Settings, ShieldCheck,
     Users, UsersRound, CreditCard,
     X,
 } from 'lucide-react';
@@ -38,6 +38,7 @@ export default function Authenticated({ header, children }: PropsWithChildren<{ 
             { label: 'Programmes et maquettes', href: route('admin.curricula.index'), active: route().current('admin.curricula.*'), icon: BookMarked, permission: 'academic.manage' },
             { label: 'Groupes pédagogiques', href: route('admin.academic-groups.index'), active: route().current('admin.academic-groups.*'), icon: School, permission: 'academic.manage' },
             { label: 'Admissions', href: route('admin.admissions.index'), active: route().current('admin.admissions.*'), icon: ClipboardCheck, permission: 'admissions.view' },
+            { label: 'Demandes d’actes étudiants', href: route('admin.student-document-requests.index'), active: route().current('admin.student-document-requests.*'), icon: FileText, permission: 'student_documents.manage' },
             { label: 'Étudiants', href: route('admin.students.index'), active: route().current('admin.students.*'), icon: Users, permission: 'students.view' },
             { label: canView('finance.manage') ? 'Frais et règlements' : 'Consultation financière', href: route('admin.finance.index'), active: route().current('admin.finance.index'), icon: CreditCard, permission: 'finance.view' },
             { label: 'Relances d’impayés', href: route('admin.finance.follow-ups'), active: route().current('admin.finance.follow-ups*'), icon: ClipboardList, permission: 'finance.view' },
@@ -66,10 +67,13 @@ export default function Authenticated({ header, children }: PropsWithChildren<{ 
             { label: 'Tableau de bord', href: route('student.dashboard'), active: route().current('student.dashboard'), icon: LayoutDashboard },
             { label: 'Mon groupe', href: route('student.group'), active: route().current('student.group'), icon: UsersRound },
             { label: 'Mon emploi du temps', href: route('student.timetable'), active: route().current('student.timetable'), icon: CalendarDays },
+            { label: 'Mes présences', href: route('student.attendance.index'), active: route().current('student.attendance.*'), icon: ClipboardCheck },
+            { label: 'Mes cours', href: route('student.courses.index'), active: route().current('student.courses.*'), icon: BookOpen },
             { label: 'Mes évaluations', href: route('student.assessments.index'), active: route().current('student.assessments.*'), icon: ClipboardList },
             { label: 'Mes résultats', href: route('student.grades.index'), active: route().current('student.grades.*'), icon: ClipboardList },
             { label: 'Frais et paiements', href: route('student.finance.index'), active: route().current('student.finance.*'), icon: CreditCard },
-            { label: 'Mes cours', href: route('student.courses.index'), active: route().current('student.courses.*'), icon: BookOpen },
+            { label: 'Mon parcours', href: route('student.history.index'), active: route().current('student.history.*'), icon: History },
+            { label: 'Mes documents', href: route('student.documents.index'), active: route().current('student.documents.*') || route().current('student.certificates.*'), icon: FileText },
             { label: 'Évaluer les enseignements', href: route('student.teaching-evaluations.index'), active: route().current('student.teaching-evaluations.*'), icon: FileBarChart2 },
         ] : []),
         ...(isTeacher ? [
@@ -94,7 +98,7 @@ export default function Authenticated({ header, children }: PropsWithChildren<{ 
     const adminGroups = [
         { title: 'Vue générale', labels: ['Tableau de bord'] },
         { title: 'Organisation académique', labels: ['Structure académique', 'Années universitaires', 'Programmes et maquettes', 'Groupes pédagogiques'] },
-        { title: 'Scolarité', labels: ['Admissions', 'Étudiants'] },
+        { title: 'Scolarité', labels: ['Admissions', 'Demandes d’actes étudiants', 'Étudiants'] },
         { title: 'Finance', labels: ['Frais et règlements', 'Consultation financière', 'Relances d’impayés', 'Clôture de caisse', 'Rapprochement de relevé CSV', 'Rapports financiers', 'Exporter CSV'] },
         { title: 'Enseignements', labels: ['Enseignants', 'Unités d’enseignement', 'Matières', 'Affectations enseignants'] },
         { title: 'Planning', labels: ['Emploi du temps', 'Salles', 'Séances planifiées', 'Propositions de planning'] },

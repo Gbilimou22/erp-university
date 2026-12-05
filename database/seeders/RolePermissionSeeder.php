@@ -31,6 +31,7 @@ class RolePermissionSeeder extends Seeder
             'library.view', 'library.manage',
             'hr.view', 'hr.manage',
             'communication.view', 'communication.manage',
+            'student_documents.manage',
             'audit.view', 'settings.manage',
         ];
 
@@ -41,7 +42,7 @@ class RolePermissionSeeder extends Seeder
         // Associe chaque rôle aux permissions disponibles et synchronise ses utilisateurs.
         $rolePermissions = [
             'admin' => $permissions,
-            'registrar' => ['institution.view', 'admissions.view', 'admissions.manage', 'students.view', 'students.manage', 'academic.view', 'scheduling.view', 'grades.view', 'grades.publish', 'finance.view', 'communication.view'],
+            'registrar' => ['institution.view', 'admissions.view', 'admissions.manage', 'students.view', 'students.manage', 'academic.view', 'scheduling.view', 'grades.view', 'grades.publish', 'finance.view', 'communication.view', 'student_documents.manage'],
             'faculty_head' => ['institution.view', 'students.view', 'teachers.view', 'academic.view', 'academic.manage', 'scheduling.view', 'grades.view', 'grades.publish'],
             'department_head' => ['institution.view', 'admissions.view', 'admissions.review', 'students.view', 'teachers.view', 'academic.view', 'academic.manage', 'scheduling.view', 'grades.view', 'attendance.correct'],
             'teacher' => ['academic.view', 'scheduling.view', 'attendance.view', 'attendance.manage', 'grades.view', 'grades.manage', 'communication.view'],

@@ -73,6 +73,11 @@ class Student extends Model
         return $this->hasMany(StudentDocument::class);
     }
 
+    public function documentRequests(): HasMany
+    {
+        return $this->hasMany(StudentDocumentRequest::class);
+    }
+
     /**
      * Expose une relation un-à-plusieurs entre ce modèle et DisciplinarySanction.
      */

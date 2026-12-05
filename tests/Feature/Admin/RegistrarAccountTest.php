@@ -43,6 +43,7 @@ class RegistrarAccountTest extends TestCase
         $this->assertTrue($registrar->hasPermission('students.manage'));
         $this->assertTrue($registrar->hasPermission('grades.publish'));
         $this->assertTrue($registrar->hasPermission('finance.view'));
+        $this->assertTrue($registrar->hasPermission('student_documents.manage'));
         $this->assertFalse($registrar->hasPermission('finance.manage'));
         $this->assertFalse($registrar->hasPermission('settings.manage'));
         $this->assertDatabaseHas('audit_events', [
@@ -116,6 +117,7 @@ class RegistrarAccountTest extends TestCase
         $this->get(route('admin.finance.index'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page->where('canManagePayments', false));
+        $this->get(route('admin.student-document-requests.index'))->assertOk();
         $this->get(route('admin.settings.index'))->assertForbidden();
         $this->get(route('admin.registrars.index'))->assertForbidden();
         $this->get(route('admin.scopes.index'))->assertForbidden();

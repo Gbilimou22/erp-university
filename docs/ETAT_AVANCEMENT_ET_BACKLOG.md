@@ -11,6 +11,9 @@
 
 **Validation des notifications ERP — 5 décembre 2026 :** 48 tests ciblés / 897 assertions réussis, couvrant les notifications multi-rôle, le respect du périmètre, le parcours étudiant, les décisions Finance, la publication des notes, les admissions, les évaluations en ligne et les demandes d’actes. `npm run build` (TypeScript, client Vite et SSR), Pint ciblé et `git diff --check` réussis. La suite complète n’a pas été relancée.
 
+**Mise à jour du portail étudiant :** ajout de trois vues en lecture seule : historique personnel des inscriptions et changements de parcours, présences uniquement pour les appels clôturés, et pièces/actes déjà enregistrés dans le dossier. Le portail permet désormais de demander un certificat de scolarité, un relevé de notes ou une attestation de réussite; l’admin ou la scolarité téléverse le PDF final et saisit la référence officielle existante, ou refuse avec un motif visible dans le dossier étudiant. Les demandes identiques en attente sont bloquées et les traitements sont audités. Le statut public des candidatures associées est affiché sans raison de décision ni note interne. Les téléchargements contrôlent côté serveur que le document appartient au compte étudiant. Un agent registrar peut être désigné pour une demande; tant qu’elle reste dans la file, les agents habilités reçoivent l’alerte, puis seul l’agent assigné (ou un admin) peut la traiter. Le centre de notifications interne permet d’ouvrir et de marquer les alertes comme lues; l’étudiant est averti de la délivrance ou du refus. La permission `student_documents.manage` est accordée à l’admin et à la scolarité; rejouer `RolePermissionSeeder` dans un environnement existant pour actualiser les rôles déjà créés. Aucun e-mail ni SMS automatique, frais d’acte ou paiement en ligne n’est ajouté; la messagerie reste absente.
+
+
 **Anti-triche des évaluations en ligne — 5 décembre 2026 :** les règles anti-triche sont annoncées et acceptées avant le démarrage. L’application consigne les signaux navigateur activés (onglet masqué, perte de focus, navigation, sortie d’un plein écran facultatif, copier/coller); les doublons rapprochés sont filtrés et la remise avec signalement intervient au troisième signal, sans zéro automatique. La page des résultats expose les types et heures des signaux et permet de marquer le signalement examiné. Les administrateurs, responsables de département dans leur périmètre et enseignants propriétaires peuvent accorder un aménagement à une tentative en cours, avec motif audité. Les coupures réseau ne sont pas des signaux de triche; les réponses se sauvegardent régulièrement, la tentative peut être reprise et l’horloge serveur continue. Aucun média n’est capturé. Les signaux et compteurs sont purgés 30 jours après la publication de la note par la commande planifiée `assessments:purge-anticheat-signals`. Les événements navigateur ne prouvent pas une fraude et restent contournables; toute sanction autre que la remise prévue nécessite une décision humaine selon les règles de l’établissement.
 
 **Documentation du code source — 3 décembre 2026 :** ajout et amélioration de commentaires explicatifs en français dans environ 318 fichiers sources maintenus : application Laravel, interface React/TypeScript, routes, configuration PHP/JavaScript, migrations, seeders, tests et gabarits CSS/Blade. Les commentaires décrivent les responsabilités des composants et fonctions ainsi que les règles métier et blocs non évidents. Aucun comportement applicatif n’a été modifié. Les dépendances tierces, fichiers générés, binaires et formats sans prise en charge des commentaires (notamment JSON et fichiers lock) sont exclus.
@@ -55,7 +58,7 @@ Les rapports filtrables regroupent encaissements, remboursements, annulations et
 
 **Socle des permissions :** migrations rôles/permissions/scopes appliquées, seeder et middleware actifs. Les responsables académiques sont limités à leurs facultés/départements ; les responsables de département voient et examinent seulement les admissions de leur périmètre. La scolarité et les comptes admin conservent l’accès global. Les autres rôles restent contrôlés par leurs permissions métier. Les fichiers privés Laravel exigent une signature.
 
-**Base locale vérifiée :** PostgreSQL, 70 migrations appliquées jusqu’à `2026_12_19_000004_add_reviewable_anti_cheat_signals`. Les trois migrations du portail enseignant et la migration anti-triche ont été appliquées avec `php artisan migrate` ; aucune remise à zéro de la base n’a été effectuée.
+**Base locale vérifiée :** PostgreSQL, 72 migrations appliquées jusqu’à `2026_12_20_000002_add_assignee_to_student_document_requests_table`. Les migrations du portail enseignant, l’anti-triche et les tables/champs additifs des demandes d’actes ont été appliquées sans remise à zéro de la base.
 
 ### Jeu de données synthétique local
 
@@ -104,7 +107,7 @@ Pour ne faire que la répartition sur une base où les 1 000 enregistrements exi
 - 52 modèles Eloquent
 - 55 contrôleurs
 - 75 pages React
-- 70 migrations
+- 72 migrations
 - 40 fichiers de tests
 - 194 routes (dont 115 routes admin, protégées par permission ou rôle explicite)
 
@@ -121,6 +124,9 @@ Pour ne faire que la répartition sur une base où les 1 000 enregistrements exi
 
 **Validation du portail enseignant — 4 décembre 2026 :** tests ciblés, 18 tests / 434 assertions ; `npm run build`, Pint ciblé et `git diff --check` réussis. Les tests incluent l’accès aux cinq pages récentes avec le seul rôle enseignant, ainsi que l’affichage des groupes et effectifs admissibles.
 
+**Validation du portail étudiant — notifications et attribution :** 10 tests / 232 assertions ciblés réussis pour le portail et les comptes registrar. `npm run build` (TypeScript, client Vite et SSR), Pint ciblé et `git diff --check` réussis. Les tests couvrent les alertes équipe/demandeur, l’attribution nominative, l’interdiction pour un autre agent de traiter la demande, le marquage propriétaire des notifications, les demandes en attente, l’isolation, les décisions auditées et les téléchargements privés. Les migrations additives sont couvertes par `RefreshDatabase` et appliquées à la base locale sans remise à zéro.
+
+
 **Validation anti-triche et accès — 5 décembre 2026 :** 12 tests ciblés / 128 assertions réussis sur les tentatives, les évaluations enseignant et les permissions; `npm run build` (TypeScript, client Vite et SSR), Pint ciblé, vérification de la route de signalement et `git diff --check` réussis. La suite complète n’a pas été relancée.
 
 ## 2. État d’avancement estimé
@@ -135,12 +141,12 @@ Pour ne faire que la répartition sur une base où les 1 000 enregistrements exi
 | Enseignants                    | 60 %       | Avancé           |
 | Emplois du temps               | 65 %       | Avancé           |
 | Évaluations et notes           | 55 %       | Amorcé/avancé    |
-| Portail étudiant               | 55 %       | Partiel          |
+| Portail étudiant               | 70 %       | Partiel ; paiement en ligne et messagerie absents |
 | Portail enseignant             | 45 %       | Socle livré ; couverture du cahier des charges partielle (voir 4.5) |
 | Finance                        | 100 %      | Périmètre opérationnel convenu livré (hors exigences institutionnelles futures) |
 | Sécurité et permissions        | 25 %       | Insuffisant      |
 | Portail parent                 | 10 %       | Maquette         |
-| Présences                      | 20 %       | Partiel : appels aux séances du portail enseignant |
+| Présences                      | 25 %       | Partiel : appel enseignant et consultation étudiante des séances clôturées |
 | Comptabilité                   | 5 %        | Absent           |
 | RH                             | 5 %        | Absent           |
 | Bibliothèque                   | 0 %        | Absent           |
@@ -397,24 +403,44 @@ Absent ou incomplet :
 
 ### 4.4 Portail étudiant
 
-Présent :
+#### Fonctionnalités présentes dans le dépôt
 
-- Tableau de bord
-- Groupe
-- Emploi du temps
-- Notes publiées
-- Évaluations
-- Situation financière
+- Tableau de bord, dossier de base, groupe pédagogique et emploi du temps de l’inscription active
+- Résultats publiés uniquement; les notes brouillon ne sont pas exposées
+- Évaluations en ligne avec sauvegarde des réponses, règles anti-triche annoncées et signaux visibles après remise; les signaux ne constituent pas une preuve de fraude
+- Annonces et supports de cours accessibles uniquement si l’inscription est admissible à la matière ou au groupe; téléchargements PDF protégés par une vérification serveur
+- Consultation des frais, soldes et historique des règlements; le portail étudiant ne saisit ni ne confirme un paiement
+- Présences personnelles des seuls appels clôturés, avec résumé et pagination; le motif d’une absence justifiée n’est pas renvoyé au navigateur
+- Historique des inscriptions et changements de parcours enregistrés; les motifs internes et l’identité des agents ne sont pas exposés
+- Consultation des pièces liées à son propre dossier et téléchargement des documents/attestations déjà enregistrés, avec vérification serveur de la propriété
+- Demande de certificat de scolarité, relevé de notes ou attestation de réussite; blocage des demandes identiques en attente
+- Suivi de la demande et affichage du motif si refusée; délivrance par l’admin ou la scolarité avec PDF privé et référence officielle saisie, historique et audit
+- File d’équipe et attribution nominative à un responsable scolarité; alertes en base pour l’équipe, l’agent assigné et l’étudiant, avec ouverture et marquage comme lu
+- Centre interne partagé pour les transitions importantes : admission, décisions Finance, parcours étudiant, notes, évaluations, contenus de cours, planning et corrections de présence; ciblage par permission/périmètre et accès aux pages toujours contrôlé côté serveur
+- Suivi du statut public des candidatures liées au dossier, sans exposer les motifs de décision ni les notes internes
+- Réponse anonyme aux campagnes d’évaluation des enseignements ouvertes, au plus une fois par matière et par étudiant
 
-Absent :
+#### Confrontation au cahier des charges
 
-- Documents personnels
-- Demande d’attestation
-- Suivi de candidature
-- Historique complet
-- Paiement en ligne
-- Relevé téléchargeable
-- Messagerie
+La section 4.9 du [cahier des charges](./CAHIER_DES_CHARGES_ERP.md) demande l’accès étudiant aux notes publiées, à l’emploi du temps, aux paiements, aux documents et aux demandes/attestations. Les fonctionnalités existantes et celles ajoutées ci-dessus couvrent une partie de ces besoins; elles ne constituent pas une validation métier ou réglementaire.
+
+| Exigence | État vérifiable |
+|---|---|
+| Résultats publiés et emploi du temps propre | Présents; notes non publiées exclues et planning limité à l’inscription admissible |
+| Consultation de la situation financière | Présente en lecture seule; aucune opération de paiement en ligne n’est effectuée |
+| Documents personnels et actes déjà délivrés | Consultation et téléchargement des seules pièces liées à l’étudiant connecté; génération de relevés PDF non disponible |
+| Présences et historique d’inscription | Historique personnel disponible pour les présences clôturées, inscriptions et changements déjà tracés |
+| Demande d’attestation ou d’autre acte | Demande en ligne limitée aux trois types convenus; traitement scolarité/admin, PDF final et référence officielle saisis par l’agent, refus motivé visible, attribution, notifications internes et audit. Aucun frais n’est ajouté; délais réglementaires, signature et génération automatique du PDF restent à cadrer |
+| Suivi de candidature | Présent pour les candidatures liées au dossier étudiant; seuls filière, niveau, statut public et date de dépôt sont communiqués |
+| Messagerie et paiement en ligne | Non développés; aucun échange privé ou connecteur de paiement n’est configuré |
+
+#### Limites et prochaines étapes
+
+- Confirmer les délais de traitement et les modalités de signature/conservation des actes; concevoir l’information des candidats avant la création de leur compte étudiant
+- Cadrer la candidature publique et les autres informations décisionnelles accessibles au candidat; l’écran ne montre actuellement que le statut de la candidature déjà associée à un étudiant
+- Définir la génération, la signature, la vérification et la conservation des relevés/attestations PDF
+- Ne brancher aucun paiement en ligne sans fournisseur, idempotence, rapprochement, remboursement et validation Finance
+- La messagerie reste un module séparé à cadrer (consentement, destinataires, conservation et audit)
 
 ### 4.5 Portail enseignant
 
