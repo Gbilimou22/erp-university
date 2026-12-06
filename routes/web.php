@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\GradePublicationController;
 use App\Http\Controllers\Admin\RegistrarAccountController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\StudentController;
+use App\Http\Controllers\Admin\StudentGuardianController;
 use App\Http\Controllers\Admin\StudentLifecycleController;
 use App\Http\Controllers\Admin\TeacherController;
 use App\Http\Controllers\Admin\TeachingController;
@@ -174,6 +175,10 @@ Route::middleware(['auth', 'active', 'verified', RequirePasswordChange::class])-
         Route::post('students/{student}/re-enroll', [StudentLifecycleController::class, 'reEnroll'])->name('students.re-enroll')->middleware('permission:students.manage');
         Route::post('students/{student}/change-program', [StudentLifecycleController::class, 'changeProgram'])->name('students.change-program')->middleware('permission:students.manage');
         Route::post('students/{student}/change-status', [StudentLifecycleController::class, 'changeStatus'])->name('students.change-status')->middleware('permission:students.manage');
+        Route::post('students/{student}/guardians', [StudentGuardianController::class, 'store'])->name('students.guardians.store')->middleware('permission:students.manage');
+        Route::patch('students/{student}/guardians/{guardianLink}', [StudentGuardianController::class, 'update'])->name('students.guardians.update')->middleware('permission:students.manage');
+        Route::post('students/{student}/guardians/{guardianLink}/consent', [StudentGuardianController::class, 'recordConsent'])->name('students.guardians.consent')->middleware('permission:students.manage');
+        Route::post('students/{student}/guardians/{guardianLink}/revoke', [StudentGuardianController::class, 'revoke'])->name('students.guardians.revoke')->middleware('permission:students.manage');
 
         // Années Académiques
         Route::prefix('academic-years')->name('academic-years.')->middleware('permission:institution.manage')->group(function () {

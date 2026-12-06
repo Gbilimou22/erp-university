@@ -16,6 +16,7 @@ import {
     formatMoney,
 } from '@/Components/Finance/FeeOperations';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import StudentGuardiansSection, { GuardianLink } from '@/Components/Admin/StudentGuardiansSection';
 interface Student {
     id: number;
     first_name: string;
@@ -45,6 +46,9 @@ interface Props {
     studentFees?: FinanceFee[];
     enrollmentSettlements?: EnrollmentSettlement[];
     financialSummary?: FinancialSummary | null;
+    canManageGuardians?: boolean;
+    guardianLinks?: GuardianLink[];
+    studentIsMinor?: boolean;
 }
 /**
  * Affiche l’écran qui permet d’inscrire, consulter, modifier et suivre les dossiers étudiants.
@@ -61,6 +65,9 @@ export default function ShowStudent({
     studentFees = [],
     enrollmentSettlements = [],
     financialSummary = null,
+    canManageGuardians = false,
+    guardianLinks = [],
+    studentIsMinor = true,
 }: Props) {
     const enrollment = student.enrollments?.[0];
     const [copied, setCopied] = useState(false);
@@ -252,6 +259,7 @@ export default function ShowStudent({
                         )}
                     </section>
                 )}
+                {canManageGuardians && <StudentGuardiansSection studentId={student.id} links={guardianLinks} studentIsMinor={studentIsMinor} />}
                 <section className="grid gap-4 md:grid-cols-3">
                     <article className="rounded-xl border border-slate-200 bg-white p-5"><h2 className="flex items-center gap-2 font-semibold text-slate-900"><FileText className="h-4 w-4 text-blue-700" />Pièces du dossier</h2>{student.documents?.length ? <ul className="mt-3 space-y-2 text-sm">{student.documents.map(document => <li key={document.id} className="flex justify-between gap-3"><span>{document.title}</span><span className="text-slate-500">{document.verification_status}</span></li>)}</ul> : <p className="mt-3 text-sm text-slate-500">Aucune pièce enregistrée.</p>}</article>
                     <article className="rounded-xl border border-slate-200 bg-white p-5"><h2 className="flex items-center gap-2 font-semibold text-slate-900"><ShieldAlert className="h-4 w-4 text-red-700" />Sanctions disciplinaires</h2>{student.sanctions?.length ? <ul className="mt-3 space-y-2 text-sm">{student.sanctions.map(sanction => <li key={sanction.id}><p className="font-medium">{sanction.sanction_type}</p><p className="text-xs text-slate-500">{sanction.authority} · {sanction.imposed_at}</p></li>)}</ul> : <p className="mt-3 text-sm text-slate-500">Aucune sanction enregistrée.</p>}</article>
