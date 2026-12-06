@@ -68,6 +68,20 @@ class StudentGuardian extends Model
             || ($this->consent_given_by === 'guardian' && $this->student->isMinor());
     }
 
+    /** État lisible du consentement : pending, valid, expired (consentement du tuteur devenu caduc à la majorité) ou revoked. */
+    public function consentStatus(): string
+    {
+        if ($this->revoked_at !== null) {
+            return 'revoked';
+        }
+
+        if ($this->consent_recorded_at === null) {
+            return 'pending';
+        }
+
+        return $this->hasValidConsent() ? 'valid' : 'expired';
+    }
+
     /** Vrai seulement si le consentement est valide ET si le droit demandé est accordé sur ce lien. */
     public function allows(string $right): bool
     {
