@@ -96,6 +96,24 @@ class StudentGuardianTest extends TestCase
         return User::factory()->create(['role' => 'parent', 'email' => $email, 'is_active' => true, 'must_change_password' => false]);
     }
 
+     // Crée un chef de département dans le périmètre indiqué, par la route d'administration comme le fait l'application.
+    private function makeDepartmentHead(Department $department, string $email = 'chef.dept@demo-univ.test'): User
+    {
+        $this->seed(RolePermissionSeeder::class);
+        Notification::fake();
+
+        $this->actingAs($this->admin)->post(route('admin.scopes.store'), [
+            'name' => 'Chef de département',
+            'email' => $email,
+            'department_id' => $department->id,
+        ])->assertSessionHasNoErrors();
+
+        $head = User::where('email', $email)->firstOrFail();
+        $head->forceFill(['must_change_password' => false, 'email_verified_at' => now()])->save();
+
+        return $head;
+    }
+
     // Vérifie qu'un étudiant majeur donne lui-même son consentement et que seuls les droits accordés sont actifs.
     public function test_adult_student_consent_is_recorded_as_given_by_the_student(): void
     {
@@ -341,6 +359,39 @@ class StudentGuardianTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->where('canManageGuardians', false)
                 ->has('guardianLinks', 0));
+    }
+
+    // Vérifie qu'un chef de département de la filière voit la fiche, mais ni les parents ni la possibilité d'en rattacher.
+    public function test_department_head_in_scope_can_view_the_file_but_not_manage_guardians(): void
+    {
+        $student = $this->makeStudent($this->adultBirthDate(), 'CHEFDEPT');
+        StudentGuardian::create(['guardian_user_id' => $this->makeGuardianUser()->id, 'student_id' => $student->id, 'relationship' => 'mother']);
+        $head = $this->makeDepartmentHead($this->department);
+
+        $this->actingAs($head)->get(route('admin.students.show', $student))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Admin/Students/Show')
+                ->where('canManageGuardians', false)
+                ->has('guardianLinks', 0));
+
+        $this->actingAs($head)->post(route('admin.students.guardians.store', $student), $this->linkPayload())
+            ->assertForbidden();
+
+        $this->assertDatabaseCount('student_guardians', 1);
+        $this->assertFalse(User::where('email', 'aissatou.barry@demo-univ.test')->exists());
+    }
+
+    // Vérifie qu'un chef d'un autre département n'accède même pas à la fiche de l'étudiant.
+    public function test_department_head_of_another_department_cannot_open_the_file(): void
+    {
+        $student = $this->makeStudent($this->adultBirthDate(), 'AUTREDEPT');
+        $otherDepartment = Department::create(['faculty_id' => $this->faculty->id, 'code' => 'D-GRD2', 'name' => 'Autre département']);
+        $otherHead = $this->makeDepartmentHead($otherDepartment, 'autre.chef@demo-univ.test');
+        
+        $this->assertTrue($otherHead->hasPermission('students.view'), 'Le refus doit venir du périmètre, pas de la permission.');
+        $this->actingAs($otherHead)->get(route('admin.students.show', $student))->assertForbidden();
+        $this->actingAs($otherHead)->post(route('admin.students.guardians.store', $student), $this->linkPayload())->assertForbidden();
     }
 }
 
