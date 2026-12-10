@@ -52,6 +52,7 @@ use App\Models\Grade;
 use App\Models\SubjectTeacherAssignment;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
+use App\Http\Controllers\Guardian\GuardianPortalController;
 
 // 1. Portail Unifié (Accueil)
 Route::get('/', [PortalController::class, 'index'])->name('portal.index');
@@ -379,15 +380,9 @@ Route::middleware(['auth', 'active', 'verified', RequirePasswordChange::class])-
 
     // --- ESPACE PARENT (/parent/...) ---
     Route::prefix('parent')->name('parent.')->middleware('role:parent')->group(function () {
-        Route::get('/dashboard', function () {
-            return Inertia::render('Parent/Dashboard');
-        })->name('dashboard');
-        Route::get('/tracking', function () {
-            return Inertia::render('Parent/Feature', [
-                'title' => 'Suivi de l’élève',
-                'description' => 'Le suivi des notes, présences et informations de scolarité sera regroupé dans cet espace.',
-            ]);
-        })->name('tracking');
+        Route::get('/dashboard', [GuardianPortalController::class, 'dashboard'])->name('dashboard');
+        Route::get('/tracking', fn () => redirect()->route('parent.dashboard'))->name('tracking');
+        Route::get('/children/{student}', [GuardianPortalController::class, 'show'])->name('children.show');
         Route::get('/documents', function () {
             return Inertia::render('Parent/Feature', [
                 'title' => 'Documents',
