@@ -17,6 +17,8 @@ use Tests\TestCase;
 use App\Models\CourseUnit;
 use App\Models\Grade;
 use App\Models\Subject;
+use App\Models\Payment;
+use App\Models\StudentFee;
 
 class GuardianPortalTest extends TestCase
 {
@@ -120,6 +122,41 @@ class GuardianPortalTest extends TestCase
         }
 
         return $grade;
+    }
+
+    // Crée un frais de scolarité pour l'étudiant, avec une échéance future.
+    private function makeFee(Student $student, float $amount, string $title = 'Frais de scolarité'): StudentFee
+    {
+        return StudentFee::create([
+            'enrollment_id' => $student->enrollments()->firstOrFail()->id,
+            'title' => $title,
+            'fee_type' => 'tuition',
+            'amount' => $amount,
+            'due_date' => today()->addDays(30)->toDateString(),
+        ]);
+    }
+
+    // Crée un paiement avec le statut voulu, en renseignant les champs d'annulation ou de remboursement comme le fait la finance.
+    private function makePayment(StudentFee $fee, string $reference, float $amount, string $status): Payment
+    {
+        $attributes = [
+            'student_fee_id' => $fee->id,
+            'reference_number' => $reference,
+            'amount' => $amount,
+            'payment_method' => 'cash',
+            'paid_at' => now(),
+            'recorded_by' => $this->agent->id,
+            'status' => $status,
+        ];
+
+        if ($status === 'cancelled') {
+            $attributes += ['cancelled_at' => now(), 'cancelled_by' => $this->agent->id, 'cancellation_reason' => 'Erreur de caisse'];
+        }
+        if ($status === 'refunded') {
+            $attributes += ['refunded_at' => now(), 'refunded_by' => $this->agent->id, 'refund_reason' => 'Désistement', 'refund_reference' => 'REF-SECRET'];
+        }
+
+        return Payment::create($attributes);
     }
 
     // Vérifie que le tableau de bord ne liste que les étudiants avec consentement valide, signale les accès en attente et masque les liens révoqués.
@@ -261,5 +298,70 @@ class GuardianPortalTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->has('grades', 1)
                 ->where('grades.0.assessment_label', 'Examen publié'));
+    }
+
+    // Vérifie que le parent ne voit que les paiements confirmés, que les soldes les ignorent les annulés et remboursés, et qu'aucun détail interne ne fuit.
+    public function test_parent_finance_ignores_cancelled_and_refunded_payments_and_hides_internal_details(): void
+    {
+        $parent = $this->makeParent();
+        $student = $this->makeStudent('PAIEMENTS');
+        $this->link($parent, $student, true, ['can_view_payments' => true]);
+
+        $fee = $this->makeFee($student, 100);
+        $this->makePayment($fee, 'PRT-OK', 40, 'confirmed');
+        $this->makePayment($fee, 'PRT-CANCELLED', 30, 'cancelled');
+        $this->makePayment($fee, 'PRT-REFUNDED', 20, 'refunded');
+
+        $this->actingAs($parent)->get(route('parent.children.show', $student))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('finance.fees', 1)
+                ->has('finance.fees.0.payments', 1)
+                ->where('finance.fees.0.payments.0.amount', fn ($amount) => (float) $amount === 40.0)
+                ->missing('finance.fees.0.payments.0.refund_reference')
+                ->missing('finance.fees.0.payments.0.cancellation_reason')
+                ->missing('finance.fees.0.payments.0.recorded_by')
+                ->where('finance.summary.total_paid', fn ($value) => (float) $value === 40.0)
+                ->where('finance.summary.balance', fn ($value) => (float) $value === 60.0));
+    }
+
+    // Vérifie que si tous les paiements sont annulés ou remboursés, le parent voit zéro paiement et le solde complet.
+    public function test_parent_sees_full_balance_when_every_payment_was_cancelled_or_refunded(): void
+    {
+        $parent = $this->makeParent();
+        $student = $this->makeStudent('ANNULES');
+        $this->link($parent, $student, true, ['can_view_payments' => true]);
+
+        $fee = $this->makeFee($student, 100);
+        $this->makePayment($fee, 'PRT-C', 100, 'cancelled');
+        $this->makePayment($fee, 'PRT-R', 50, 'refunded');
+
+        $this->actingAs($parent)->get(route('parent.children.show', $student))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('finance.fees.0.payments', 0)
+                ->where('finance.summary.total_paid', fn ($value) => (float) $value === 0.0)
+                ->where('finance.summary.balance', fn ($value) => (float) $value === 100.0));
+    }
+
+    // Vérifie que les frais et paiements d'un autre étudiant n'apparaissent jamais chez le parent.
+    public function test_parent_finance_never_includes_the_fees_of_other_students(): void
+    {
+        $parent = $this->makeParent();
+        $student = $this->makeStudent('PROPRE');
+        $other = $this->makeStudent('VOISIN2');
+        $this->link($parent, $student, true, ['can_view_payments' => true]);
+
+        $this->makeFee($student, 100, 'Frais propres');
+        $otherFee = $this->makeFee($other, 500, 'Frais du voisin');
+        $this->makePayment($otherFee, 'PRT-OTHER', 500, 'confirmed');
+
+        $this->actingAs($parent)->get(route('parent.children.show', $student))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('finance.fees', 1)
+                ->where('finance.fees.0.title', 'Frais propres')
+                ->where('finance.summary.total_paid', fn ($value) => (float) $value === 0.0)
+                ->where('finance.summary.balance', fn ($value) => (float) $value === 100.0));
     }
 }
