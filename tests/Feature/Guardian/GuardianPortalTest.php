@@ -19,6 +19,7 @@ use App\Models\Grade;
 use App\Models\Subject;
 use App\Models\Payment;
 use App\Models\StudentFee;
+use App\Models\AuditEvent;
 
 class GuardianPortalTest extends TestCase
 {
@@ -363,5 +364,49 @@ class GuardianPortalTest extends TestCase
                 ->where('finance.fees.0.title', 'Frais propres')
                 ->where('finance.summary.total_paid', fn ($value) => (float) $value === 0.0)
                 ->where('finance.summary.balance', fn ($value) => (float) $value === 100.0));
+    }
+
+    // Vérifie qu'une consultation est journalisée une seule fois par fenêtre de 30 minutes, avec les sections réellement accessibles.
+    public function test_consultation_is_audited_once_in_a_thirty_minute_window(): void
+    {
+        $parent = $this->makeParent();
+        $student = $this->makeStudent('JOURNAL');
+        $this->link($parent, $student, true, ['can_view_grades' => true]);
+
+        $this->actingAs($parent)->get(route('parent.children.show', $student))->assertOk();
+        $this->actingAs($parent)->get(route('parent.children.show', $student))->assertOk();
+
+        $events = AuditEvent::query()->where('action', 'student.guardian_consulted')->where('actor_id', $parent->id)->where('auditable_id', $student->id)->get();
+        $this->assertCount(1, $events);
+        $this->assertSame(['grades'], $events->first()->after['sections']);
+    }
+
+    // Vérifie qu'un accès refusé n'est pas enregistré comme une consultation.
+    public function test_refused_access_is_not_recorded_as_a_consultation(): void
+    {
+        $parent = $this->makeParent();
+        $student = $this->makeStudent('REFUSE');
+        $this->link($parent, $student, false, ['can_view_grades' => true]);
+
+        $this->actingAs($parent)->get(route('parent.children.show', $student))->assertForbidden();
+
+        $this->assertDatabaseMissing('audit_events', ['action' => 'student.guardian_consulted']);
+    }
+
+    // Vérifie que la page Documents ne liste que les étudiants pour lesquels le droit « Documents » est accordé.
+    public function test_documents_page_lists_only_students_with_the_documents_right(): void
+    {
+        $parent = $this->makeParent();
+        $allowed = $this->makeStudent('DOCOK');
+        $denied = $this->makeStudent('DOCKO');
+        $this->link($parent, $allowed, true, ['can_view_documents' => true]);
+        $this->link($parent, $denied, true, ['can_view_grades' => true]);
+
+        $this->actingAs($parent)->get(route('parent.documents'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Parent/Documents')
+                ->has('groups', 1)
+                ->where('groups.0.student.id', $allowed->id));
     }
 }

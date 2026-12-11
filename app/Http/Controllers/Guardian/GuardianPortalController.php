@@ -12,6 +12,8 @@ use App\Services\StudentFeeLedger;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Models\AuditEvent;
+use Illuminate\Support\Facades\Cache;
 
 /** Portail parent : n'expose que les étudiants rattachés, avec consentement valide, selon les droits accordés. */
 class GuardianPortalController extends Controller
@@ -61,6 +63,8 @@ class GuardianPortalController extends Controller
     {
         $link = $this->activeLink($request, $student);
 
+        $this->auditConsultation($request, $student, $link);
+
         $student->load([
             'department.faculty:id,name',
             'enrollments' => fn ($query) => $query
@@ -93,6 +97,27 @@ class GuardianPortalController extends Controller
     }
 
     /**
+     * Regroupe les diplômes et attestations des étudiants dont le parent a le droit « Documents ».
+     */
+    public function documents(Request $request): Response
+    {
+        $groups = $request->user()->guardianLinks()
+            ->with('student')
+            ->orderBy('id')
+            ->get()
+            ->filter(fn (StudentGuardian $link) => $link->allows('documents'))
+            ->map(fn (StudentGuardian $link) => [
+                'student' => ['id' => $link->student->id, 'name' => trim($link->student->first_name.' '.$link->student->last_name)],
+                'certificates' => $link->student->certificates()
+                    ->orderByDesc('issued_at')
+                    ->get(['id', 'certificate_type', 'reference_number', 'issued_at']),
+            ])
+            ->values();
+
+        return Inertia::render('Parent/Documents', ['groups' => $groups]);
+    }
+
+    /**
      * Retrouve le lien du parent connecté avec cet étudiant : 404 si aucun lien, 403 si le consentement n'est pas valide.
      */
     private function activeLink(Request $request, Student $student): StudentGuardian
@@ -104,6 +129,29 @@ class GuardianPortalController extends Controller
         abort_unless($link->hasValidConsent(), 403, 'Votre accès à ce dossier n’est pas actif.');
 
         return $link;
+    }
+
+    /**
+     * Journalise la consultation du dossier, au plus une fois toutes les 30 minutes par parent et par étudiant.
+     */
+    private function auditConsultation(Request $request, Student $student, StudentGuardian $link): void
+    {
+        $key = 'guardian-consulted:'.$request->user()->id.':'.$student->id;
+
+        if (! Cache::add($key, true, now()->addMinutes(30))) {
+            return;
+        }
+
+        AuditEvent::create([
+            'actor_id' => $request->user()->id,
+            'action' => 'student.guardian_consulted',
+            'auditable_type' => Student::class,
+            'auditable_id' => $student->id,
+            'before' => [],
+            'after' => ['sections' => array_values(array_filter(StudentGuardian::RIGHTS, fn (string $right) => $link->allows($right)))],
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+        ]);
     }
 
     /**

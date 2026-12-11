@@ -383,12 +383,7 @@ Route::middleware(['auth', 'active', 'verified', RequirePasswordChange::class])-
         Route::get('/dashboard', [GuardianPortalController::class, 'dashboard'])->name('dashboard');
         Route::get('/tracking', fn () => redirect()->route('parent.dashboard'))->name('tracking');
         Route::get('/children/{student}', [GuardianPortalController::class, 'show'])->name('children.show');
-        Route::get('/documents', function () {
-            return Inertia::render('Parent/Feature', [
-                'title' => 'Documents',
-                'description' => 'Les relevés, attestations et documents partagés apparaîtront dans cet espace.',
-            ]);
-        })->name('documents');
+        Route::get('/documents', [GuardianPortalController::class, 'documents'])->name('documents');
     });
 
     // --- PROFIL UTILISATEUR ---
