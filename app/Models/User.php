@@ -173,4 +173,18 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->belongsToMany(Subject::class, 'subject_teacher_assignments', 'teacher_id', 'subject_id')
             ->withPivot('academic_year_id')->withTimestamps();
     }
+
+    /** Liens de ce compte parent/tuteur avec des étudiants. */
+    public function guardianLinks(): HasMany
+    {
+        return $this->hasMany(StudentGuardian::class, 'guardian_user_id');
+    }
+
+    /** Étudiants rattachés à ce compte parent/tuteur. */
+    public function guardedStudents(): BelongsToMany
+    {
+        return $this->belongsToMany(Student::class, 'student_guardians', 'guardian_user_id', 'student_id')
+            ->withPivot(['relationship', 'consent_recorded_at', 'revoked_at'])
+            ->withTimestamps();
+    }
 }

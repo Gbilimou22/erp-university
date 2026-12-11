@@ -30,6 +30,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Models\StudentGuardian;
 
 /** Gère les dossiers étudiants, leur création, leur consultation et leurs modifications administratives. */
 class StudentController extends Controller
@@ -393,6 +394,33 @@ class StudentController extends Controller
         }
         $tuitionSettled = $canViewFinance && $this->ledger->isTuitionSettled($studentFees);
 
+        $canManageGuardians = $user?->can('update', $student) ?? false;
+        $guardianLinks = $canManageGuardians
+            ? $student->guardianLinks()
+                ->with(['guardian:id,name,email', 'consentRecordedBy:id,name'])
+                ->orderBy('id')
+                ->get()
+                ->map(function (StudentGuardian $link) use ($student) {
+                    $link->setRelation('student', $student);
+
+                    return [
+                        'id' => $link->id,
+                        'guardian' => ['name' => $link->guardian->name, 'email' => $link->guardian->email],
+                        'relationship' => $link->relationship,
+                        'can_view_grades' => $link->can_view_grades,
+                        'can_view_payments' => $link->can_view_payments,
+                        'can_view_documents' => $link->can_view_documents,
+                        'consent_status' => $link->consentStatus(),
+                        'consent_given_by' => $link->consent_given_by,
+                        'consent_recorded_at' => $link->consent_recorded_at?->toIso8601String(),
+                        'consent_recorded_by' => $link->consentRecordedBy?->name,
+                        'consent_reference' => $link->consent_reference,
+                        'revoked_at' => $link->revoked_at?->toIso8601String(),
+                    ];
+                })
+                ->values()
+            : collect();
+
         return Inertia::render('Admin/Students/Show', [
             'student' => $student,
             'academicYears' => AcademicYear::query()->orderByDesc('start_date')->get(['id', 'name', 'is_current']),
@@ -403,6 +431,9 @@ class StudentController extends Controller
             'canViewFinance' => $canViewFinance,
             'canManagePayments' => $canManagePayments,
             'tuitionSettled' => $tuitionSettled,
+            'canManageGuardians' => $canManageGuardians,
+            'guardianLinks' => $guardianLinks,
+            'studentIsMinor' => $student->isMinor(),
             'enrollmentSettlements' => $enrollmentSettlements,
             'studentFees' => $studentFees->map(fn (StudentFee $fee) => [
                 'id' => $fee->id,

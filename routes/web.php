@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\GradePublicationController;
 use App\Http\Controllers\Admin\RegistrarAccountController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\StudentController;
+use App\Http\Controllers\Admin\StudentGuardianController;
 use App\Http\Controllers\Admin\StudentLifecycleController;
 use App\Http\Controllers\Admin\TeacherController;
 use App\Http\Controllers\Admin\TeachingController;
@@ -51,6 +52,7 @@ use App\Models\Grade;
 use App\Models\SubjectTeacherAssignment;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
+use App\Http\Controllers\Guardian\GuardianPortalController;
 
 // 1. Portail Unifié (Accueil)
 Route::get('/', [PortalController::class, 'index'])->name('portal.index');
@@ -185,6 +187,10 @@ Route::middleware(['auth', 'active', 'verified', RequirePasswordChange::class])-
         Route::post('students/{student}/re-enroll', [StudentLifecycleController::class, 'reEnroll'])->name('students.re-enroll')->middleware('permission:students.manage');
         Route::post('students/{student}/change-program', [StudentLifecycleController::class, 'changeProgram'])->name('students.change-program')->middleware('permission:students.manage');
         Route::post('students/{student}/change-status', [StudentLifecycleController::class, 'changeStatus'])->name('students.change-status')->middleware('permission:students.manage');
+        Route::post('students/{student}/guardians', [StudentGuardianController::class, 'store'])->name('students.guardians.store')->middleware('permission:students.manage');
+        Route::patch('students/{student}/guardians/{guardianLink}', [StudentGuardianController::class, 'update'])->name('students.guardians.update')->middleware('permission:students.manage');
+        Route::post('students/{student}/guardians/{guardianLink}/consent', [StudentGuardianController::class, 'recordConsent'])->name('students.guardians.consent')->middleware('permission:students.manage');
+        Route::post('students/{student}/guardians/{guardianLink}/revoke', [StudentGuardianController::class, 'revoke'])->name('students.guardians.revoke')->middleware('permission:students.manage');
 
         // Années Académiques
         Route::prefix('academic-years')->name('academic-years.')->middleware('permission:institution.manage')->group(function () {
@@ -374,21 +380,10 @@ Route::middleware(['auth', 'active', 'verified', RequirePasswordChange::class])-
 
     // --- ESPACE PARENT (/parent/...) ---
     Route::prefix('parent')->name('parent.')->middleware('role:parent')->group(function () {
-        Route::get('/dashboard', function () {
-            return Inertia::render('Parent/Dashboard');
-        })->name('dashboard');
-        Route::get('/tracking', function () {
-            return Inertia::render('Parent/Feature', [
-                'title' => 'Suivi de l’élève',
-                'description' => 'Le suivi des notes, présences et informations de scolarité sera regroupé dans cet espace.',
-            ]);
-        })->name('tracking');
-        Route::get('/documents', function () {
-            return Inertia::render('Parent/Feature', [
-                'title' => 'Documents',
-                'description' => 'Les relevés, attestations et documents partagés apparaîtront dans cet espace.',
-            ]);
-        })->name('documents');
+        Route::get('/dashboard', [GuardianPortalController::class, 'dashboard'])->name('dashboard');
+        Route::get('/tracking', fn () => redirect()->route('parent.dashboard'))->name('tracking');
+        Route::get('/children/{student}', [GuardianPortalController::class, 'show'])->name('children.show');
+        Route::get('/documents', [GuardianPortalController::class, 'documents'])->name('documents');
     });
 
     // --- PROFIL UTILISATEUR ---
